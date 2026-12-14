@@ -132,7 +132,7 @@ export function CommandPalette() {
     // Same rule as the server-side search: every word has to match, so
     // "gestion paie" finds "Gestion de la paie" instead of nothing.
     const words = searchTerms(term.toLowerCase())
-    return visibleNavItems(firm.modules)
+    return visibleNavItems(firm.modules, { hr: firm.hr })
       // The palette offers exactly what the sidebar offers: no role-gated
       // page the caller would only be refused at.
       .filter((item) => navItemAllowed(item, firm.role))
@@ -148,7 +148,7 @@ export function CommandPalette() {
         href: `/${firm.slug}${item.href}`,
         icon: item.icon,
       }))
-  }, [term, firm.modules, firm.slug, firm.role])
+  }, [term, firm.modules, firm.hr, firm.slug, firm.role])
 
   type Row =
     | { key: string; section: string; hit: SearchHit }

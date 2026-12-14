@@ -8,6 +8,7 @@ import { isSettingsTab } from "@/app/[firmSlug]/settings/_components/types"
 import { StatusPill } from "@/components/primitives"
 import { TopBar } from "@/components/shell/top-bar"
 import { db } from "@/lib/db"
+import { firmHomeHref } from "@/lib/firm-home"
 import { formatDateProse } from "@/lib/format"
 import { requireFirmPage } from "@/server/auth/firm-page"
 import { readHrSettings } from "@/server/domain/hr-settings"
@@ -135,8 +136,11 @@ export default async function SettingsPage({
   return (
     <>
       <TopBar
-        homeHref={`/${firmSlug}/dashboard`}
-        crumbs={[{ label: ctx.firm.name, href: `/${firmSlug}/dashboard` }, { label: "Paramètres" }]}
+        homeHref={firmHomeHref(ctx.firm)}
+        crumbs={[
+          { label: ctx.firm.name, href: firmHomeHref(ctx.firm) },
+          { label: "Paramètres" },
+        ]}
       />
 
       <div className="flex flex-1 flex-col overflow-y-auto">

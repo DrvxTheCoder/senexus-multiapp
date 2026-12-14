@@ -1,9 +1,11 @@
 import type { Metadata } from "next"
+import { redirect } from "next/navigation"
 import { Suspense } from "react"
 
 import { DecisionsView } from "@/app/[firmSlug]/decisions/decisions-view"
 import { TableSkeleton } from "@/components/primitives"
 import { TopBar } from "@/components/shell/top-bar"
+import { firmHomeHref, isHrFirm } from "@/lib/firm-home"
 import { isDecisionGroup, type DecisionGroup } from "@/lib/forms/decision-schemas"
 import { requireFirmPage } from "@/server/auth/firm-page"
 import type { FirmContext } from "@/server/auth/require-firm-access"
@@ -30,13 +32,16 @@ export default async function DecisionsPage({
   const { firmSlug } = await params
   const { categorie } = await searchParams
   const ctx = await requireFirmPage(firmSlug)
+  // Every category here is about employees and contracts; a firm hors RH has
+  // no queue, so the page goes home instead of showing a permanent "rien".
+  if (!isHrFirm(ctx.firm)) redirect(firmHomeHref(ctx.firm))
 
   return (
     <>
       <TopBar
-        homeHref={`/${firmSlug}/dashboard`}
+        homeHref={firmHomeHref(ctx.firm)}
         crumbs={[
-          { label: ctx.firm.name, href: `/${firmSlug}/dashboard` },
+          { label: ctx.firm.name, href: firmHomeHref(ctx.firm) },
           { label: "Décisions" },
         ]}
       />

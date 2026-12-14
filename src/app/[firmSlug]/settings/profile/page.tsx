@@ -12,6 +12,7 @@ import {
   ProfileEditor,
 } from "@/app/[firmSlug]/settings/profile/profile-forms"
 import { db } from "@/lib/db"
+import { firmHomeHref } from "@/lib/firm-home"
 import { formatDateProse, initials } from "@/lib/format"
 import { cn } from "@/lib/utils"
 import { requireFirmPage } from "@/server/auth/firm-page"
@@ -53,7 +54,7 @@ export default async function ProfilePage({
   return (
     <>
       <TopBar
-        homeHref={`/${firmSlug}/dashboard`}
+        homeHref={firmHomeHref(ctx.firm)}
         crumbs={[{ label: "Compte" }, { label: "Profil" }]}
       />
 
