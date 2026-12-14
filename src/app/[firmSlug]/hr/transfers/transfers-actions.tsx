@@ -9,6 +9,7 @@ import {
   type TransferClient,
   type TransferFirm,
 } from "@/app/[firmSlug]/hr/transfers/transfer-dialogs"
+import { ComboboxSelect } from "@/components/forms/combobox-field"
 import { HugeiconsIcon } from "@hugeicons/react"
 import { PlusSignIcon } from "@hugeicons/core-free-icons"
 
@@ -46,25 +47,30 @@ export function NewTransferButton({
   return (
     <>
       {picking ? (
-        <select
-          autoFocus
+        // A register, not an enumeration: searchable by name or matricule.
+        <ComboboxSelect
           aria-label="Employé à transférer"
-          className="h-[30px] max-w-[260px] rounded-[7px] border border-line bg-surface px-2 text-[12.5px]"
-          defaultValue=""
-          onChange={(event) => {
-            if (!event.target.value) return
-            setEmployeeId(event.target.value)
+          className="min-h-7.5 w-65 py-1 text-[12.5px]"
+          value=""
+          defaultOpen
+          placeholder="Choisir un employé…"
+          searchPlaceholder="Nom ou matricule…"
+          emptyLabel="Aucun employé."
+          options={employees.map((row) => ({
+            value: row.id,
+            label: row.name,
+            hint: row.matricule,
+          }))}
+          onChange={(value) => {
+            if (!value) return
+            setEmployeeId(value)
             setPicking(false)
           }}
-          onBlur={() => setPicking(false)}
-        >
-          <option value="">Choisir un employé…</option>
-          {employees.map((row) => (
-            <option key={row.id} value={row.id}>
-              {row.name} · {row.matricule}
-            </option>
-          ))}
-        </select>
+          // Dismissed without a choice: back to the button.
+          onOpenChange={(open) => {
+            if (!open) setPicking(false)
+          }}
+        />
       ) : (
         <button
           type="button"

@@ -17,7 +17,7 @@ import { useFirm } from "@/components/firm-provider"
 import { Avatar, ClientDot } from "@/components/primitives"
 import { clientDotVar } from "@/lib/client-color"
 import { commandSearch } from "@/server/actions/search"
-import { visibleNavItems } from "@/components/shell/nav-config"
+import { navItemAllowed, visibleNavItems } from "@/components/shell/nav-config"
 import { searchTerms } from "@/server/queries/search-terms"
 import type { SearchHit } from "@/server/queries/search"
 import { cn } from "@/lib/utils"
@@ -133,6 +133,9 @@ export function CommandPalette() {
     // "gestion paie" finds "Gestion de la paie" instead of nothing.
     const words = searchTerms(term.toLowerCase())
     return visibleNavItems(firm.modules)
+      // The palette offers exactly what the sidebar offers: no role-gated
+      // page the caller would only be refused at.
+      .filter((item) => navItemAllowed(item, firm.role))
       .filter((item) => {
         const label = item.label.toLowerCase()
         return words.every((word) => label.includes(word))
@@ -145,7 +148,7 @@ export function CommandPalette() {
         href: `/${firm.slug}${item.href}`,
         icon: item.icon,
       }))
-  }, [term, firm.modules, firm.slug])
+  }, [term, firm.modules, firm.slug, firm.role])
 
   type Row =
     | { key: string; section: string; hit: SearchHit }

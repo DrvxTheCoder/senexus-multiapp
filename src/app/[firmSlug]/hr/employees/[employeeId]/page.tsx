@@ -32,6 +32,7 @@ import {
 } from "@/lib/queries/employee-params"
 import { db } from "@/lib/db"
 import { requireFirmPage } from "@/server/auth/firm-page"
+import { defaultAlertThresholdFor } from "@/server/domain/hr-settings"
 import { roleAtLeast } from "@/types/auth"
 import { INTERIM_CEILING_DAYS } from "@/server/domain/interim-ceiling"
 import { getEmployeeRecord } from "@/server/queries/employee-record"
@@ -485,6 +486,7 @@ export default async function EmployeePage({
                   documents={linkableDocuments}
                   usedDays={ceiling.usedDays}
                   canWrite={canWrite}
+                  defaultAlertThreshold={await defaultAlertThresholdFor(ctx.firmId)}
                 />
 
                 <Panel

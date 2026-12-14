@@ -1,263 +1,216 @@
 import type { Metadata } from "next"
+import { forbidden } from "next/navigation"
+import { HugeiconsIcon } from "@hugeicons/react"
+import { LockIcon, Settings02Icon } from "@hugeicons/core-free-icons"
 
-import { FieldList } from "@/components/field-list"
-import { Panel } from "@/components/panel"
-import { StatusPill, TagCode } from "@/components/primitives"
+import { SettingsWorkspace } from "@/app/[firmSlug]/settings/_components/settings-workspace"
+import { isSettingsTab } from "@/app/[firmSlug]/settings/_components/types"
+import { StatusPill } from "@/components/primitives"
 import { TopBar } from "@/components/shell/top-bar"
 import { db } from "@/lib/db"
-import { formatDateProse, formatNumber } from "@/lib/format"
+import { formatDateProse } from "@/lib/format"
 import { requireFirmPage } from "@/server/auth/firm-page"
-import { buildFirmTheme, normaliseThemeColor } from "@/server/firms/theme"
-import { INTERIM_CEILING_DAYS } from "@/server/domain/interim-ceiling"
+import { readHrSettings } from "@/server/domain/hr-settings"
+import { HR_MODULE_SLUG, derivePrefix } from "@/server/domain/matricule"
+import { normaliseThemeColor } from "@/server/firms/theme"
+import { ROLE_RANK, canManageFirmSettings } from "@/types/auth"
 
 export const metadata: Metadata = { title: "Paramètres" }
 
-const ROLE_LABELS: Record<string, string> = {
-  OWNER: "Propriétaire",
-  ADMIN: "Administrateur",
-  MANAGER: "Responsable RH",
-  RESPONSABLE: "Responsable client",
-  STAFF: "Collaborateur",
-  VIEWER: "Lecture seule",
-}
-
 /**
- * Firm settings — read-only for now, and honest about it.
+ * Firm settings — the administrator's control surface for one firm.
  *
- * It surfaces the values that actually govern behaviour, including the two the
- * brief singles out: the alert threshold (§6, stored per contract and read from
- * there) and the brand colour (§4.2, whose stored form is unreliable). Editing
- * comes with the write layer; showing what is in force is useful today and
- * makes the next step obvious.
+ * Reserved to the ADMIN role, owners included out: the link is hidden for
+ * everyone else and this page answers 403 to a typed URL. Every action it
+ * calls re-checks the same predicate, so none of the three can drift.
+ *
+ * Five tabs — Général, Apparence, Modules, Membres, Échéances — bound to
+ * `?tab=` so each is linkable, and one save bar for everything staged across
+ * them. Anything that crosses firms (creating one, renaming its slug, owners
+ * and administrators) stays in the holding console, which this page links to.
  */
 export default async function SettingsPage({
   params,
+  searchParams,
 }: PageProps<"/[firmSlug]/settings">) {
   const { firmSlug } = await params
+  const { tab } = await searchParams
   const ctx = await requireFirmPage(firmSlug)
+  if (!canManageFirmSettings(ctx.role)) forbidden()
 
-  const [firm, modules, members, thresholds] = await Promise.all([
+  const hasHr = ctx.firm.modules.includes(HR_MODULE_SLUG)
+
+  const [firm, modules, members, candidates, thresholds] = await Promise.all([
     db.firm.findUniqueOrThrow({
       where: { id: ctx.firmId },
       select: {
         name: true,
         slug: true,
         logo: true,
+        letterhead: true,
+        stamp: true,
         themeColor: true,
         createdAt: true,
         holding: { select: { name: true } },
+        firmModules: {
+          where: { module: { slug: HR_MODULE_SLUG } },
+          select: { settings: true },
+          take: 1,
+        },
         _count: { select: { employees: true, clients: true, contracts: true } },
       },
     }),
-    db.firmModule.findMany({
-      where: { firmId: ctx.firmId },
+    // Every module available on the platform, whether or not this firm has a
+    // row for it yet: switching one on creates the row.
+    db.module.findMany({
+      where: { isActive: true },
       select: {
-        isEnabled: true,
-        installedAt: true,
-        module: {
-          select: { slug: true, name: true, description: true, basePath: true, version: true },
+        id: true,
+        slug: true,
+        name: true,
+        description: true,
+        basePath: true,
+        dependencies: { select: { dependsOnId: true } },
+        firmModules: {
+          where: { firmId: ctx.firmId },
+          select: { isEnabled: true },
+          take: 1,
         },
       },
-      orderBy: { module: { name: "asc" } },
+      orderBy: { name: "asc" },
     }),
     db.userFirm.findMany({
       where: { firmId: ctx.firmId },
       select: {
         role: true,
-        user: { select: { name: true, email: true } },
+        user: { select: { id: true, name: true, email: true, image: true } },
       },
-      orderBy: { role: "asc" },
     }),
-    // §6 — the alert threshold is stored per contract and never was read. This
-    // shows what is actually in force across the firm.
-    db.contract.groupBy({
-      by: ["alertThreshold"],
-      where: { firmId: ctx.firmId, status: "ACTIVE" },
-      _count: { _all: true },
-      orderBy: { alertThreshold: "asc" },
+    // People already in the group but not in this firm: the only ones this
+    // page may grant access to.
+    db.user.findMany({
+      where: {
+        userFirms: {
+          some: { firm: { holdingId: ctx.firm.holdingId } },
+          none: { firmId: ctx.firmId },
+        },
+      },
+      select: { id: true, name: true, email: true },
+      orderBy: { name: "asc" },
     }),
+    hasHr
+      ? db.contract.groupBy({
+          by: ["alertThreshold"],
+          where: { firmId: ctx.firmId, status: "ACTIVE" },
+          _count: { _all: true },
+          orderBy: { alertThreshold: "asc" },
+        })
+      : Promise.resolve([]),
   ])
 
-  const theme = buildFirmTheme(firm.themeColor)
-  const rawColor = firm.themeColor
-  const normalised = normaliseThemeColor(rawColor)
+  const hr = readHrSettings(firm.firmModules[0]?.settings)
+  const activeIds = new Set(modules.map((row) => row.id))
+
+  const memberRows = members
+    .map((member) => ({
+      userId: member.user.id,
+      name: member.user.name ?? member.user.email,
+      email: member.user.email,
+      image: member.user.image,
+      role: member.role,
+      locked:
+        member.user.id === ctx.userId
+          ? ("self" as const)
+          : member.role === "OWNER" || member.role === "ADMIN"
+            ? ("elevated" as const)
+            : null,
+    }))
+    .sort(
+      (a, b) =>
+        Number(b.locked === "self") - Number(a.locked === "self") ||
+        ROLE_RANK[a.role] - ROLE_RANK[b.role] ||
+        a.name.localeCompare(b.name, "fr")
+    )
 
   return (
     <>
       <TopBar
         homeHref={`/${firmSlug}/dashboard`}
-        crumbs={[
-          { label: ctx.firm.name, href: `/${firmSlug}/dashboard` },
-          { label: "Paramètres" },
-        ]}
+        crumbs={[{ label: ctx.firm.name, href: `/${firmSlug}/dashboard` }, { label: "Paramètres" }]}
       />
 
-      <div className="flex-1 overflow-y-auto">
-        <div className=" p-4.5">
-          <div className="mb-3.5 flex items-center gap-3">
-            <h1 className="text-[21px] leading-tight font-semibold tracking-[-0.022em]">
-              Paramètres
-            </h1>
-          </div>
+      <div className="flex flex-1 flex-col overflow-y-auto">
+        <div className="flex w-full max-w-[1040px] grow flex-col px-4.5 pt-4.5">
 
-          <div className="grid items-start gap-3.5 lg:grid-cols-2">
-            <div className="flex flex-col gap-3.5">
-              <Panel
-                title="Entreprise"
-                description="Identité de la filiale dans le groupe."
-                footer={{
-                  summary: `Créée le ${formatDateProse(firm.createdAt)}.`,
-                }}
-              >
-                <FieldList
-                  fields={[
-                    { label: "Nom", value: firm.name },
-                    { label: "Identifiant", value: firm.slug, mono: true },
-                    { label: "Holding", value: firm.holding.name },
-                    {
-                      label: "Effectif",
-                      value: `${formatNumber(firm._count.employees)} employés · ${formatNumber(firm._count.contracts)} contrats`,
-                    },
-                    { label: "Clients", value: formatNumber(firm._count.clients) },
-                  ]}
-                />
-              </Panel>
-
-              <Panel
-                title="Identité visuelle"
-                description="La couleur de marque est rendue côté serveur, dès le premier affichage."
-                footer={{
-                  summary: normalised
-                    ? "Validée et convertie en OKLCH à la frontière applicative."
-                    : "Aucune couleur exploitable : la teinte par défaut du groupe est utilisée.",
-                }}
-              >
-                <FieldList
-                  fields={[
-                    {
-                      label: "Valeur stockée",
-                      value: rawColor ? rawColor : "vide",
-                      mono: true,
-                      missing: !rawColor,
-                    },
-                    {
-                      label: "Normalisée",
-                      value: normalised ? (
-                        <span className="inline-flex items-center gap-2">
-                          <span
-                            aria-hidden
-                            className="size-3.5 rounded border border-line"
-                            style={{ background: theme.hex ?? "var(--sx-brand)" }}
-                          />
-                          <span className="mono">{normalised}</span>
-                        </span>
-                      ) : (
-                        "défaut du groupe"
-                      ),
-                    },
-                    {
-                      label: "Logo",
-                      value: firm.logo ? firm.logo : "non défini",
-                      missing: !firm.logo,
-                    },
-                  ]}
-                />
-              </Panel>
-            </div>
-
-            <div className="flex flex-col gap-3.5">
-              <Panel
-                title="Modules"
-                description="Les modules désactivés masquent leur navigation et renvoient 404."
-                padded={false}
-                footer={{
-                  summary: `${formatNumber(modules.filter((m) => m.isEnabled).length)} modules actifs sur ${formatNumber(modules.length)}.`,
-                }}
-              >
-                <ul className="border-t border-line">
-                  {modules.map((entry) => (
-                    <li
-                      key={entry.module.slug}
-                      className="flex items-center gap-3 border-b border-line px-[15px] py-2.5 last:border-b-0"
-                    >
-                      <div className="min-w-0 flex-1">
-                        <div className="flex items-center gap-2 text-[13px] font-medium">
-                          {entry.module.name}
-                          <TagCode>{entry.module.basePath}</TagCode>
-                        </div>
-                        {entry.module.description ? (
-                          <p className="mt-px truncate text-[11.5px] text-ink-3">
-                            {entry.module.description}
-                          </p>
-                        ) : null}
-                      </div>
-                      <StatusPill dot tone={entry.isEnabled ? "ok" : "muted"}>
-                        {entry.isEnabled ? "Actif" : "Désactivé"}
-                      </StatusPill>
-                    </li>
-                  ))}
-                </ul>
-              </Panel>
-
-              <Panel
-                title="Seuil d'alerte des échéances"
-                description="Stocké par contrat. La valeur enregistrée fait foi, 30 jours par défaut."
-                footer={{
-                  summary:
-                    "Auparavant, trois valeurs différentes coexistaient dans l'application et la valeur stockée n'était jamais lue.",
-                }}
-              >
-                <FieldList
-                  fields={thresholds.map((entry) => ({
-                    label: `${entry.alertThreshold} jours`,
-                    value: `${formatNumber(entry._count._all)} contrats actifs`,
-                  }))}
-                />
-              </Panel>
-
-              <Panel
-                title="Règle du plafond légal"
-                description="Appliquée dans toute l'application depuis une seule définition."
-              >
-                <FieldList
-                  fields={[
-                    { label: "Plafond", value: `${INTERIM_CEILING_DAYS} jours par employeur` },
-                    { label: "Types soumis", value: "INTERIM uniquement" },
-                    { label: "Chevauchements", value: "comptés une seule fois" },
-                    { label: "Interruptions", value: "non comptées" },
-                  ]}
-                />
-              </Panel>
-
-              <Panel
-                title="Accès"
-                description="Membres de cette filiale."
-                padded={false}
-                footer={{ summary: `${formatNumber(members.length)} membres.` }}
-              >
-                <ul className="border-t border-line">
-                  {members.map((member) => (
-                    <li
-                      key={member.user.email}
-                      className="flex items-center gap-3 border-b border-line px-[15px] py-2 last:border-b-0"
-                    >
-                      <div className="min-w-0 flex-1">
-                        <div className="truncate text-[13px]">
-                          {member.user.name ?? member.user.email}
-                        </div>
-                        <div className="truncate text-[11.5px] text-ink-3">
-                          {member.user.email}
-                        </div>
-                      </div>
-                      <StatusPill tone="muted">
-                        {ROLE_LABELS[member.role] ?? member.role}
-                      </StatusPill>
-                    </li>
-                  ))}
-                </ul>
-              </Panel>
-            </div>
-          </div>
+          <SettingsWorkspace
+            header={
+              <div className="flex flex-wrap items-center gap-3.5 p-[15px]">
+                <span
+                  aria-hidden
+                  className="grid size-11 shrink-0 place-items-center rounded-[10px] bg-brand-tint text-brand"
+                >
+                  <HugeiconsIcon icon={Settings02Icon} className="size-5" />
+                </span>
+                <div className="min-w-0">
+                  <h1 className="text-[19px] leading-tight font-semibold tracking-[-0.022em]">
+                    Paramètres
+                  </h1>
+                  <div className="mt-1 flex flex-wrap items-center gap-2 text-[12.5px] text-ink-3">
+                    <span>{firm.name}</span>
+                    <span>· {firm.holding.name}</span>
+                    <span>· Réglages propres à cette entreprise</span>
+                    <StatusPill tone="muted">
+                      <HugeiconsIcon icon={LockIcon} className="size-3" />
+                      Réservé aux administrateurs
+                    </StatusPill>
+                  </div>
+                </div>
+              </div>
+            }
+            firmSlug={firmSlug}
+            firmId={ctx.firmId}
+            initialTab={isSettingsTab(tab) && (tab !== "deadlines" || hasHr) ? tab : "general"}
+            firm={{
+              slug: firm.slug,
+              holdingName: firm.holding.name,
+              derivedPrefix: derivePrefix(firm.slug),
+              hasHr,
+              employees: firm._count.employees,
+              contracts: firm._count.contracts,
+              clients: firm._count.clients,
+              createdAt: formatDateProse(firm.createdAt),
+            }}
+            saved={{
+              name: firm.name,
+              matriculePrefix: hr.matriculePrefix,
+              themeColor: normaliseThemeColor(firm.themeColor) ?? "",
+              logo: firm.logo || null,
+              letterhead: firm.letterhead || null,
+              stamp: firm.stamp || null,
+              alertThreshold: hr.alertThreshold,
+            }}
+            modules={modules.map((row) => ({
+              id: row.id,
+              slug: row.slug,
+              name: row.name,
+              description: row.description,
+              basePath: row.basePath,
+              enabled: row.firmModules[0]?.isEnabled ?? false,
+              // A dependency on an inactive module cannot be met or broken here.
+              requires: row.dependencies
+                .map((dep) => dep.dependsOnId)
+                .filter((id) => activeIds.has(id)),
+            }))}
+            members={memberRows}
+            candidates={candidates.map((user) => ({
+              id: user.id,
+              label: user.name ? `${user.name} · ${user.email}` : user.email,
+            }))}
+            distribution={thresholds.map((row) => ({
+              days: row.alertThreshold,
+              count: row._count._all,
+            }))}
+          />
         </div>
       </div>
     </>

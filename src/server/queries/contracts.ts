@@ -394,7 +394,7 @@ async function facetCounts(
   `)
 }
 
-const TYPE_LABELS: Record<string, string> = {
+export const CONTRACT_TYPE_LABELS: Record<string, string> = {
   CDI: "CDI",
   CDD: "CDD",
   INTERIM: "Intérim",
@@ -425,7 +425,7 @@ export async function contractFacets(
   return {
     type: types.map((row) => ({
       value: row.value ?? "",
-      label: TYPE_LABELS[row.value ?? ""] ?? row.value ?? "",
+      label: CONTRACT_TYPE_LABELS[row.value ?? ""] ?? row.value ?? "",
       count: toNumber(row.count),
     })),
     status: statuses.map((row) => ({

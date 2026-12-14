@@ -89,6 +89,7 @@ export function ContractsView({
   employees,
   scoped,
   canRenew,
+  defaultAlertThreshold,
 }: {
   firmSlug: string
   page: Paged<ContractRow>
@@ -99,6 +100,8 @@ export function ContractsView({
   scoped: boolean
   /** MANAGER and above: the same bar that gates every write on this screen. */
   canRenew: boolean
+  /** Starting value for a new contract's alert threshold. */
+  defaultAlertThreshold: number
 }) {
   const router = useRouter()
   const [params, setParams] = useQueryStates(contractSearchParams, {
@@ -904,6 +907,7 @@ startTransition(async () => {
           contract={dialog.kind === "edit" ? dialog.contract : null}
           employees={employees}
           clients={clients}
+          defaultAlertThreshold={defaultAlertThreshold}
           onClose={() => setDialog(null)}
         />
       ) : null}

@@ -243,15 +243,6 @@ export function UserMenu({ collapsed }: { collapsed: boolean }) {
               </Link>
             }
           />
-          <DropdownMenuItem
-            className="gap-2.5 py-1.5"
-            render={
-              <Link href={`/${firm.slug}/settings`}>
-                <HugeiconsIcon icon={Settings02Icon} size={15} />
-                <span className="text-[13px]">Préférences</span>
-              </Link>
-            }
-          />
 
           <ThemeRow />
         </DropdownMenuGroup>

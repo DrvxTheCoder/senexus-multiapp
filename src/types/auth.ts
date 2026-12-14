@@ -42,3 +42,16 @@ export function roleAtLeast(role: FirmRole, minimum: FirmRole): boolean {
 export function isClientScopedRole(role: FirmRole): boolean {
   return role === "RESPONSABLE"
 }
+
+/**
+ * Firm settings are an administrator's surface, and only theirs.
+ *
+ * Deliberately an exact match rather than `roleAtLeast(role, "ADMIN")`: OWNER
+ * ranks above ADMIN everywhere else, but the settings page — identity, modules,
+ * members of one firm — is reserved for the ADMIN role. The sidebar, the user
+ * menu, the command palette, the page and every settings action read this one
+ * predicate so the link and the gate cannot disagree.
+ */
+export function canManageFirmSettings(role: FirmRole): boolean {
+  return role === "ADMIN"
+}

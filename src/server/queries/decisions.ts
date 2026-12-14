@@ -3,12 +3,18 @@ import "server-only"
 import { Prisma } from "@prisma/client"
 
 import { db } from "@/lib/db"
+import {
+  DECISION_ACTIONS,
+  type DecisionGroup,
+} from "@/lib/forms/decision-schemas"
 import type { FirmContext } from "@/server/auth/require-firm-access"
 import {
   INTERIM_CEILING_DAYS,
   INTERIM_WARNING_DAYS,
 } from "@/server/domain/interim-ceiling"
 import { interimCeilingCte } from "@/server/queries/ceiling-sql"
+import { CONTRACT_TYPE_LABELS } from "@/server/queries/contracts"
+import { DOCUMENT_TYPE_LABELS } from "@/server/queries/documents"
 
 /**
  * Q10 — the Décisions queue.
@@ -16,11 +22,15 @@ import { interimCeilingCte } from "@/server/queries/ceiling-sql"
  * Not an approvals inbox: everything demanding *this* caller's attention,
  * access-filtered by default like every other query. Scope for now is contracts
  * (ceiling breaches, expiries, missing visa), employees (incomplete records) and
- * documents (expired, expiring, unverified). Leaves and transfers join when
- * those screens land.
+ * documents (expired, unverified). Leaves and transfers join when those screens
+ * land.
  *
- * Aged, and sorted by urgency rather than by name (§4.7): the oldest problem is
+ * Sorted by urgency, then by magnitude (§4.7): the furthest over the line is
  * the one that has been ignored longest.
+ *
+ * Items a manager marked as handled or postponed are left out here, in the one
+ * resolver every count goes through — the page, the dashboard panel and the
+ * sidebar bell can therefore never disagree.
  */
 
 export type DecisionKind =
@@ -32,21 +42,62 @@ export type DecisionKind =
   | "document-expired"
   | "document-unverified"
 
+/** What each kind knows beyond the person, for the columns and the drawer. */
+export type DecisionFacts =
+  | { kind: "ceiling-breach" | "ceiling-warning"; usedDays: number; client: string | null }
+  | {
+      kind: "contract-expiring"
+      contractId: string
+      contractType: string
+      client: string | null
+      endDate: string
+      daysLeft: number
+    }
+  | {
+      kind: "contract-unvised"
+      contractId: string
+      contractType: string
+      client: string | null
+      startDate: string
+      waitingDays: number
+    }
+  | { kind: "employee-incomplete"; missing: string[] }
+  | {
+      kind: "document-expired" | "document-unverified"
+      documentId: string
+      documentType: string
+      fileName: string
+      /** Days since expiry, or since upload when awaiting verification. */
+      days: number
+    }
+
 export type Decision = {
   id: string
+  /**
+   * What a "traité" or "reporté" is recorded against. It names the situation,
+   * not only the record: a new contract, a different missing field or a breach
+   * that follows a warning is a new key, so it comes back on its own.
+   */
+  key: string
   kind: DecisionKind
-  /** Group heading in the UI. */
+  group: DecisionGroup
+  /** Group heading, as the dashboard shows it. */
   category: "Plafond légal" | "Contrat" | "Dossier" | "Document"
   title: string
   detail: string
-  /** Days this has been outstanding. Drives the default sort. */
+  /** Days this has been outstanding. */
   ageDays: number
+  /** Drives the secondary sort: days over, days left, days waiting. */
+  magnitude: number
   tone: "alert" | "signal" | "muted"
   href: string
-  employeeId: string | null
+  employee: { id: string; name: string; matricule: string }
+  facts: DecisionFacts
 }
 
 const DAY = 86_400_000
+/** Generous: a count the page cannot show in full would be a count that lies. */
+const PER_SOURCE = 500
 const toNumber = (value: bigint | number | null | undefined): number =>
   value === null || value === undefined ? 0 : Number(value)
 
@@ -79,19 +130,19 @@ export async function listDecisions(
         matricule: string
         used_days: bigint
         client_name: string | null
-        since: Date | null
+        contract_id: string | null
       }[]
     >(Prisma.sql`
       WITH ${interimCeilingCte(ctx.firmId)}
       SELECT
         e."id", e."firstName" AS first_name, e."lastName" AS last_name,
         e."matricule", cl.used_days, cli."name" AS client_name,
-        cur."startDate" AS since
+        cur."id" AS contract_id
       FROM employees e
       JOIN ceiling cl ON cl.employee_id = e."id"
       LEFT JOIN clients cli ON cli."id" = e."assignedClientId"
       LEFT JOIN LATERAL (
-        SELECT c."startDate" FROM contracts c
+        SELECT c."id" FROM contracts c
         WHERE c."employeeId" = e."id" AND c."firmId" = ${ctx.firmId} AND c."status" = 'ACTIVE'
         ORDER BY c."startDate" DESC LIMIT 1
       ) cur ON true
@@ -100,26 +151,35 @@ export async function listDecisions(
         AND cl.used_days >= ${INTERIM_WARNING_DAYS}
         ${employeeScope(ctx, "e")}
       ORDER BY cl.used_days DESC
-      LIMIT 40
+      LIMIT ${PER_SOURCE}
     `)
 
     for (const row of ceilingRows) {
       const used = toNumber(row.used_days)
       const breach = used >= INTERIM_CEILING_DAYS
+      const kind = breach ? "ceiling-breach" : "ceiling-warning"
       decisions.push({
         id: `ceiling-${row.id}`,
-        kind: breach ? "ceiling-breach" : "ceiling-warning",
+        // The current contract is part of the situation: handling a breach
+        // does not hide the next contract signed on top of it.
+        key: `${kind}:${row.id}:${row.contract_id ?? "none"}`,
+        kind,
+        group: "plafond",
         category: "Plafond légal",
         title: `${row.first_name} ${row.last_name}`,
         detail: breach
-          ? `${used} j cumulés · dépassement de ${used - INTERIM_CEILING_DAYS} j · requalification en CDI à envisager`
+          ? `${used} j cumulés · dépassement de ${used - INTERIM_CEILING_DAYS} j`
           : `${used} j cumulés · ${INTERIM_CEILING_DAYS - used} j de marge`,
-        // How long they have been over the line, approximated by how far past
-        // the threshold they are — one day over is one day of exposure.
         ageDays: Math.max(0, used - (breach ? INTERIM_CEILING_DAYS : INTERIM_WARNING_DAYS)),
+        magnitude: used,
         tone: breach ? "alert" : "signal",
         href: `/${slug}/hr/employees/${row.id}?tab=contrats`,
-        employeeId: row.id,
+        employee: {
+          id: row.id,
+          name: `${row.first_name} ${row.last_name}`,
+          matricule: row.matricule,
+        },
+        facts: { kind, usedDays: used, client: row.client_name },
       })
     }
 
@@ -132,13 +192,12 @@ export async function listDecisions(
         ...(ctx.assignedClientIds ? { clientId: { in: ctx.assignedClientIds } } : {}),
       },
       orderBy: { endDate: "asc" },
-      take: 40,
+      take: PER_SOURCE,
       select: {
         id: true,
         type: true,
         endDate: true,
         alertThreshold: true,
-        isVise: true,
         employee: {
           select: { id: true, firstName: true, lastName: true, matricule: true },
         },
@@ -150,20 +209,38 @@ export async function listDecisions(
       if (!contract.endDate) continue
       const daysLeft = Math.round((contract.endDate.getTime() - now) / DAY)
       // §6 — the stored threshold is authoritative, defaulting to 30.
-      if (daysLeft > (contract.alertThreshold || 30)) continue
+      const threshold = contract.alertThreshold || 30
+      if (daysLeft > threshold) continue
+      const name = `${contract.employee.firstName} ${contract.employee.lastName}`
+      const type = CONTRACT_TYPE_LABELS[contract.type] ?? contract.type
 
       decisions.push({
         id: `expiry-${contract.id}`,
+        key: `contract-expiring:${contract.id}`,
         kind: "contract-expiring",
+        group: "contrat",
         category: "Contrat",
-        title: `${contract.employee.firstName} ${contract.employee.lastName}`,
-        detail: `${contract.type} · échéance dans ${daysLeft} j${
+        title: name,
+        detail: `${type} · échéance dans ${daysLeft} j${
           contract.client ? ` · ${contract.client.name}` : ""
         }`,
-        ageDays: (contract.alertThreshold || 30) - daysLeft,
+        ageDays: threshold - daysLeft,
+        magnitude: -daysLeft,
         tone: daysLeft <= 7 ? "alert" : "signal",
         href: `/${slug}/hr/employees/${contract.employee.id}?tab=contrats`,
-        employeeId: contract.employee.id,
+        employee: {
+          id: contract.employee.id,
+          name,
+          matricule: contract.employee.matricule,
+        },
+        facts: {
+          kind: "contract-expiring",
+          contractId: contract.id,
+          contractType: type,
+          client: contract.client?.name ?? null,
+          endDate: contract.endDate.toISOString(),
+          daysLeft,
+        },
       })
     }
 
@@ -176,7 +253,7 @@ export async function listDecisions(
         ...(ctx.assignedClientIds ? { clientId: { in: ctx.assignedClientIds } } : {}),
       },
       orderBy: { startDate: "asc" },
-      take: 25,
+      take: PER_SOURCE,
       select: {
         id: true,
         type: true,
@@ -184,21 +261,39 @@ export async function listDecisions(
         employee: {
           select: { id: true, firstName: true, lastName: true, matricule: true },
         },
+        client: { select: { name: true } },
       },
     })
 
     for (const contract of unvised) {
-      const age = Math.round((now - contract.startDate.getTime()) / DAY)
+      const age = Math.max(0, Math.round((now - contract.startDate.getTime()) / DAY))
+      const name = `${contract.employee.firstName} ${contract.employee.lastName}`
+      const type = CONTRACT_TYPE_LABELS[contract.type] ?? contract.type
       decisions.push({
         id: `visa-${contract.id}`,
+        key: `contract-unvised:${contract.id}`,
         kind: "contract-unvised",
+        group: "contrat",
         category: "Contrat",
-        title: `${contract.employee.firstName} ${contract.employee.lastName}`,
-        detail: `${contract.type} · visa de l'inspection du travail en attente depuis ${age} j`,
+        title: name,
+        detail: `${type} · visa de l'inspection du travail en attente depuis ${age} j`,
         ageDays: age,
+        magnitude: age,
         tone: age > 60 ? "signal" : "muted",
         href: `/${slug}/hr/employees/${contract.employee.id}?tab=contrats`,
-        employeeId: contract.employee.id,
+        employee: {
+          id: contract.employee.id,
+          name,
+          matricule: contract.employee.matricule,
+        },
+        facts: {
+          kind: "contract-unvised",
+          contractId: contract.id,
+          contractType: type,
+          client: contract.client?.name ?? null,
+          startDate: contract.startDate.toISOString(),
+          waitingDays: age,
+        },
       })
     }
 
@@ -213,7 +308,7 @@ export async function listDecisions(
         OR: [{ cni: null }, { cni: "" }, { AND: [{ phone: null }, { email: null }] }],
       },
       orderBy: { hireDate: "asc" },
-      take: 25,
+      take: PER_SOURCE,
       select: {
         id: true,
         firstName: true,
@@ -229,18 +324,24 @@ export async function listDecisions(
     for (const employee of incomplete) {
       const missing: string[] = []
       if (!employee.cni) missing.push("CNI")
-      if (!employee.phone && !employee.email) missing.push("contact")
+      if (!employee.phone && !employee.email) missing.push("Téléphone ou email")
+      const name = `${employee.firstName} ${employee.lastName}`
+      const age = Math.round((now - employee.hireDate.getTime()) / DAY)
 
       decisions.push({
         id: `record-${employee.id}`,
+        key: `employee-incomplete:${employee.id}:${missing.join("+")}`,
         kind: "employee-incomplete",
+        group: "dossier",
         category: "Dossier",
-        title: `${employee.firstName} ${employee.lastName}`,
+        title: name,
         detail: `${missing.join(" et ")} manquant${missing.length > 1 ? "s" : ""} · ${employee.matricule}`,
-        ageDays: Math.round((now - employee.hireDate.getTime()) / DAY),
+        ageDays: age,
+        magnitude: age,
         tone: "signal",
         href: `/${slug}/hr/employees/${employee.id}`,
-        employeeId: employee.id,
+        employee: { id: employee.id, name, matricule: employee.matricule },
+        facts: { kind: "employee-incomplete", missing },
       })
     }
   }
@@ -259,47 +360,110 @@ export async function listDecisions(
         ],
       },
       orderBy: [{ expiryDate: "asc" }, { createdAt: "asc" }],
-      take: 40,
+      take: PER_SOURCE,
       select: {
         id: true,
         documentType: true,
+        fileName: true,
         expiryDate: true,
-        isVerified: true,
         createdAt: true,
-        employee: { select: { id: true, firstName: true, lastName: true } },
+        employee: {
+          select: { id: true, firstName: true, lastName: true, matricule: true },
+        },
       },
     })
 
     for (const document of documents) {
       const expired = document.expiryDate !== null && document.expiryDate < new Date()
+      const kind = expired ? "document-expired" : "document-unverified"
+      const days = Math.max(
+        0,
+        Math.round(
+          (now - (expired ? document.expiryDate!.getTime() : document.createdAt.getTime())) /
+            DAY
+        )
+      )
+      const type = DOCUMENT_TYPE_LABELS[document.documentType] ?? document.documentType
+      const name = `${document.employee.firstName} ${document.employee.lastName}`
+
       decisions.push({
         id: `doc-${document.id}`,
-        kind: expired ? "document-expired" : "document-unverified",
+        key: `${kind}:${document.id}`,
+        kind,
+        group: "document",
         category: "Document",
-        title: `${document.employee.firstName} ${document.employee.lastName}`,
+        title: name,
         detail: expired
-          ? `${document.documentType} expiré depuis ${Math.round((now - (document.expiryDate?.getTime() ?? now)) / DAY)} j`
-          : `${document.documentType} en attente de vérification`,
-        ageDays: expired
-          ? Math.round((now - (document.expiryDate?.getTime() ?? now)) / DAY)
-          : Math.round((now - document.createdAt.getTime()) / DAY),
+          ? `${type} expiré depuis ${days} j`
+          : `${type} en attente de vérification`,
+        ageDays: days,
+        magnitude: days,
         tone: expired ? "alert" : "muted",
         href: `/${slug}/hr/employees/${document.employee.id}?tab=documents`,
-        employeeId: document.employee.id,
+        employee: {
+          id: document.employee.id,
+          name,
+          matricule: document.employee.matricule,
+        },
+        facts: {
+          kind,
+          documentId: document.id,
+          documentType: type,
+          fileName: document.fileName,
+          days,
+        },
       })
     }
   }
 
-  // Alert before warning before note, then oldest first inside each tone.
+  const hidden = await hiddenDecisionKeys(ctx.firmId, now)
+  const open = decisions.filter((decision) => !hidden.has(decision.key))
+
+  // Alert before warning before note, then the largest magnitude first.
   const toneRank = { alert: 0, signal: 1, muted: 2 } as const
-  decisions.sort(
-    (a, b) => toneRank[a.tone] - toneRank[b.tone] || b.ageDays - a.ageDays
+  open.sort(
+    (a, b) => toneRank[a.tone] - toneRank[b.tone] || b.magnitude - a.magnitude
   )
 
-  return decisions.slice(0, limit)
+  return open.slice(0, limit)
 }
 
 export async function countDecisions(ctx: FirmContext): Promise<number> {
-  const decisions = await listDecisions(ctx, 500)
+  const decisions = await listDecisions(ctx, 5000)
   return decisions.length
+}
+
+/**
+ * The keys currently out of the queue.
+ *
+ * Read from the audit log rather than a table of its own: the schema is
+ * frozen, and a "traité" or "reporté" is an audited event anyway. The latest
+ * entry per key wins — handled, postponed until a date, or put back.
+ */
+async function hiddenDecisionKeys(firmId: string, now: number): Promise<Set<string>> {
+  const rows = await db.auditLog.findMany({
+    where: {
+      firmId,
+      entity: "DECISION",
+      action: { in: Object.values(DECISION_ACTIONS) },
+      createdAt: { gte: new Date(now - 400 * DAY) },
+    },
+    orderBy: { createdAt: "desc" },
+    select: { entityId: true, action: true, metadata: true },
+  })
+
+  const hidden = new Set<string>()
+  const seen = new Set<string>()
+  for (const row of rows) {
+    if (seen.has(row.entityId)) continue
+    seen.add(row.entityId)
+
+    if (row.action === DECISION_ACTIONS.done) {
+      hidden.add(row.entityId)
+    } else if (row.action === DECISION_ACTIONS.snooze) {
+      const until = (row.metadata as { until?: string } | null)?.until
+      if (until && new Date(until).getTime() > now) hidden.add(row.entityId)
+    }
+  }
+  return hidden
 }

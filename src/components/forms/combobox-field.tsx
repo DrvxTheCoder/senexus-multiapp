@@ -87,9 +87,14 @@ function OptionLabel({ option }: { option: ComboboxOption }) {
   )
 }
 
-export function ComboboxField({
+/**
+ * The bare combobox, without a label: for a toolbar or a row where a `Field`
+ * would be out of place. Unlabelled, so `aria-label` is required.
+ *
+ * `ComboboxField` below is this inside a `Field`; both share one look.
+ */
+export function ComboboxSelect({
   id,
-  label,
   value,
   onChange,
   onBlur,
@@ -97,6 +102,110 @@ export function ComboboxField({
   placeholder = "Rechercher…",
   searchPlaceholder,
   emptyLabel = "Aucun résultat.",
+  error,
+  className,
+  disabled,
+  defaultOpen,
+  onOpenChange,
+  "aria-label": ariaLabel,
+  "aria-invalid": ariaInvalid,
+  "aria-describedby": ariaDescribedBy,
+  name,
+}: {
+  id?: string
+  name?: string
+  /** The selected option's `value`, or "" for none. */
+  value: string
+  onChange: (value: string) => void
+  onBlur?: () => void
+  options: readonly ComboboxOption[]
+  placeholder?: string
+  searchPlaceholder?: string
+  emptyLabel?: string
+  error?: string
+  className?: string
+  disabled?: boolean
+  /** Open on mount, for a picker revealed by a button. */
+  defaultOpen?: boolean
+  onOpenChange?: (open: boolean) => void
+  "aria-label"?: string
+  "aria-invalid"?: boolean
+  "aria-describedby"?: string
+}) {
+  // The widget works in items; the form works in ids. Mapped here, in one
+  // place, so no caller has to know the difference.
+  const selected = React.useMemo(
+    () => options.find((option) => option.value === value) ?? null,
+    [options, value]
+  )
+
+  return (
+    <Combobox
+      items={options as ComboboxOption[]}
+      value={selected}
+      onValueChange={(next: ComboboxOption | null) => onChange(next?.value ?? "")}
+      itemToStringValue={searchText}
+      filter={matches}
+      disabled={disabled}
+      defaultOpen={defaultOpen}
+      onOpenChange={onOpenChange ? (open) => onOpenChange(open) : undefined}
+      autoHighlight
+    >
+      <ComboboxTrigger
+        id={id}
+        name={name}
+        aria-label={ariaLabel}
+        aria-invalid={ariaInvalid}
+        aria-describedby={ariaDescribedBy}
+        onBlur={onBlur}
+        className={cn(
+          selectTriggerClass,
+          "w-full",
+          error && "border-alert",
+          // The trigger shows two lines for a selected option; let it.
+          "h-auto min-h-9 py-1.5",
+          className
+        )}
+      >
+        <ComboboxValue placeholder={placeholder}>
+          {(option: ComboboxOption | null) =>
+            option ? (
+              <OptionLabel option={option} />
+            ) : (
+              <span className="text-ink-3">{placeholder}</span>
+            )
+          }
+        </ComboboxValue>
+      </ComboboxTrigger>
+
+      <ComboboxContent>
+        <ComboboxInput
+          showTrigger={false}
+          placeholder={searchPlaceholder ?? placeholder}
+        />
+        <ComboboxEmpty>{emptyLabel}</ComboboxEmpty>
+        <ComboboxList>
+          {(option: ComboboxOption) => (
+            <ComboboxItem key={option.value} value={option}>
+              <OptionLabel option={option} />
+            </ComboboxItem>
+          )}
+        </ComboboxList>
+      </ComboboxContent>
+    </Combobox>
+  )
+}
+
+export function ComboboxField({
+  id,
+  label,
+  value,
+  onChange,
+  onBlur,
+  options,
+  placeholder,
+  searchPlaceholder,
+  emptyLabel,
   required,
   hint,
   error,
@@ -119,13 +228,6 @@ export function ComboboxField({
   className?: string
   disabled?: boolean
 }) {
-  // The widget works in items; the form works in ids. Mapped here, in one
-  // place, so no caller has to know the difference.
-  const selected = React.useMemo(
-    () => options.find((option) => option.value === value) ?? null,
-    [options, value]
-  )
-
   return (
     <Field
       label={label}
@@ -135,52 +237,18 @@ export function ComboboxField({
       error={error}
       className={className}
     >
-      <Combobox
-        items={options as ComboboxOption[]}
-        value={selected}
-        onValueChange={(next: ComboboxOption | null) => onChange(next?.value ?? "")}
-        itemToStringValue={searchText}
-        filter={matches}
+      <ComboboxSelect
+        {...fieldProps(id, error)}
+        value={value}
+        onChange={onChange}
+        onBlur={onBlur}
+        options={options}
+        placeholder={placeholder}
+        searchPlaceholder={searchPlaceholder}
+        emptyLabel={emptyLabel}
+        error={error}
         disabled={disabled}
-        autoHighlight
-      >
-        <ComboboxTrigger
-          {...fieldProps(id, error)}
-          onBlur={onBlur}
-          className={cn(
-            selectTriggerClass,
-            "w-full",
-            error && "border-alert",
-            // The trigger shows two lines for a selected option; let it.
-            "h-auto min-h-9 py-1.5"
-          )}
-        >
-          <ComboboxValue placeholder={placeholder}>
-            {(option: ComboboxOption | null) =>
-              option ? (
-                <OptionLabel option={option} />
-              ) : (
-                <span className="text-ink-3">{placeholder}</span>
-              )
-            }
-          </ComboboxValue>
-        </ComboboxTrigger>
-
-        <ComboboxContent>
-          <ComboboxInput
-            showTrigger={false}
-            placeholder={searchPlaceholder ?? placeholder}
-          />
-          <ComboboxEmpty>{emptyLabel}</ComboboxEmpty>
-          <ComboboxList>
-            {(option: ComboboxOption) => (
-              <ComboboxItem key={option.value} value={option}>
-                <OptionLabel option={option} />
-              </ComboboxItem>
-            )}
-          </ComboboxList>
-        </ComboboxContent>
-      </Combobox>
+      />
     </Field>
   )
 }

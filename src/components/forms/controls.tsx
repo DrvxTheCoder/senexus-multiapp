@@ -292,6 +292,76 @@ export function SelectField({
   )
 }
 
+/**
+ * The same select without a `Field` around it, for a toolbar, a filter bar or
+ * a row action, where a label above the control would be out of place. It is
+ * unlabelled, so `aria-label` is required.
+ *
+ * `""` means nothing is chosen and shows the placeholder, as in `SelectField`.
+ * An option can be `disabled`, and it stays visible with its reason.
+ */
+export function InlineSelect({
+  value,
+  onChange,
+  options,
+  placeholder,
+  className,
+  disabled,
+  size = "default",
+  defaultOpen,
+  onOpenChange,
+  "aria-label": ariaLabel,
+}: {
+  value: string
+  onChange: (value: string) => void
+  options: readonly { value: string; label: string; disabled?: boolean }[]
+  placeholder?: string
+  className?: string
+  disabled?: boolean
+  /** `sm` is the 28px row-action height; `default` matches the inputs. */
+  size?: "sm" | "default"
+  /** Open on mount, for a picker revealed by a button. */
+  defaultOpen?: boolean
+  onOpenChange?: (open: boolean) => void
+  "aria-label": string
+}) {
+  return (
+    <Select
+      value={value === "" ? null : value}
+      onValueChange={(next) => onChange((next as string | null) ?? "")}
+      items={options}
+      disabled={disabled}
+      defaultOpen={defaultOpen}
+      onOpenChange={onOpenChange ? (open) => onOpenChange(open) : undefined}
+    >
+      <SelectTrigger
+        aria-label={ariaLabel}
+        className={cn(
+          selectTriggerClass,
+          "w-auto min-w-0",
+          size === "sm" && "data-[size=default]:h-7 text-[12px]",
+          className
+        )}
+      >
+        <SelectValue placeholder={placeholder} className="truncate" />
+      </SelectTrigger>
+      <SelectContent alignItemWithTrigger={false} align="start">
+        <SelectGroup>
+          {options.map((option) => (
+            <SelectItem
+              key={option.value}
+              value={option.value}
+              disabled={option.disabled}
+            >
+              {option.label}
+            </SelectItem>
+          ))}
+        </SelectGroup>
+      </SelectContent>
+    </Select>
+  )
+}
+
 /** The same select, bound to a react-hook-form field. */
 export function SelectControl<T extends FieldValues>({
   form,

@@ -12,6 +12,7 @@ import {
 } from "@/lib/queries/contract-params"
 import { db } from "@/lib/db"
 import { requireFirmPage } from "@/server/auth/firm-page"
+import { defaultAlertThresholdFor } from "@/server/domain/hr-settings"
 import { listContracts, contractSummary } from "@/server/queries/contracts"
 import { listSavedViews } from "@/server/queries/saved-views"
 import { isScoped } from "@/server/queries/scope"
@@ -119,6 +120,7 @@ async function ContractsPanel({
       }))}
       scoped={isScoped(ctx)}
       canRenew={ctx.role === "OWNER" || ctx.role === "ADMIN" || ctx.role === "MANAGER"}
+      defaultAlertThreshold={await defaultAlertThresholdFor(ctx.firmId)}
     />
   )
 }

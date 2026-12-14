@@ -264,7 +264,7 @@ export async function listDocuments(
   }
 }
 
-const TYPE_LABELS: Record<string, string> = {
+export const DOCUMENT_TYPE_LABELS: Record<string, string> = {
   CV: "CV",
   ID_CARD: "Copie CNI",
   PASSPORT: "Passeport",
@@ -312,7 +312,7 @@ export async function documentFacets(
   return {
     type: types.map((row) => ({
       value: row.value,
-      label: TYPE_LABELS[row.value] ?? row.value,
+      label: DOCUMENT_TYPE_LABELS[row.value] ?? row.value,
       count: toNumber(row.count),
     })),
     flag: [

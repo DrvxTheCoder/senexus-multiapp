@@ -3,6 +3,7 @@
 import * as React from "react"
 import { HugeiconsIcon } from "@hugeicons/react"
 import {
+  CloudAlertIcon,
   Download04Icon,
   File01Icon,
   LinkSquare02Icon,
@@ -163,8 +164,8 @@ export function DocumentPreviewDialog({
               className="h-[70svh] w-full"
             >
               <Fallback
-                message="Ce navigateur n'affiche pas les PDF en ligne."
-                actions={actions}
+                message="Aucun aperçu disponible pour ce fichier."
+                // actions={actions}
               />
             </object>
           ) : (
@@ -192,15 +193,14 @@ function Fallback({
   actions,
 }: {
   message: string
-  actions: React.ReactNode
+  actions?: React.ReactNode
 }) {
   return (
-    <div className="flex h-[40svh] flex-col items-center justify-center gap-3 p-6 text-center">
+    <div className="flex h-full flex-col items-center justify-center gap-3 p-6 text-center">
       <HugeiconsIcon
-        icon={File01Icon}
-        size={26}
-        strokeWidth={1.6}
-        className="text-ink-3"
+        icon={CloudAlertIcon}
+        strokeWidth={1}
+        className="text-ink-3 size-24"
       />
       <p className="text-[13px] text-ink-2">{message}</p>
       {actions}

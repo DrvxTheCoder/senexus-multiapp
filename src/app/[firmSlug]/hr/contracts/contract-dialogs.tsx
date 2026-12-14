@@ -71,6 +71,7 @@ export function ContractDialog({
   employees,
   clients,
   lockEmployee = false,
+  defaultAlertThreshold = 30,
   onClose,
 }: {
   firmSlug: string
@@ -83,6 +84,8 @@ export function ContractDialog({
    * re-resolves it against the caller's firm either way.
    */
   lockEmployee?: boolean
+  /** The firm's default for a new contract, set in Paramètres › Échéances. */
+  defaultAlertThreshold?: number
   onClose: () => void
 }) {
   const router = useRouter()
@@ -105,7 +108,7 @@ export function ContractDialog({
           salary: "",
           workingHours: "",
           trialPeriodEnd: "",
-          alertThreshold: 30,
+          alertThreshold: defaultAlertThreshold,
           isAutoRenewal: false,
           isVise: false,
           notes: "",

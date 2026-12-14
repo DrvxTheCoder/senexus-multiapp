@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest"
 import {
   NAV_GROUPS,
   activeNavHref,
+  navItemAllowed,
   visibleNavGroups,
   visibleNavItems,
 } from "@/components/shell/nav-config"
@@ -28,7 +29,7 @@ const hrefs = (modules: string[]) =>
 
 describe("visibleNavGroups", () => {
   it("hides every module-gated group for a firm with no modules", () => {
-    expect(groupIds([])).toEqual(["workspace", "account"])
+    expect(groupIds([])).toEqual(["workspace", "account", "administration"])
   })
 
   it("keeps ungated groups regardless of the module list", () => {
@@ -63,7 +64,7 @@ describe("the IPM gate", () => {
     // The reverse direction, and the one that matters for the seed: IPM
     // Tawfeikh has no employees and no clients, so a link to either is a link
     // to an empty page at best and a leak of the module boundary at worst.
-    expect(groupIds(["ipm"])).toEqual(["workspace", "ipm", "account"])
+    expect(groupIds(["ipm"])).toEqual(["workspace", "ipm", "account", "administration"])
     expect(hrefs(["ipm"]).filter((href) => href.startsWith("/hr"))).toEqual([])
     expect(hrefs(["ipm"])).not.toContain("/crm/clients")
     expect(hrefs(["ipm"])).not.toContain("/documents")
@@ -133,5 +134,26 @@ describe("activeNavHref", () => {
 
   it("scopes the match to the firm in the pathname", () => {
     expect(activeNavHref("/other-firm/ipm", "ipm-tawfeikh", ["ipm"])).toBeNull()
+  })
+})
+
+describe("navItemAllowed", () => {
+  const settings = NAV_GROUPS.flatMap((group) => group.items).find(
+    (item) => item.href === "/settings"
+  )!
+
+  it("offers Paramètres to administrators only — owners included out", () => {
+    expect(navItemAllowed(settings, "ADMIN")).toBe(true)
+    for (const role of ["OWNER", "MANAGER", "RESPONSABLE", "STAFF", "VIEWER"] as const) {
+      expect(navItemAllowed(settings, role)).toBe(false)
+    }
+  })
+
+  it("still applies minimumRole to the IPM validations queue", () => {
+    const validations = NAV_GROUPS.flatMap((group) => group.items).find(
+      (item) => item.href === "/ipm/validations"
+    )!
+    expect(navItemAllowed(validations, "OWNER")).toBe(true)
+    expect(navItemAllowed(validations, "STAFF")).toBe(false)
   })
 })

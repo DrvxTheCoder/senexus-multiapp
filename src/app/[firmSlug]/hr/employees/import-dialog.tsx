@@ -12,6 +12,7 @@ import {
   Upload04Icon,
 } from "@hugeicons/core-free-icons"
 
+import { InlineSelect } from "@/components/forms/controls"
 import { FormMessage } from "@/components/forms/form-field"
 import { StatusPill } from "@/components/primitives"
 import {
@@ -470,44 +471,47 @@ function Controls({
   defaultClientId: string
   onDefaultClientId: (value: string) => void
 }) {
-  const selectClass =
-    "h-8 rounded-[7px] border border-line bg-surface px-2 text-[12.5px]"
-
   return (
     <div className="flex flex-wrap items-end gap-3 rounded-lg border border-line bg-sub px-3 py-2.5">
-      <label className="flex flex-col gap-1">
+      <div className="flex flex-col gap-1">
         <span className="text-[11.5px] text-ink-3">
           Type de contrat par défaut
         </span>
-        <select
+        <InlineSelect
+          aria-label="Type de contrat par défaut"
+          className="h-8! text-[12.5px]"
           value={defaultContractType}
-          onChange={(event) => onDefaultContractType(event.target.value)}
-          className={selectClass}
-        >
-          <option value="">Celui du fichier</option>
-          {CONTRACT_TYPES.map((type) => (
-            <option key={type} value={type}>
-              {CONTRACT_TYPE_LABELS[type] ?? type}
-            </option>
-          ))}
-        </select>
-      </label>
+          onChange={onDefaultContractType}
+          placeholder="Celui du fichier"
+          options={[
+            // "" is an explicit choice here, not only the starting state, so
+            // it stays in the list to go back to.
+            { value: "", label: "Celui du fichier" },
+            ...CONTRACT_TYPES.map((type) => ({
+              value: type,
+              label: CONTRACT_TYPE_LABELS[type] ?? type,
+            })),
+          ]}
+        />
+      </div>
 
-      <label className="flex flex-col gap-1">
+      <div className="flex flex-col gap-1">
         <span className="text-[11.5px] text-ink-3">Client à affecter</span>
-        <select
+        <InlineSelect
+          aria-label="Client à affecter"
+          className="h-8! max-w-55 text-[12.5px]"
           value={defaultClientId}
-          onChange={(event) => onDefaultClientId(event.target.value)}
-          className={cn(selectClass, "max-w-[220px]")}
-        >
-          <option value="">Aucun</option>
-          {clients.map((client) => (
-            <option key={client.id} value={client.id}>
-              {client.name}
-            </option>
-          ))}
-        </select>
-      </label>
+          onChange={onDefaultClientId}
+          placeholder="Aucun"
+          options={[
+            { value: "", label: "Aucun" },
+            ...clients.map((client) => ({
+              value: client.id,
+              label: client.name,
+            })),
+          ]}
+        />
+      </div>
 
       <label className="flex cursor-pointer items-center gap-1.5 text-[12.5px]">
         <input

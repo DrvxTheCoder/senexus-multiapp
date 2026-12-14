@@ -1,42 +1,34 @@
 import type { Metadata } from "next"
-import Link from "next/link"
 import { Suspense } from "react"
 
-import { Panel } from "@/components/panel"
-import { StatusPill } from "@/components/primitives"
+import { DecisionsView } from "@/app/[firmSlug]/decisions/decisions-view"
+import { TableSkeleton } from "@/components/primitives"
 import { TopBar } from "@/components/shell/top-bar"
-import { formatDays, formatNumber } from "@/lib/format"
+import { isDecisionGroup, type DecisionGroup } from "@/lib/forms/decision-schemas"
 import { requireFirmPage } from "@/server/auth/firm-page"
 import type { FirmContext } from "@/server/auth/require-firm-access"
-import { listDecisions, type Decision } from "@/server/queries/decisions"
+import { listDecisions } from "@/server/queries/decisions"
+import { roleAtLeast } from "@/types/auth"
 
 export const metadata: Metadata = { title: "Décisions" }
-
-const CATEGORY_ORDER: Decision["category"][] = [
-  "Plafond légal",
-  "Contrat",
-  "Dossier",
-  "Document",
-]
-
-const CATEGORY_DESCRIPTION: Record<Decision["category"], string> = {
-  "Plafond légal": "Employés au-delà de la zone d'alerte des 730 jours.",
-  Contrat: "Échéances proches et visas de l'inspection du travail en attente.",
-  Dossier: "Informations obligatoires manquantes sur la fiche employé.",
-  Document: "Pièces expirées ou en attente de vérification.",
-}
 
 /**
  * Q10 — the Décisions queue.
  *
- * Everything demanding this caller's attention, grouped by what it is about and
- * sorted by urgency inside each group. Access-filtered like every other query: a
- * responsable sees only their own portfolio's alerts.
+ * Four categories, each a tab carrying its own count, so the shape of the work
+ * shows before any scrolling; one category at a time below, as a paged table
+ * whose columns say what the numbers mean. Every row has one explicit action,
+ * and a drawer for the rest: postpone, or mark as handled.
+ *
+ * Access-filtered like every other query: a responsable sees only their own
+ * portfolio's alerts.
  */
 export default async function DecisionsPage({
   params,
+  searchParams,
 }: PageProps<"/[firmSlug]/decisions">) {
   const { firmSlug } = await params
+  const { categorie } = await searchParams
   const ctx = await requireFirmPage(firmSlug)
 
   return (
@@ -50,22 +42,38 @@ export default async function DecisionsPage({
       />
 
       <div className="flex-1 overflow-y-auto">
-        <div className=" p-4.5">
-          <div className="mb-3.5 flex items-center gap-3">
+        <div className="p-4.5 pb-24">
+          <header className="mb-3.5">
             <h1 className="text-[21px] leading-tight font-semibold tracking-[-0.022em]">
               Décisions
             </h1>
-          </div>
+            <p className="mt-1 text-[13px] text-ink-3">
+              Ce qui demande votre attention : plafond légal, contrats, dossiers
+              et documents.
+            </p>
+          </header>
 
           <Suspense
             fallback={
-              <div
-                aria-hidden
-                className="h-64 animate-pulse rounded-panel border border-line bg-surface"
-              />
+              <div aria-hidden className="flex flex-col gap-3.5">
+                <div className="grid grid-cols-2 gap-3.5 lg:grid-cols-4">
+                  {Array.from({ length: 4 }).map((_, index) => (
+                    <div
+                      key={index}
+                      className="h-[78px] animate-pulse rounded-panel border border-line bg-surface"
+                    />
+                  ))}
+                </div>
+                <div className="overflow-hidden rounded-panel border border-line bg-surface">
+                  <TableSkeleton rows={10} columns={[4, 24, 30, 14, 12]} />
+                </div>
+              </div>
             }
           >
-            <DecisionGroups ctx={ctx} />
+            <DecisionsLoader
+              ctx={ctx}
+              initialGroup={isDecisionGroup(categorie) ? categorie : null}
+            />
           </Suspense>
         </div>
       </div>
@@ -73,86 +81,29 @@ export default async function DecisionsPage({
   )
 }
 
-async function DecisionGroups({ ctx }: { ctx: FirmContext }) {
-  const decisions = await listDecisions(ctx, 500)
-
-  if (decisions.length === 0) {
-    return (
-      <Panel
-        title="Rien à traiter"
-        description="Aucune alerte ne concerne votre périmètre."
-      >
-        <p className="text-[13px] text-ink-2">
-          Les dépassements du plafond légal, les échéances de contrat, les
-          dossiers incomplets et les documents expirés apparaîtront ici.
-        </p>
-      </Panel>
-    )
-  }
-
-  const groups = CATEGORY_ORDER.map((category) => ({
-    category,
-    items: decisions.filter((decision) => decision.category === category),
-  })).filter((group) => group.items.length > 0)
+async function DecisionsLoader({
+  ctx,
+  initialGroup,
+}: {
+  ctx: FirmContext
+  initialGroup: DecisionGroup | null
+}) {
+  const decisions = await listDecisions(ctx, 5000)
+  const hr = ctx.firm.modules.includes("hr")
 
   return (
-    <div className="flex flex-col gap-3.5">
-      {groups.map((group) => {
-        const urgent = group.items.filter((item) => item.tone === "alert").length
-        return (
-          <Panel
-            key={group.category}
-            title={group.category}
-            description={CATEGORY_DESCRIPTION[group.category]}
-            stats={[
-              {
-                label: "À traiter",
-                value: formatNumber(group.items.length),
-                tone: urgent > 0 ? "alert" : "default",
-              },
-            ]}
-            padded={false}
-            footer={{
-              summary:
-                urgent > 0
-                  ? `${formatNumber(urgent)} urgente${urgent > 1 ? "s" : ""} sur ${formatNumber(group.items.length)}.`
-                  : `${formatNumber(group.items.length)} élément${group.items.length > 1 ? "s" : ""} à traiter.`,
-            }}
-          >
-            <ul className="border-t border-line">
-              {group.items.map((decision) => (
-                <li key={decision.id}>
-                  <Link
-                    href={decision.href}
-                    className="flex items-center gap-3 border-b border-line px-[15px] py-2.5 last:border-b-0 hover:bg-brand-wash"
-                  >
-                    <span className="min-w-0 flex-1">
-                      <span className="block truncate text-[13px] font-medium">
-                        {decision.title}
-                      </span>
-                      <span className="block truncate text-[11.5px] text-ink-3">
-                        {decision.detail}
-                      </span>
-                    </span>
-                    {decision.tone === "alert" ? (
-                      <StatusPill tone="alert">Urgent</StatusPill>
-                    ) : null}
-                    <span
-                      className={`num shrink-0 text-[11.5px] ${
-                        decision.tone === "alert"
-                          ? "font-medium text-alert"
-                          : "text-ink-3"
-                      }`}
-                    >
-                      {formatDays(decision.ageDays)}
-                    </span>
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </Panel>
-        )
-      })}
-    </div>
+    <DecisionsView
+      firmSlug={ctx.firm.slug}
+      decisions={decisions}
+      initialGroup={initialGroup}
+      groups={{
+        plafond: hr,
+        contrat: hr,
+        dossier: hr,
+        document: ctx.firm.modules.includes("documents"),
+      }}
+      // Settling, stamping a visa and verifying a piece are all manager work.
+      canAct={roleAtLeast(ctx.role, "MANAGER")}
+    />
   )
 }

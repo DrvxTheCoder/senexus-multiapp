@@ -22,6 +22,7 @@ import {
   DocumentPreviewDialog,
   type PreviewDocument,
 } from "@/components/document-preview"
+import { InlineSelect } from "@/components/forms/controls"
 import { useAction } from "@/components/forms/use-action"
 import { Panel } from "@/components/panel"
 import { StatusPill, TagCode } from "@/components/primitives"
@@ -95,6 +96,7 @@ export function ContractsTab({
   documents,
   usedDays,
   canWrite,
+  defaultAlertThreshold,
 }: {
   firmSlug: string
   employee: { id: string; name: string; matricule: string }
@@ -105,6 +107,8 @@ export function ContractsTab({
   /** The legal cumulation, as `computeCeiling` counts it. */
   usedDays: number
   canWrite: boolean
+  /** Starting value for a new contract's alert threshold. */
+  defaultAlertThreshold: number
 }) {
   const [dialog, setDialog] = React.useState<
     | { kind: "create" }
@@ -214,6 +218,7 @@ export function ContractsTab({
           employees={[employee]}
           clients={clients}
           lockEmployee
+          defaultAlertThreshold={defaultAlertThreshold}
           onClose={() => setDialog(null)}
         />
       ) : null}
@@ -509,38 +514,34 @@ function SignedDocument({
 
   return (
     <span className="inline-flex flex-wrap items-center gap-1.5">
-      <select
-        autoFocus
+      <InlineSelect
         aria-label="Pièce à lier au contrat"
-        defaultValue=""
-        disabled={pending}
-        onChange={(event) => {
-          if (event.target.value) link(event.target.value)
+        size="sm"
+        className="max-w-75"
+        value=""
+        defaultOpen={documents.length > 0}
+        disabled={pending || documents.length === 0}
+        onChange={(value) => {
+          if (value) link(value)
         }}
-        className="h-7 max-w-[300px] rounded-[7px] border border-line bg-surface px-2 text-[12px]"
-      >
-        <option value="">
-          {documents.length === 0
+        placeholder={
+          documents.length === 0
             ? "Aucune pièce déposée pour cet employé"
-            : "Choisir une pièce…"}
-        </option>
-        {documents.map((document) => (
-          <option
-            key={document.id}
-            value={document.id}
-            disabled={
-              document.linkedToContractId !== null &&
-              document.linkedToContractId !== contract.id
-            }
-          >
-            {document.fileName}
-            {document.linkedToContractId &&
+            : "Choisir une pièce…"
+        }
+        options={documents.map((document) => {
+          const elsewhere =
+            document.linkedToContractId !== null &&
             document.linkedToContractId !== contract.id
-              ? " — déjà liée à un autre contrat"
-              : ""}
-          </option>
-        ))}
-      </select>
+          return {
+            value: document.id,
+            label: elsewhere
+              ? `${document.fileName} — déjà liée à un autre contrat`
+              : document.fileName,
+            disabled: elsewhere,
+          }
+        })}
+      />
       <button
         type="button"
         onClick={() => setPicking(false)}

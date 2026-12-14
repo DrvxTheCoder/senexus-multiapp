@@ -18,6 +18,8 @@ import {
 import type { IconSvgElement } from "@hugeicons/react"
 import type { FirmRole } from "@prisma/client"
 
+import { roleAtLeast } from "@/types/auth"
+
 /**
  * §3.4 — modules gate navigation and authorisation, not rendering. Every entry
  * here is a real file-system route; nothing dispatches through a component map.
@@ -40,6 +42,12 @@ export type NavItem = {
    * same bar itself; this just avoids offering a link that always answers 403.
    */
   minimumRole?: FirmRole
+  /**
+   * Only these roles see the link — an exact list, for the rare entry whose
+   * audience is not "this role and above". Same contract as `minimumRole`:
+   * navigation only, the route enforces it too.
+   */
+  roles?: FirmRole[]
   /** A live count shown beside the label, by the sidebar. */
   badge?: "ipm-validations"
 }
@@ -147,10 +155,34 @@ export const NAV_GROUPS: NavGroup[] = [
     icon: Settings02Icon,
     items: [
       { label: "Profil", href: "/settings/profile", icon: UserSettings01Icon },
-      { label: "Paramètres", href: "/settings", icon: Settings02Icon },
+    ],
+  },
+  {
+    // Company-level and admin-only, so it is not under "Compte" (the person's
+    // own things) nor in the user menu. The section disappears for everyone
+    // else, because an empty group is dropped.
+    id: "administration",
+    label: "Administration",
+    module: null,
+    collapsible: false,
+    items: [
+      {
+        label: "Paramètres",
+        href: "/settings",
+        icon: Settings02Icon,
+        // Administrators only — not owners. See `canManageFirmSettings`.
+        roles: ["ADMIN"],
+      },
     ],
   },
 ]
+
+/** Whether `role` may be offered `item`. Both role gates, in one place. */
+export function navItemAllowed(item: NavItem, role: FirmRole): boolean {
+  if (item.roles && !item.roles.includes(role)) return false
+  if (item.minimumRole && !roleAtLeast(role, item.minimumRole)) return false
+  return true
+}
 
 /** Groups the firm actually has, with their items. Empty groups are dropped. */
 export function visibleNavGroups(enabledModules: string[]): NavGroup[] {

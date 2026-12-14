@@ -15,12 +15,12 @@ import { FirmLogo } from "@/components/firm-logo"
 import { useFirm } from "@/components/firm-provider"
 import {
   activeNavHref,
+  navItemAllowed,
   visibleNavGroups,
   type NavGroup,
 } from "@/components/shell/nav-config"
 import { UserMenu } from "@/components/shell/user-menu"
 import { ValidationsBadge } from "@/components/shell/validations-badge"
-import { roleAtLeast } from "@/types/auth"
 import { setSidebarCollapsed } from "@/server/preferences/actions"
 import { cn } from "@/lib/utils"
 
@@ -65,7 +65,7 @@ export function AppSidebar({
     .map((group) => ({
       ...group,
       items: group.items.filter(
-        (item) => !item.minimumRole || roleAtLeast(firm.role, item.minimumRole)
+        (item) => navItemAllowed(item, firm.role)
       ),
     }))
     .filter((group) => group.items.length > 0)
