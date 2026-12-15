@@ -1,5 +1,6 @@
 "use client"
 
+import { InfoTip } from "@/components/info-tip"
 import * as React from "react"
 import { useRouter } from "next/navigation"
 import { useForm } from "react-hook-form"
@@ -68,7 +69,8 @@ export function PlansView({
     <>
       <Panel
         title="Formules"
-        description="Un taux par catégorie. La dérogation d'un employeur, quand elle existe, prime sur ces valeurs."
+        description="Un taux par catégorie."
+        info="La dérogation d'un employeur, quand elle existe, prime sur ces valeurs."
         padded={false}
         stats={[
           { label: "Formules", value: formatNumber(plans.length) },
@@ -256,9 +258,11 @@ function PlanDialog({
         <DialogHeader>
           <DialogTitle>Nouvelle formule</DialogTitle>
           <DialogDescription>
-            Une formule est datée. Changer un prix, c&apos;est créer une
-            nouvelle version — pas modifier celle qui a déjà tarifé des
-            cotisations.
+            Changer un prix crée une nouvelle version.{" "}
+            <InfoTip>
+              Une formule est datée : la version qui a déjà tarifé des cotisations
+              n&apos;est jamais modifiée.
+            </InfoTip>
           </DialogDescription>
         </DialogHeader>
 
@@ -364,9 +368,11 @@ function RateDialog({
             {plan.name} — {category.label}
           </DialogTitle>
           <DialogDescription>
-            Le taux s&apos;entend en pourcentage du montant total. Le délai de
-            carence est une fréquence minimale entre deux prises en charge, pas
-            un plafond.
+            Taux en % du montant total.{" "}
+            <InfoTip>
+              Le délai de carence est une fréquence minimale entre deux prises en
+              charge, pas un plafond.
+            </InfoTip>
           </DialogDescription>
         </DialogHeader>
 

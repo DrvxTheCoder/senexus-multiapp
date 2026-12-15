@@ -28,6 +28,8 @@ export type InterimMeterProps = {
   size?: "table" | "panel"
   /** Days already contracted beyond today, shown as a ghost segment. */
   projectedDays?: number
+  /** Table size only: read "618 / 730 j" instead of the bare figure. */
+  showCeiling?: boolean
   className?: string
 }
 
@@ -54,6 +56,7 @@ export function InterimMeter({
   applicable,
   size = "table",
   projectedDays,
+  showCeiling = false,
   className,
 }: InterimMeterProps) {
   if (!applicable) {
@@ -110,8 +113,11 @@ export function InterimMeter({
       </div>
 
       {panel ? null : (
-        <span className={cn("mono num text-[11px]", TONE_TEXT[tone])}>
+        <span className={cn("mono num whitespace-nowrap text-[11px]", TONE_TEXT[tone])}>
           {formatNumber(usedDays)}
+          {showCeiling ? (
+            <span className="text-ink-3"> / {CEILING_DAYS} j</span>
+          ) : null}
         </span>
       )}
     </div>

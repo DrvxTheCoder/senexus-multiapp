@@ -1,5 +1,6 @@
 "use client"
 
+import { InfoTip } from "@/components/info-tip"
 import * as React from "react"
 import Link from "next/link"
 
@@ -91,10 +92,11 @@ export function BulkPortalAccessDialog({
             Ouvrir le portail à {formatNumber(count)} participant{plural}
           </DialogTitle>
           <DialogDescription>
-            Chaque participant reçoit un accès « Invité » et se connecte avec le
-            numéro de téléphone de sa fiche. Seuls les participants actifs, avec
-            un numéro valide qui n&apos;appartient à aucun autre participant,
-            sont retenus ; les autres sont écartés et listés ici.
+            Accès « Invité », connexion par le téléphone de la fiche.{" "}
+            <InfoTip>
+              Seuls les participants actifs avec un numéro valide et unique sont
+              retenus ; les autres sont listés ici.
+            </InfoTip>
           </DialogDescription>
         </DialogHeader>
 
@@ -331,9 +333,11 @@ export function AccessCodeDialog({
         <DialogHeader>
           <DialogTitle>Code d&apos;accès — {name}</DialogTitle>
           <DialogDescription>
-            Un code à usage unique, valable 24 heures, que le participant saisit
-            sur le portail à la place du code reçu par SMS. Communiquez-le-lui
-            directement, par téléphone ou au guichet.
+            Code à usage unique, valable 24 h.{" "}
+            <InfoTip>
+              Il remplace le code SMS sur le portail. Communiquez-le directement, par
+              téléphone ou au guichet.
+            </InfoTip>
           </DialogDescription>
         </DialogHeader>
 
@@ -409,7 +413,7 @@ export function AccessRequestsPanel({
     <>
       <Panel
         title={`Demandes de code d'accès · ${requests.length}`}
-        description="Ces participants n'arrivent pas à se connecter au portail. Générez un code et communiquez-le-leur."
+        description="Connexion impossible : générez un code et transmettez-le."
         padded={false}
         className="mb-3.5"
       >

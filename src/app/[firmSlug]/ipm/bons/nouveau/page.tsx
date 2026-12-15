@@ -47,7 +47,7 @@ export default async function NewVoucherPage({
           {serviceTypes.length === 0 ? (
             <Panel
               title="Aucune prestation au référentiel"
-              description="Un bon porte sur un type de prestation, qui décide de sa catégorie et donc de son taux."
+              description="Le type de prestation fixe la catégorie et le taux."
             >
               <p className="max-w-prose text-[13px] text-ink-3">
                 Saisissez les types de prestation dans le référentiel avant

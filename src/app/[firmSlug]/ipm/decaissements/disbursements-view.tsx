@@ -29,6 +29,7 @@ import {
   providerInvoicePdfUrl,
 } from "@/lib/ipm/document-urls"
 import { Button } from "@/components/ui/button"
+import { BulkActionBar } from "@/components/bulk-action-bar"
 import { Checkbox } from "@/components/ui/checkbox"
 import { formatCurrency, formatDate, formatNumber } from "@/lib/format"
 import {
@@ -601,7 +602,7 @@ export function DisbursementsView({
     <div className="space-y-3.5">
       <Panel
         title="Écart prestataires"
-        description="Le montant réclamé, moins la somme des parts IPM des bons rapprochés sur la période."
+        description="Réclamé, moins les parts IPM des bons rapprochés."
         stats={[
           {
             label: "Factures à contrôler",
@@ -670,63 +671,6 @@ export function DisbursementsView({
           </div>
         }
         padded={false}
-        footer={
-          tab === "INVOICES" && canWrite && selectedInvoices.length > 0
-            ? {
-                summary: (
-                  <span>
-                    <span className="num font-medium text-ink">
-                      {selectedInvoices.length}
-                    </span>{" "}
-                    facture{selectedInvoices.length > 1 ? "s" : ""} de{" "}
-                    {selectedInvoices[0]?.providerName} —{" "}
-                    <span className="num font-medium text-ink">
-                      {formatCurrency(selectedTotal)}
-                    </span>
-                  </span>
-                ),
-                action: (
-                  <div className="flex items-center gap-1.5">
-                    <Button
-                      size="sm"
-                      variant="ghost"
-                      onClick={() => setSelected(new Set())}
-                    >
-                      Vider
-                    </Button>
-                    <Button
-                      size="sm"
-                      disabled={create.pending}
-                      onClick={() => {
-                        const first = selectedInvoices[0]
-                        if (!first) return
-                        void create.run({
-                          firmSlug,
-                          journalCode: "B1",
-                          date: new Date().toISOString().slice(0, 10),
-                          payeeType: "PROVIDER",
-                          payeeId: first.providerId,
-                          payeeName: first.providerName,
-                          motif: `Règlement facture${
-                            selectedInvoices.length > 1 ? "s" : ""
-                          } ${selectedInvoices
-                            .map((invoice) => invoice.number)
-                            .join(", ")}`.slice(0, 200),
-                          paymentMethod: "TRANSFER",
-                          providerInvoiceIds: selectedInvoices.map(
-                            (invoice) => invoice.id
-                          ),
-                          reimbursementIds: [],
-                        })
-                      }}
-                    >
-                      Établir le bon
-                    </Button>
-                  </div>
-                ),
-              }
-            : undefined
-        }
       >
         {tab === "INVOICES" ? (
           <DataTable
@@ -739,7 +683,7 @@ export function DisbursementsView({
             empty={
               <EmptyState
                 title="Aucune facture prestataire"
-                description="Les factures arrivent par courrier et sont enregistrées ici pour être rapprochées des bons émis."
+                description="Les factures reçues, à rapprocher des bons émis."
               />
             }
           />
@@ -754,7 +698,7 @@ export function DisbursementsView({
             empty={
               <EmptyState
                 title="Aucun remboursement"
-                description="Un participant qui a payé de sa poche dépose une demande ; elle est tarifée au même taux qu'un bon."
+                description="Demandes des participants ayant avancé les frais."
               />
             }
           />
@@ -770,12 +714,60 @@ export function DisbursementsView({
             empty={
               <EmptyState
                 title="Aucun bon de décaissement"
-                description="Sélectionnez des factures approuvées dans la file « Factures » pour en établir un."
+                description="Sélectionnez des factures approuvées pour en établir un."
               />
             }
           />
         )}
       </Panel>
+
+      {tab === "INVOICES" && canWrite ? (
+        <BulkActionBar
+          selectedCount={selectedInvoices.length}
+          totalMatching={selectedInvoices.length}
+          selectAllMatching
+          onSelectAllMatching={() => {}}
+          onClear={() => setSelected(new Set())}
+          label={
+            <span>
+              <b className="num">{selectedInvoices.length}</b> facture
+              {selectedInvoices.length > 1 ? "s" : ""} de{" "}
+              {selectedInvoices[0]?.providerName} ·{" "}
+              <b className="num">{formatCurrency(selectedTotal)}</b>
+            </span>
+          }
+          actions={[
+            {
+              id: "voucher",
+              label: "Établir le bon",
+              primary: true,
+              pending: create.pending,
+              onRun: () => {
+                const first = selectedInvoices[0]
+                if (!first) return
+                void create.run({
+                  firmSlug,
+                  journalCode: "B1",
+                  date: new Date().toISOString().slice(0, 10),
+                  payeeType: "PROVIDER",
+                  payeeId: first.providerId,
+                  payeeName: first.providerName,
+                  motif: `Règlement facture${
+                    selectedInvoices.length > 1 ? "s" : ""
+                  } ${selectedInvoices
+                    .map((invoice) => invoice.number)
+                    .join(", ")}`.slice(0, 200),
+                  paymentMethod: "TRANSFER",
+                  providerInvoiceIds: selectedInvoices.map(
+                    (invoice) => invoice.id
+                  ),
+                  reimbursementIds: [],
+                })
+              },
+            },
+          ]}
+        />
+      ) : null}
 
       <ResourceDrawer
         open={Boolean(openDisbursement)}

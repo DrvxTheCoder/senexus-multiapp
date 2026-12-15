@@ -63,7 +63,8 @@ export function CardsView({
     <>
       <Panel
         title="Cartes de tiers payant"
-        description="54 × 85,6 mm, 300 ppi. Une carte est à regénérer dès que son contenu imprimé change."
+        description="54 × 85,6 mm, 300 ppi."
+        info="Une carte est à regénérer dès que son contenu imprimé change."
         padded={false}
         stats={[
           { label: "Participants", value: formatNumber(cards.length) },

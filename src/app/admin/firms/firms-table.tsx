@@ -401,8 +401,7 @@ function FirmDialog({
             {isEdit ? "Modifier l'entreprise" : "Créer une entreprise"}
           </DialogTitle>
           <DialogDescription>
-            L&apos;identifiant apparaît dans l&apos;adresse de chaque page de
-            cette entreprise.
+            Utilisé dans l&apos;URL de l&apos;entreprise.
           </DialogDescription>
         </DialogHeader>
 
@@ -735,12 +734,11 @@ function DeleteFirmDialog({
 
   return (
     <Dialog open onOpenChange={(open) => !open && onClose()}>
-      <DialogContent className="max-w-md">
+      <DialogContent className="sm:max-w-md">
         <DialogHeader>
           <DialogTitle>Supprimer {firm.name}</DialogTitle>
           <DialogDescription>
-            Cette action est irréversible et supprime tout ce que l&apos;
-            entreprise contient.
+            Action irréversible : tout son contenu est supprimé.
           </DialogDescription>
         </DialogHeader>
 

@@ -24,7 +24,7 @@ const BCRYPT_COST = 10
 export const updateProfile = sessionAction({
   input: updateProfileSchema,
   revalidate: "/",
-  handler: async ({ input, userId, tx, audit }) => {
+  handler: async ({ input, userId, tx, audit, afterCommit }) => {
     const before = await tx.user.findUnique({
       where: { id: userId },
       select: { image: true, signatureUrl: true },
@@ -53,12 +53,13 @@ export const updateProfile = sessionAction({
       metadata: { self: true, fields: ["name", ...Object.keys(images)] },
     })
 
-    // After the write, and unable to fail it — see `documents.ts`.
+    // Only once the write has committed, and unable to fail it — see
+    // `afterCommit` in `define-action.ts`.
     for (const key of ["image", "signatureUrl"] as const) {
       const next = images[key]
       const previous = before?.[key]
       if (next !== undefined && previous && previous !== next) {
-        await safeDeleteFile(previous)
+        afterCommit(() => safeDeleteFile(previous))
       }
     }
   },

@@ -1,5 +1,6 @@
 "use client"
 
+import { InfoTip } from "@/components/info-tip"
 import * as React from "react"
 import { useRouter } from "next/navigation"
 import { useForm } from "react-hook-form"
@@ -230,8 +231,8 @@ export function EmployeeDialog({
           </DialogTitle>
           <DialogDescription>
             {isEdit
-              ? "Le matricule ne change pas : il identifie la personne dans cette entreprise."
-              : "Le matricule est attribué automatiquement, et un premier contrat est créé avec la fiche."}
+              ? "Le matricule n'est pas modifiable."
+              : "Matricule automatique, premier contrat créé avec la fiche."}
           </DialogDescription>
         </DialogHeader>
 
@@ -421,13 +422,14 @@ export function DeleteEmployeeDialog({
 
   return (
     <Dialog open onOpenChange={(open) => !open && onClose()}>
-      <DialogContent className="max-w-md">
+      <DialogContent className="sm:max-w-md">
         <DialogHeader>
           <DialogTitle>Supprimer {employee.name}</DialogTitle>
           <DialogDescription>
-            Contrats, pièces, congés et soldes de cet employé partent avec la
-            fiche. L&apos;historique de transfert vers d&apos;autres filiales est
-            conservé.
+            Contrats, pièces, congés et soldes seront supprimés.{" "}
+            <InfoTip>
+              L&apos;historique de transfert vers d&apos;autres filiales est conservé.
+            </InfoTip>
           </DialogDescription>
         </DialogHeader>
 

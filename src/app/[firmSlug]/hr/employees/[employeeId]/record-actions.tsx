@@ -7,9 +7,7 @@ import { zodResolver } from "@hookform/resolvers/zod"
 import { HugeiconsIcon } from "@hugeicons/react"
 import {
   ArrowDataTransferHorizontalIcon,
-  Delete02Icon,
   Edit02Icon,
-  ShieldCheckIcon,
   Upload04Icon,
 } from "@hugeicons/core-free-icons"
 
@@ -29,8 +27,7 @@ import {
   SelectControl,
   TextControl,
 } from "@/components/forms/controls"
-import { DangerButton, FormMessage, SubmitButton } from "@/components/forms/form-field"
-import { useAction } from "@/components/forms/use-action"
+import { FormMessage, SubmitButton } from "@/components/forms/form-field"
 import { useActionForm } from "@/components/forms/use-action-form"
 import { DOCUMENT_TYPE_LABELS } from "@/components/document-preview"
 import {
@@ -43,9 +40,7 @@ import {
 } from "@/components/ui/dialog"
 import { DOCUMENT_TYPES, uploadDocumentSchema } from "@/lib/forms/hr-schemas"
 import {
-  deleteDocument,
   uploadEmployeeDocument,
-  verifyDocument,
 } from "@/server/actions/documents"
 
 /**
@@ -207,8 +202,7 @@ export function UploadDocumentButton({
             <DialogHeader>
               <DialogTitle>Déposer une pièce</DialogTitle>
               <DialogDescription>
-                PDF, JPEG ou PNG, 2 Mo au maximum. Le fichier est servi par
-                l&apos;application, jamais par une URL de stockage publique.
+                PDF, JPEG ou PNG · 2 Mo max.
               </DialogDescription>
             </DialogHeader>
 
@@ -258,118 +252,5 @@ export function UploadDocumentButton({
         </Dialog>
       ) : null}
     </>
-  )
-}
-
-/* -------------------------------------------------------------------------- */
-
-/**
- * Verify and delete, next to a document.
- *
- * Deleting removes the stored file as well as the row — the legacy application
- * removed only the row, so every deleted document leaked its blob.
- */
-export function DocumentActions({
-  firmSlug,
-  document,
-  canVerify,
-}: {
-  firmSlug: string
-  document: { id: string; isVerified: boolean; fileName: string }
-  canVerify: boolean
-}) {
-  const [confirming, setConfirming] = React.useState(false)
-
-  const verify = useAction(verifyDocument, {
-    success: () =>
-      document.isVerified
-        ? "Vérification retirée."
-        : `${document.fileName} est marquée vérifiée.`,
-  })
-
-  const remove = useAction(deleteDocument, {
-    success: `${document.fileName} a été supprimée.`,
-    onSuccess: () => setConfirming(false),
-  })
-
-  const pending = verify.pending || remove.pending
-  const error = verify.error ?? remove.error
-
-  if (!canVerify) return null
-
-  return (
-    <div className="flex items-center gap-0.5">
-      <button
-        type="button"
-        disabled={pending}
-        title={document.isVerified ? "Retirer la vérification" : "Marquer vérifiée"}
-        aria-label={
-          document.isVerified
-            ? `Retirer la vérification de ${document.fileName}`
-            : `Marquer ${document.fileName} comme vérifiée`
-        }
-        onClick={() =>
-          verify.run({
-            firmSlug,
-            id: document.id,
-            isVerified: !document.isVerified,
-          })
-        }
-        className={`grid size-7 place-items-center rounded-[7px] disabled:opacity-40 ${
-          document.isVerified
-            ? "text-ok hover:bg-ok-tint"
-            : "text-ink-3 hover:bg-sunken hover:text-ink"
-        }`}
-      >
-        <HugeiconsIcon icon={ShieldCheckIcon} size={14} strokeWidth={1.8} />
-      </button>
-
-      <button
-        type="button"
-        disabled={pending}
-        title="Supprimer"
-        aria-label={`Supprimer ${document.fileName}`}
-        onClick={() => setConfirming(true)}
-        className="grid size-7 place-items-center rounded-[7px] text-ink-3 hover:bg-alert-tint hover:text-alert disabled:opacity-40"
-      >
-        <HugeiconsIcon icon={Delete02Icon} size={14} strokeWidth={1.8} />
-      </button>
-
-      {error ? (
-        <span role="alert" className="text-[11px] text-alert">
-          {error}
-        </span>
-      ) : null}
-
-      {confirming ? (
-        <Dialog open onOpenChange={(next) => !next && setConfirming(false)}>
-          <DialogContent className="max-w-md">
-            <DialogHeader>
-              <DialogTitle>Supprimer la pièce</DialogTitle>
-              <DialogDescription>
-                {document.fileName} sera retirée de la fiche et le fichier
-                supprimé du stockage. C&apos;est irréversible.
-              </DialogDescription>
-            </DialogHeader>
-            {error ? <FormMessage>{error}</FormMessage> : null}
-            <DialogFooter>
-              <button
-                type="button"
-                onClick={() => setConfirming(false)}
-                className="h-9 rounded-[7px] border border-line bg-surface px-3 text-[13px] hover:bg-sub"
-              >
-                Annuler
-              </button>
-              <DangerButton
-                pending={remove.pending}
-                onClick={() => remove.run({ firmSlug, id: document.id })}
-              >
-                Supprimer
-              </DangerButton>
-            </DialogFooter>
-          </DialogContent>
-        </Dialog>
-      ) : null}
-    </div>
   )
 }

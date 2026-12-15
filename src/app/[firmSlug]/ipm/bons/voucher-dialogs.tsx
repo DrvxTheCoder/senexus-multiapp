@@ -1,5 +1,6 @@
 "use client"
 
+import { InfoTip } from "@/components/info-tip"
 import { useRouter } from "next/navigation"
 import { useForm } from "react-hook-form"
 import { zodResolver } from "@hookform/resolvers/zod"
@@ -70,9 +71,11 @@ export function CancelVoucherDialog({
         <DialogHeader>
           <DialogTitle>Annuler le bon {voucher.number}</DialogTitle>
           <DialogDescription>
-            Le bon reste consultable avec son motif. La part IPM qu&apos;il
-            retenait est rendue au plafond, et son QR cesse de vérifier — une
-            copie déjà imprimée ne sera plus reconnue au comptoir.
+            Part IPM rendue au plafond, QR invalidé.{" "}
+            <InfoTip>
+              Le bon reste consultable avec son motif. Une copie imprimée ne sera
+              plus reconnue au comptoir.
+            </InfoTip>
           </DialogDescription>
         </DialogHeader>
 

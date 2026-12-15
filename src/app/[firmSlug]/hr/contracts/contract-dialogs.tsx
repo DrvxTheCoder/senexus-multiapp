@@ -1,5 +1,6 @@
 "use client"
 
+import { InfoTip } from "@/components/info-tip"
 import * as React from "react"
 import { useRouter } from "next/navigation"
 import { useForm } from "react-hook-form"
@@ -72,10 +73,13 @@ export function ContractDialog({
   clients,
   lockEmployee = false,
   defaultAlertThreshold = 30,
+  initial,
   onClose,
 }: {
   firmSlug: string
   contract: ContractDefaults | null
+  /** Prefill for a new contract: from a dashboard link such as "Proposer un CDI". */
+  initial?: { employeeId?: string; type?: string }
   employees: { id: string; name: string; matricule: string }[]
   clients: { id: string; name: string }[]
   /**
@@ -99,8 +103,14 @@ export function ContractDialog({
       ? { firmSlug, ...contract }
       : {
           firmSlug,
-          employeeId: employees[0]?.id ?? "",
-          type: "INTERIM",
+          employeeId:
+            (initial?.employeeId &&
+              employees.find((employee) => employee.id === initial.employeeId)?.id) ||
+            (employees[0]?.id ?? ""),
+          type:
+            initial?.type && ["CDI", "CDD", "INTERIM", "STAGE", "PRESTATION"].includes(initial.type)
+              ? initial.type
+              : "INTERIM",
           startDate: today(),
           endDate: "",
           clientId: "",
@@ -138,8 +148,7 @@ export function ContractDialog({
             {isEdit ? "Modifier le contrat" : "Nouveau contrat"}
           </DialogTitle>
           <DialogDescription>
-            Un contrat d&apos;intérim est refusé s&apos;il porte le cumul de
-            l&apos;employé au-delà de 730 jours dans cette entreprise.
+            Intérim refusé au-delà de 730 jours cumulés.
           </DialogDescription>
         </DialogHeader>
 
@@ -294,13 +303,15 @@ export function TerminateContractDialog({
 
   return (
     <Dialog open onOpenChange={(open) => !open && onClose()}>
-      <DialogContent className="max-w-md">
+      <DialogContent className="sm:max-w-md">
         <DialogHeader>
           <DialogTitle>Résilier le contrat</DialogTitle>
           <DialogDescription>
-            La date de fin est ramenée à la résiliation, donc le cumul des 730
-            jours s&apos;arrête ce jour-là. Si {contract.employeeName} n&apos;a
-            plus aucun contrat actif, sa fiche passe en inactif.
+            Le cumul des 730 jours s&apos;arrête à cette date.{" "}
+            <InfoTip>
+              Sans autre contrat actif, la fiche de {contract.employeeName} passe en
+              inactif.
+            </InfoTip>
           </DialogDescription>
         </DialogHeader>
 
@@ -368,13 +379,11 @@ export function RenewContractDialog({
 
   return (
     <Dialog open onOpenChange={(open) => !open && onClose()}>
-      <DialogContent className="max-w-md">
+      <DialogContent className="sm:max-w-md">
         <DialogHeader>
           <DialogTitle>Renouveler le contrat</DialogTitle>
           <DialogDescription>
-            {contract.employeeName} cumule {contract.usedDays} jours
-            d&apos;intérim dans cette entreprise. Le renouvellement est refusé
-            s&apos;il franchit les 730.
+            {contract.employeeName} cumule {contract.usedDays} / 730 jours.
           </DialogDescription>
         </DialogHeader>
 

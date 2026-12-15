@@ -1,4 +1,5 @@
 import "server-only"
+import { randomBytes } from "node:crypto"
 
 /**
  * File storage on the self-hosted Zipline instance.
@@ -60,13 +61,14 @@ export function sanitiseFolder(folder: string): string {
 /**
  * A storage key turned into a name Zipline will actually accept.
  *
- * Two rules, both learned from the server rather than the documentation:
+ * Three rules, all learned from the server rather than the documentation:
  *
  *   1. **no slashes** — this build answers any path-shaped name with
  *      `400 bad options: [x-zipline-filename]: Invalid filename`, so the
  *      separators become underscores and the key keeps the real path;
  *   2. **no extension** — Zipline appends one from the content type, so
  *      `photo.png` is stored as `photo.png.png`. Only the stem is sent.
+ *   3. **no more than ~100 characters** — see `MAX_NAME_STEM`.
  *
  * The result stays human-readable in Zipline's own listing, which is the
  * point of naming uploads at all: `ipm_participants_01704_photo`.
@@ -74,11 +76,24 @@ export function sanitiseFolder(folder: string): string {
 export function uploadName(storageKey: string): string {
   const flattened = storageKey.replace(/[/\\]+/g, "_")
   const stem = flattened.replace(/\.[A-Za-z0-9]{1,8}$/, "")
-  const safe = stem.replace(/[^a-zA-Z0-9-_.]/g, "_").replace(/^_+|_+$/g, "")
+  const safe = stem
+    .replace(/[^a-zA-Z0-9-_.]/g, "_")
+    .slice(0, MAX_NAME_STEM)
+    .replace(/^_+|_+$/g, "")
   // Zipline generates its own name when given an empty one, which is a worse
   // outcome than a generic but predictable stem.
   return safe || "file"
 }
+
+/**
+ * Zipline's stored names must stay under ~100 characters, extension included.
+ * Past that this build *accepts* the upload, records it and returns a URL, then
+ * answers that URL with its 404 page — measured: a 100-character name serves,
+ * 102 does not. The failure is silent at upload time, so the stem is capped
+ * well short of it. The cut is from the end: the folder, owner and unique
+ * stamp come first and are what keep the name unique.
+ */
+const MAX_NAME_STEM = 80
 
 export type UploadOptions = {
   /** Virtual folder, baked into the filename. */
@@ -195,9 +210,26 @@ export async function uploadFile(
   }
 }
 
+/**
+ * A name no earlier upload can already hold.
+ *
+ * Zipline refuses a second file under an existing name (`400 A file with the
+ * name "…" already exists`), so an image named after what the operator picked
+ * fails the second time the same scan is chosen — re-uploading a signature,
+ * replacing a participant's photo with a file called `IMG_7639.JPG` again, or
+ * retrying after a failed save. A short time-and-random prefix keeps the
+ * original name readable in Zipline's listing while making a collision
+ * practically impossible. `uploadName` caps the length.
+ */
+export function uniqueFilename(original: string): string {
+  const stamp = `${Date.now().toString(36)}${randomBytes(3).toString("hex")}`
+  return `${stamp}-${original || "image"}`
+}
+
 export const uploadImage = (file: File, folder?: string) =>
   uploadFile(file, {
     folder,
+    filename: uniqueFilename(file.name),
     maxBytes: MAX_IMAGE_BYTES,
     allowedTypes: IMAGE_MIME,
     compressionPercent: 85,

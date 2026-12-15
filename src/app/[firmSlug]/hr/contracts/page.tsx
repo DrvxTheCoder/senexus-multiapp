@@ -130,7 +130,8 @@ function ContractsSkeleton() {
   return (
     <Panel
       title="Contrats actifs"
-      description="Triés par échéance. Le plafond légal de 730 jours s'applique par employeur."
+      description="Triés par échéance."
+      info="Le plafond légal de 730 jours s'applique par employeur."
       padded={false}
       footer={{ summary: "Chargement…" }}
     >

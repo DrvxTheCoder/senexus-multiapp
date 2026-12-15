@@ -8,8 +8,8 @@ import { HugeiconsIcon } from "@hugeicons/react"
 import {
   Delete02Icon,
   InformationCircleIcon,
-  LockIcon,
   PlusSignIcon,
+  SquareLock02Icon,
 } from "@hugeicons/core-free-icons"
 
 import { SelectField } from "@/components/forms/controls"
@@ -224,10 +224,10 @@ export function MembersTab({
                           className="flex h-8 items-center justify-center gap-2 rounded-lg border bg-muted/50 px-2.5 text-sm text-muted-foreground"
                           title={LOCK_REASON[member.locked]}
                         >
-                          <HugeiconsIcon icon={LockIcon} className="size-3.5" />
+                          <HugeiconsIcon icon={SquareLock02Icon} className="size-3.5" />
                           {roleLabel(member.role)}
                         </div>
-                        <p className="text-xs text-muted-foreground">{LOCK_REASON[member.locked]}</p>
+                        {/* <p className="text-xs text-muted-foreground">{LOCK_REASON[member.locked]}</p> */}
                       </>
                     )}
                   </div>
@@ -254,9 +254,8 @@ export function MembersTab({
           <AlertDialogHeader>
             <AlertDialogTitle>Retirer {removing?.name} ?</AlertDialogTitle>
             <AlertDialogDescription>
-              Cette personne perd l&apos;accès à cette entreprise, et ses
-              affectations de clients y sont supprimées. Son compte et ses accès
-              aux autres entreprises sont conservés.
+              Accès et affectations retirés ici. Son compte et ses autres
+              entreprises sont conservés.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
@@ -334,9 +333,7 @@ function AddMemberDialog({
         <DialogHeader>
           <DialogTitle>Ajouter un membre</DialogTitle>
           <DialogDescription>
-            Donnez accès à cette entreprise à une personne qui a déjà un compte
-            dans le groupe. Les comptes se créent dans l&apos;administration du
-            groupe.
+            Pour une personne ayant déjà un compte dans le groupe.
           </DialogDescription>
         </DialogHeader>
 

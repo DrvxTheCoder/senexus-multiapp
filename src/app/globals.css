@@ -19,55 +19,68 @@
    ========================================================================== */
 
 :root {
-    /* surfaces */
-    --sx-paper: oklch(0.956 0.005 134.9);
+    /* surfaces — neutral greys, no hue: the firm's brand is the only colour */
+    --sx-paper: oklch(0.966 0 0);
     --sx-surface: oklch(1 0 0);
-    --sx-sub: oklch(0.978 0.003 128.5);
-    --sx-sunken: oklch(0.931 0.006 137.8);
+    --sx-sub: oklch(0.982 0 0);
+    --sx-sunken: oklch(0.938 0 0);
 
     /* ink */
-    --sx-ink: oklch(0.224 0.016 182.3);
-    --sx-ink-2: oklch(0.434 0.017 168.5);
-    --sx-ink-3: oklch(0.607 0.015 159.7);
+    --sx-ink: oklch(0.218 0 0);
+    --sx-ink-2: oklch(0.43 0 0);
+    --sx-ink-3: oklch(0.575 0 0);
 
     /* hairlines */
-    --sx-line: oklch(0.909 0.007 132.4);
-    --sx-line-2: oklch(0.842 0.011 136.6);
+    --sx-line: oklch(0.91 0 0);
+    --sx-line-2: oklch(0.85 0 0);
 
-    /* brand */
+    /* brand — the default; a firm's own colour replaces it (theme.ts) */
     --sx-brand: oklch(0.431 0.074 182.0);
     --sx-brand-2: oklch(0.497 0.085 183.0);
     --sx-brand-tint: oklch(0.937 0.012 178.0);
     --sx-brand-wash: oklch(0.969 0.006 170.4);
     --sx-brand-contrast: oklch(0.985 0 0);
 
-    /* signal — the legal ceiling, and nothing else */
-    --sx-signal: oklch(0.585 0.133 59.4);
-    --sx-signal-tint: oklch(0.957 0.023 75.9);
+    /* signal — vigilance: a legal limit is near */
+    --sx-signal: oklch(0.6 0.13 60.5);
+    --sx-signal-tint: oklch(0.955 0.025 68);
 
-    /* alert */
-    --sx-alert: oklch(0.468 0.153 29.2);
-    --sx-alert-tint: oklch(0.951 0.015 27.3);
+    /* alert — over the limit, urgent */
+    --sx-alert: oklch(0.53 0.16 25.6);
+    --sx-alert-tint: oklch(0.952 0.018 23);
 
-    /* ok */
-    --sx-ok: oklch(0.475 0.093 152.6);
-    --sx-ok-tint: oklch(0.949 0.013 152.6);
+    /* ok — compliant, positive */
+    --sx-ok: oklch(0.52 0.1 159.7);
+    --sx-ok-tint: oklch(0.95 0.022 162.3);
 
-    /* client dots — categorical, assigned by hash, never semantic */
-    --sx-dot-1: oklch(0.431 0.074 182.0);
-    --sx-dot-2: oklch(0.585 0.133 59.4);
-    --sx-dot-3: oklch(0.508 0.083 245.6);
-    --sx-dot-4: oklch(0.505 0.093 296.4);
-    --sx-dot-5: oklch(0.468 0.153 29.2);
-    --sx-dot-6: oklch(0.475 0.093 152.6);
-    --sx-dot-7: oklch(0.607 0.015 159.7);
-    --sx-dot-8: oklch(0.497 0.085 183.0);
+    /* categorical series — clients, contract types. Never semantic, never violet. */
+    --sx-cat-2: oklch(0.66 0.125 64.4);
+    --sx-cat-3: oklch(0.56 0.085 184);
+    --sx-cat-4: oklch(0.6 0.105 159.7);
+    --sx-cat-5: oklch(0.6 0.083 69.9);
+    --sx-cat-6: oklch(0.5 0.06 60.6);
+    --sx-cat-7: oklch(0.58 0 0);
 
     /* geometry lifted from the prototype */
     --sx-row-h: 45px;
     --sx-side-w: 226px;
     --sx-top-h: 48px;
     --sx-panel-radius: 10px;
+
+    /*
+     * Everything below is derived from the --sx-* tokens above, so it is
+     * declared once: `.dark` sits on <html> with :root, and re-resolves it.
+     */
+
+    /* client dots — assigned by hash; the first follows the firm's brand */
+    --sx-dot-1: var(--sx-brand);
+    --sx-dot-2: var(--sx-cat-2);
+    --sx-dot-3: var(--sx-cat-3);
+    --sx-dot-4: var(--sx-cat-4);
+    --sx-dot-5: var(--sx-cat-5);
+    --sx-dot-6: var(--sx-cat-6);
+    --sx-dot-7: var(--sx-cat-7);
+    --sx-dot-8: var(--sx-brand-2);
 
     /* shadcn/base-ui bridge — the primitives read these */
     --background: var(--sx-paper);
@@ -85,14 +98,18 @@
     --accent: var(--sx-brand-wash);
     --accent-foreground: var(--sx-brand);
     --destructive: var(--sx-alert);
+    --destructive-foreground: var(--sx-alert);
+    --success: var(--sx-ok);
+    --success-foreground: var(--sx-ok);
+    --warning: var(--sx-signal);
+    --warning-foreground: var(--sx-signal);
+    --info: var(--sx-cat-3);
+    --info-foreground: var(--sx-cat-3);
+    --invert: var(--sx-ink);
+    --invert-foreground: var(--sx-paper);
     --border: var(--sx-line);
     --input: var(--sx-line);
     --ring: var(--sx-brand);
-    --chart-1: var(--sx-brand);
-    --chart-2: var(--sx-brand-2);
-    --chart-3: var(--sx-signal);
-    --chart-4: var(--sx-ok);
-    --chart-5: var(--sx-ink-3);
     --radius: 0.5rem;
     --sidebar: var(--sx-sub);
     --sidebar-foreground: var(--sx-ink);
@@ -102,29 +119,67 @@
     --sidebar-accent-foreground: var(--sx-ink);
     --sidebar-border: var(--sx-line);
     --sidebar-ring: var(--sx-brand);
-    --destructive-foreground: var(--color-red-800);
-    --success: var(--color-emerald-500);
-    --success-foreground: var(--color-emerald-900);
-    --info: var(--color-violet-500);
-    --info-foreground: var(--color-violet-900);
-    --warning: var(--color-yellow-500);
-    --warning-foreground: var(--color-yellow-900);
-    --invert: var(--color-zinc-900);
-    --invert-foreground: var(--color-zinc-50);
+
+    /* chart series */
+    --chart-1: var(--sx-brand);
+    --chart-2: var(--sx-cat-2);
+    --chart-3: var(--sx-cat-3);
+    --chart-4: var(--sx-cat-4);
+    --chart-5: var(--sx-cat-5);
+    --chart-6: var(--sx-cat-6);
+    --chart-7: var(--sx-cat-7);
+
+    /* bklit chart chrome (src/components/charts) */
+    --chart-line-primary: var(--chart-1);
+    --chart-line-secondary: var(--chart-2);
+    --chart-positive: var(--sx-ok);
+    --chart-negative: var(--sx-alert);
+    --chart-background: var(--sx-surface);
+    --chart-foreground: var(--sx-ink-3);
+    --chart-foreground-muted: var(--sx-ink-3);
+    --chart-label: var(--sx-ink-3);
+    --chart-grid: var(--sx-line);
+    --chart-crosshair: var(--sx-line-2);
+    --chart-brush-border: var(--sx-line);
+    --chart-tooltip-background: var(--sx-surface);
+    --chart-tooltip-foreground: var(--sx-ink);
+    --chart-tooltip-muted: var(--sx-ink-3);
+    --chart-marker-background: var(--sx-sunken);
+    --chart-marker-border: var(--sx-line-2);
+    --chart-marker-foreground: var(--sx-ink);
+    --chart-marker-badge-background: var(--sx-ink);
+    --chart-marker-badge-foreground: var(--sx-paper);
+    --chart-indicator-color: var(--sx-ink);
+    --chart-indicator-secondary-color: var(--sx-surface);
+    --chart-segment-background: color-mix(in oklch, var(--sx-ink) 6%, transparent);
+    --chart-segment-line: color-mix(in oklch, var(--sx-ink) 25%, transparent);
+    --chart-scale-mix: var(--sx-brand-tint);
+    --chart-scale-01: var(--sx-sunken);
+    --chart-scale-02: color-mix(in oklch, var(--chart-1) 35%, var(--chart-scale-mix));
+    --chart-scale-03: color-mix(in oklch, var(--chart-1) 55%, var(--chart-scale-mix));
+    --chart-scale-04: color-mix(in oklch, var(--chart-1) 78%, var(--chart-scale-mix));
+    --chart-scale-05: var(--chart-1);
+    --chart-scale-pattern-color: var(--sx-surface);
+    --legend: var(--sx-surface);
+    --legend-foreground: var(--sx-ink);
+    --legend-muted: var(--sx-sunken);
+    --legend-muted-foreground: var(--sx-ink-3);
+    --legend-track: var(--sx-sunken);
 }
 
 .dark {
-    --sx-paper: oklch(0.178 0.011 182.3);
-    --sx-surface: oklch(0.219 0.012 182.3);
-    --sx-sub: oklch(0.199 0.011 182.3);
-    --sx-sunken: oklch(0.271 0.013 182.3);
+    /* the reference shell: #141414 page, #161616 sidebar, #1a1a1a cards */
+    --sx-paper: oklch(0.191 0 0);
+    --sx-surface: oklch(0.218 0 0);
+    --sx-sub: oklch(0.2 0 0);
+    --sx-sunken: oklch(0.264 0 0);
 
-    --sx-ink: oklch(0.956 0.005 134.9);
-    --sx-ink-2: oklch(0.796 0.011 159.7);
-    --sx-ink-3: oklch(0.646 0.014 159.7);
+    --sx-ink: oklch(0.946 0 0);
+    --sx-ink-2: oklch(0.836 0 0);
+    --sx-ink-3: oklch(0.633 0 0);
 
-    --sx-line: oklch(0.296 0.012 182.3);
-    --sx-line-2: oklch(0.372 0.014 182.3);
+    --sx-line: oklch(0.285 0 0);
+    --sx-line-2: oklch(0.321 0 0);
 
     --sx-brand: oklch(0.648 0.089 182.0);
     --sx-brand-2: oklch(0.716 0.086 183.0);
@@ -132,59 +187,23 @@
     --sx-brand-wash: oklch(0.262 0.022 182.0);
     --sx-brand-contrast: oklch(0.163 0.016 182.3);
 
-    --sx-signal: oklch(0.751 0.121 68.0);
-    --sx-signal-tint: oklch(0.325 0.049 59.4);
+    --sx-signal: oklch(0.769 0.12 64.4);
+    --sx-signal-tint: oklch(0.255 0.035 55);
 
-    --sx-alert: oklch(0.688 0.145 27.0);
-    --sx-alert-tint: oklch(0.308 0.058 29.2);
+    --sx-alert: oklch(0.656 0.162 25.6);
+    --sx-alert-tint: oklch(0.245 0.045 23);
 
-    --sx-ok: oklch(0.702 0.104 152.6);
-    --sx-ok-tint: oklch(0.304 0.045 152.6);
+    --sx-ok: oklch(0.714 0.112 159.7);
+    --sx-ok-tint: oklch(0.252 0.032 162.3);
 
-    --sx-dot-1: oklch(0.648 0.089 182.0);
-    --sx-dot-2: oklch(0.751 0.121 68.0);
-    --sx-dot-3: oklch(0.672 0.098 245.6);
-    --sx-dot-4: oklch(0.678 0.104 296.4);
-    --sx-dot-5: oklch(0.688 0.145 27.0);
-    --sx-dot-6: oklch(0.702 0.104 152.6);
-    --sx-dot-7: oklch(0.646 0.014 159.7);
-    --sx-dot-8: oklch(0.716 0.086 183.0);
+    --sx-cat-2: oklch(0.769 0.12 64.4);
+    --sx-cat-3: oklch(0.669 0.09 184);
+    --sx-cat-4: oklch(0.714 0.112 159.7);
+    --sx-cat-5: oklch(0.666 0.083 69.9);
+    --sx-cat-6: oklch(0.551 0.06 60.6);
+    --sx-cat-7: oklch(0.528 0 0);
 
-    --background: var(--sx-paper);
-    --foreground: var(--sx-ink);
-    --card: var(--sx-surface);
-    --card-foreground: var(--sx-ink);
-    --popover: var(--sx-surface);
-    --popover-foreground: var(--sx-ink);
-    --primary: var(--sx-brand);
-    --primary-foreground: var(--sx-brand-contrast);
-    --secondary: var(--sx-sub);
-    --secondary-foreground: var(--sx-ink);
-    --muted: var(--sx-sunken);
-    --muted-foreground: var(--sx-ink-3);
-    --accent: var(--sx-brand-wash);
-    --accent-foreground: var(--sx-brand);
-    --destructive: var(--sx-alert);
-    --border: var(--sx-line);
     --input: var(--sx-line-2);
-    --ring: var(--sx-brand);
-    --sidebar: var(--sx-sub);
-    --sidebar-foreground: var(--sx-ink);
-    --sidebar-primary: var(--sx-brand);
-    --sidebar-primary-foreground: var(--sx-brand-contrast);
-    --sidebar-accent: var(--sx-sunken);
-    --sidebar-accent-foreground: var(--sx-ink);
-    --sidebar-border: var(--sx-line);
-    --sidebar-ring: var(--sx-brand);
-    --destructive-foreground: var(--color-red-600);
-    --success: var(--color-emerald-500);
-    --success-foreground: var(--color-emerald-600);
-    --info: var(--color-violet-500);
-    --info-foreground: var(--color-violet-600);
-    --warning: var(--color-yellow-500);
-    --warning-foreground: var(--color-yellow-600);
-    --invert: var(--color-zinc-700);
-    --invert-foreground: var(--color-zinc-50);
 }
 
 @theme inline {
@@ -224,6 +243,15 @@
     --color-accent: var(--accent);
     --color-accent-foreground: var(--accent-foreground);
     --color-destructive: var(--destructive);
+    --color-destructive-foreground: var(--destructive-foreground);
+    --color-success: var(--success);
+    --color-success-foreground: var(--success-foreground);
+    --color-warning: var(--warning);
+    --color-warning-foreground: var(--warning-foreground);
+    --color-info: var(--info);
+    --color-info-foreground: var(--info-foreground);
+    --color-invert: var(--invert);
+    --color-invert-foreground: var(--invert-foreground);
     --color-border: var(--border);
     --color-input: var(--input);
     --color-ring: var(--ring);
@@ -232,6 +260,43 @@
     --color-chart-3: var(--chart-3);
     --color-chart-4: var(--chart-4);
     --color-chart-5: var(--chart-5);
+    --color-chart-6: var(--chart-6);
+    --color-chart-7: var(--chart-7);
+    --color-chart-grid: var(--chart-grid);
+    --color-chart-label: var(--chart-label);
+    --color-chart-tooltip-background: var(--chart-tooltip-background);
+    --color-chart-tooltip-foreground: var(--chart-tooltip-foreground);
+    --color-chart-tooltip-muted: var(--chart-tooltip-muted);
+    --color-chart-foreground: var(--chart-foreground);
+    --color-chart-foreground-muted: var(--chart-foreground-muted);
+    --color-chart-background: var(--chart-background);
+    --color-chart-crosshair: var(--chart-crosshair);
+    --color-chart-indicator-color: var(--chart-indicator-color);
+    --color-chart-indicator-secondary-color: var(--chart-indicator-secondary-color);
+    --color-chart-marker-background: var(--chart-marker-background);
+    --color-chart-marker-border: var(--chart-marker-border);
+    --color-chart-marker-foreground: var(--chart-marker-foreground);
+    --color-chart-marker-badge-background: var(--chart-marker-badge-background);
+    --color-chart-marker-badge-foreground: var(--chart-marker-badge-foreground);
+    --color-chart-segment-background: var(--chart-segment-background);
+    --color-chart-segment-line: var(--chart-segment-line);
+    --color-chart-positive: var(--chart-positive);
+    --color-chart-negative: var(--chart-negative);
+    --color-chart-line-primary: var(--chart-line-primary);
+    --color-chart-line-secondary: var(--chart-line-secondary);
+    --color-chart-brush-border: var(--chart-brush-border);
+    --color-chart-scale-mix: var(--chart-scale-mix);
+    --color-chart-scale-01: var(--chart-scale-01);
+    --color-chart-scale-02: var(--chart-scale-02);
+    --color-chart-scale-03: var(--chart-scale-03);
+    --color-chart-scale-04: var(--chart-scale-04);
+    --color-chart-scale-05: var(--chart-scale-05);
+    --color-chart-scale-pattern-color: var(--chart-scale-pattern-color);
+    --color-legend: var(--legend);
+    --color-legend-foreground: var(--legend-foreground);
+    --color-legend-muted: var(--legend-muted);
+    --color-legend-muted-foreground: var(--legend-muted-foreground);
+    --color-legend-track: var(--legend-track);
     --color-sidebar: var(--sidebar);
     --color-sidebar-foreground: var(--sidebar-foreground);
     --color-sidebar-primary: var(--sidebar-primary);
@@ -253,15 +318,6 @@
     --spacing-row: var(--sx-row-h);
     --spacing-side: var(--sx-side-w);
     --spacing-top: var(--sx-top-h);
-    --color-invert-foreground: var(--invert-foreground);
-    --color-invert: var(--invert);
-    --color-warning-foreground: var(--warning-foreground);
-    --color-warning: var(--warning);
-    --color-info-foreground: var(--info-foreground);
-    --color-info: var(--info);
-    --color-success-foreground: var(--success-foreground);
-    --color-success: var(--success);
-    --color-destructive-foreground: var(--destructive-foreground);
 }
 
 @layer base {
@@ -303,57 +359,6 @@
         outline: 2px solid var(--sx-brand);
         outline-offset: 2px;
     }
-}
-
-/* §4.6 — the chart reveal.
-
-   The charts render at their real values in the markup, so a chart is correct
-   on the server, before hydration, and with scripts disabled. The animation is
-   added on top: `useReveal` writes data-reveal="pending" to the container on
-   mount, these rules collapse the marks, and removing the attribute lets them
-   grow into values that were already there.
-
-   Doing the collapse in CSS rather than in React state is what makes the
-   animation actually run — two React commits in adjacent frames coalesce into
-   a single layout, and the transition never gets a painted from-value. */
-[data-reveal="pending"] [data-reveal-bar] {
-    width: 0 !important;
-}
-
-[data-reveal="pending"] [data-reveal-column] {
-    height: 0 !important;
-}
-
-[data-reveal="pending"] [data-reveal-clip] {
-    width: 0 !important;
-}
-
-[data-reveal="pending"] [data-reveal-segment] {
-    flex-grow: 0 !important;
-}
-
-[data-reveal="pending"] [data-reveal-line] {
-    stroke-dashoffset: 240 !important;
-}
-
-[data-reveal="pending"] [data-reveal-dot] {
-    opacity: 0 !important;
-}
-
-/* Columns drawn in SVG grow from the origin the chart sets inline (the
-   baseline for a bar, the axis for a funnel stage). */
-[data-reveal="pending"] [data-reveal-rise] {
-    transform: scaleY(0) !important;
-}
-
-/* Arcs carry pathLength="100", so an empty dash is an undrawn arc whatever
-   its radius. */
-[data-reveal="pending"] [data-reveal-arc] {
-    stroke-dasharray: 0 100 !important;
-}
-
-[data-reveal="pending"] [data-reveal-fade] {
-    opacity: 0 !important;
 }
 
 /* §4.8 — motion is restrained and functional. Nothing decorative, nothing on

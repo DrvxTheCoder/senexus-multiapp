@@ -18,6 +18,8 @@ import { Avatar, ClientDot } from "@/components/primitives"
 import { clientDotVar } from "@/lib/client-color"
 import { commandSearch } from "@/server/actions/search"
 import { navItemAllowed, visibleNavItems } from "@/components/shell/nav-config"
+import { HR_QUICK_ACTIONS } from "@/lib/hr-quick-actions"
+import { roleAtLeast } from "@/types/auth"
 import { searchTerms } from "@/server/queries/search-terms"
 import type { SearchHit } from "@/server/queries/search"
 import { cn } from "@/lib/utils"
@@ -150,6 +152,23 @@ export function CommandPalette() {
       }))
   }, [term, firm.modules, firm.hr, firm.slug, firm.role])
 
+  // The dashboard's quick actions (same list, same shortcuts), for anyone who
+  // could use them: an HR firm, and a role that may write.
+  const actionHits: NavHit[] = React.useMemo(() => {
+    if (!firm.hr || !firm.modules.includes("hr") || !roleAtLeast(firm.role, "MANAGER")) return []
+    const words = searchTerms(term.toLowerCase())
+    return HR_QUICK_ACTIONS.filter((action) => {
+      const label = action.label.toLowerCase()
+      return words.every((word) => label.includes(word))
+    }).map((action) => ({
+      id: action.id,
+      label: action.label,
+      sublabel: action.hint,
+      href: `/${firm.slug}${action.path}`,
+      icon: action.icon,
+    }))
+  }, [term, firm.hr, firm.modules, firm.role, firm.slug])
+
   type Row =
     | { key: string; section: string; hit: SearchHit }
     | { key: string; section: string; nav: NavHit }
@@ -161,11 +180,14 @@ export function CommandPalette() {
         grouped.push({ key: `${kind}-${hit.id}`, section: KIND_SECTION[kind], hit })
       }
     }
+    for (const nav of actionHits) {
+      grouped.push({ key: `action-${nav.id}`, section: "Actions", nav })
+    }
     for (const nav of navHits) {
       grouped.push({ key: `nav-${nav.id}`, section: "Navigation", nav })
     }
     return grouped
-  }, [hits, navHits])
+  }, [hits, actionHits, navHits])
 
   const clampedActive = Math.min(active, Math.max(0, rows.length - 1))
 

@@ -38,6 +38,8 @@ export type RenewalPreflightRow = {
   additionalDays: number
   blocked: boolean
   reason: string | null
+  /** Optional follow-up advice, shown behind an info popover. */
+  hint?: string
 }
 
 export type RenewalPreflight = {
@@ -136,7 +138,8 @@ export async function previewBulkRenewal(
       blocked.push({
         ...row,
         blocked: true,
-        reason: `Dépasserait le plafond de ${over} jour${over > 1 ? "s" : ""}. Requalification en CDI à envisager.`,
+        reason: `Dépasse le plafond de ${over} j.`,
+        hint: "Requalification en CDI à envisager.",
       })
       continue
     }

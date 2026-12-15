@@ -1,5 +1,6 @@
 "use client"
 
+import { InfoTip } from "@/components/info-tip"
 import * as React from "react"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
@@ -131,7 +132,7 @@ export function ProvidersView({
         {providers.length === 0 ? (
           <EmptyState
             title="Aucun prestataire"
-            description="Les 101 fiches WebLamps arrivent avec la reprise ; en attendant, saisissez celles dont vous avez besoin."
+            description="Arrivent avec la reprise WebLamps. En attendant, saisissez-les ici."
           />
         ) : (
           <div className="overflow-x-auto">
@@ -326,9 +327,11 @@ function ProviderDialog({
             {isEdit ? `Modifier ${provider.name}` : "Nouveau prestataire"}
           </DialogTitle>
           <DialogDescription>
-            « Agréé » autorise le tiers payant. Un prestataire actif mais non
-            agréé reste un fournisseur à payer ; aucun bon ne peut être émis
-            contre lui.
+            « Agréé » autorise le tiers payant.{" "}
+            <InfoTip>
+              Un prestataire non agréé reste un fournisseur à payer : aucun bon ne
+              peut être émis contre lui.
+            </InfoTip>
           </DialogDescription>
         </DialogHeader>
 
@@ -455,8 +458,11 @@ function AgreementDialog({
         <DialogHeader>
           <DialogTitle>Convention — {provider.name}</DialogTitle>
           <DialogDescription>
-            La remise négociée porte sur le tarif du prestataire. Elle n&apos;est
-            pas un taux de prise en charge : celui-là vient de la formule.
+            Remise sur le tarif du prestataire.{" "}
+            <InfoTip>
+              Ce n&apos;est pas un taux de prise en charge : celui-ci vient de la
+              formule.
+            </InfoTip>
           </DialogDescription>
         </DialogHeader>
 

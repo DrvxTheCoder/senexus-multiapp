@@ -185,7 +185,8 @@ export function ContributionsView({
     <div className="space-y-3.5">
       <Panel
         title="Registre participant"
-        description="Les cotisations créditent, les prises en charge débitent. Un solde positif signifie que le participant a cotisé plus qu'il n'a consommé."
+        description="Cotisations au crédit, prises en charge au débit."
+        info="Un solde positif signifie que le participant a cotisé plus qu'il n'a consommé."
         stats={[
           {
             label: "Registres non ouverts",
@@ -255,7 +256,8 @@ export function ContributionsView({
       <Panel
         titleAs="h2"
         title="Registres non ouverts"
-        description="Sans solde d'ouverture, le solde affiché n'est pas le solde réel du participant — il part de zéro à la bascule."
+        description="Sans solde d'ouverture, le solde part de zéro."
+        info="Le solde affiché n'est alors pas le solde réel du participant."
         padded={false}
         footer={{
           summary: (

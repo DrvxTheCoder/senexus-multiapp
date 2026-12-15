@@ -81,13 +81,14 @@ export function ValidationsView({
     <div className="space-y-4">
       <Panel
         title={`En attente${pending.length ? ` · ${pending.length}` : ""}`}
-        description="Au-dessus du seuil ou avec un avertissement : le bon ne circule pas tant qu'il n'est pas validé. Sa part est déjà réservée sur le plafond."
+        description="Bloqués jusqu'à validation, part déjà réservée."
+        info="Au-dessus du seuil ou avec un avertissement : le bon ne circule pas tant qu'il n'est pas validé."
         padded={false}
       >
         {pending.length === 0 ? (
           <EmptyState
             title="Aucun bon en attente"
-            description="Les bons soumis depuis le portail au-dessus du seuil de validation apparaîtront ici."
+            description="Les bons au-dessus du seuil apparaîtront ici."
           />
         ) : (
           <ul className="divide-y divide-line border-t border-line">
@@ -123,13 +124,14 @@ export function ValidationsView({
 
       <Panel
         title={`À vérifier${toVerify.length ? ` · ${toVerify.length}` : ""}`}
-        description="Émis aussitôt, sous le seuil, mais signalés. Le bon circule déjà : il s'agit d'y jeter un œil."
+        description="Émis sous le seuil, mais signalés."
+        info="Le bon circule déjà : il s'agit simplement d'y jeter un œil."
         padded={false}
       >
         {toVerify.length === 0 ? (
           <EmptyState
             title="Rien à vérifier"
-            description="Les bons émis depuis le portail avec un signalement apparaîtront ici jusqu'à ce qu'ils soient vus."
+            description="Les bons signalés apparaîtront ici."
           />
         ) : (
           <ul className="divide-y divide-line border-t border-line">
@@ -406,9 +408,8 @@ function RejectDialog({
         <DialogHeader>
           <DialogTitle>Refuser le bon {item.number}</DialogTitle>
           <DialogDescription>
-            Le participant voit ce motif sur le portail. La part réservée (
-            {formatCurrency(item.insurerShare)}) est rendue au plafond et le QR
-            du bon cesse de vérifier.
+            Motif visible sur le portail.{" "}
+            {formatCurrency(item.insurerShare)} rendus au plafond, QR invalidé.
           </DialogDescription>
         </DialogHeader>
 

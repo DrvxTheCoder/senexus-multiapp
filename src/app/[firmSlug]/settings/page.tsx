@@ -1,7 +1,7 @@
 import type { Metadata } from "next"
 import { forbidden } from "next/navigation"
 import { HugeiconsIcon } from "@hugeicons/react"
-import { LockIcon, Settings02Icon } from "@hugeicons/core-free-icons"
+import { LockIcon, Settings02Icon, SquareLock02Icon } from "@hugeicons/core-free-icons"
 
 import { SettingsWorkspace } from "@/app/[firmSlug]/settings/_components/settings-workspace"
 import { isSettingsTab } from "@/app/[firmSlug]/settings/_components/types"
@@ -162,10 +162,10 @@ export default async function SettingsPage({
                   <div className="mt-1 flex flex-wrap items-center gap-2 text-[12.5px] text-ink-3">
                     <span>{firm.name}</span>
                     <span>· {firm.holding.name}</span>
-                    <span>· Réglages propres à cette entreprise</span>
+                    
                     <StatusPill tone="muted">
-                      <HugeiconsIcon icon={LockIcon} className="size-3" />
-                      Réservé aux administrateurs
+                      <HugeiconsIcon icon={SquareLock02Icon} className="size-3" />
+                      Administrateurs
                     </StatusPill>
                   </div>
                 </div>

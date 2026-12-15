@@ -244,7 +244,8 @@ async function MonthlyPanel({ ctx }: { ctx: FirmContext }) {
   return (
     <Panel
       title="Cotisations et consommation"
-      description="Portées au registre, mois par mois. Une courbe au-dessus de sa barre est un mois déficitaire."
+      description="Mois par mois, depuis le registre."
+      info="Une courbe au-dessus de sa barre est un mois déficitaire."
       stats={[
         {
           label: "Mois déficitaires",
@@ -305,7 +306,8 @@ async function BalancePanel({ ctx }: { ctx: FirmContext }) {
   return (
     <Panel
       title="Solde par employeur"
-      description="Somme des registres de leurs participants. À gauche ce qu'ils doivent, à droite leur réserve."
+      description="Somme des registres de leurs participants."
+      info="À gauche ce qu'ils doivent, à droite leur réserve."
       stats={[
         {
           label: "Débiteurs",
@@ -351,7 +353,7 @@ async function EmployersPanel({ ctx }: { ctx: FirmContext }) {
   return (
     <Panel
       title="Par employeur"
-      description="Le chiffre que la direction n'a jamais eu : qui consomme plus qu'il ne cotise."
+      description="Qui consomme plus qu'il ne cotise."
       padded={false}
     >
       {dashboard.employers.length === 0 ? (
@@ -448,7 +450,8 @@ async function RatioPanel({ ctx }: { ctx: FirmContext }) {
   return (
     <Panel
       title="Ratio cotisations / consommation"
-      description="Tous registres confondus, depuis leur ouverture. Sous 1, l'IPM paie plus qu'elle ne reçoit."
+      description="Tous registres, depuis leur ouverture."
+      info="Sous 1, l'IPM paie plus qu'elle ne reçoit."
       footer={{
         summary:
           ratio === null
@@ -480,7 +483,7 @@ async function AlertsPanel({ ctx }: { ctx: FirmContext }) {
   return (
     <Panel
       title="Alertes"
-      description="Le franchissement d'un seuil alerte ; il ne bloque jamais automatiquement."
+      description="Un seuil franchi alerte, sans bloquer."
       stats={
         dashboard.alerts.length > 0
           ? [
@@ -595,7 +598,7 @@ async function SettlementPanel({ ctx }: { ctx: FirmContext }) {
   return (
     <Panel
       title="Recouvrement et règlements"
-      description="Ce qui est encaissé sur ce qui est facturé, et payé sur ce qui est dû."
+      description="Encaissé sur facturé, payé sur dû."
       footer={{
         summary:
           providerDue > 0

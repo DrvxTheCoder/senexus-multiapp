@@ -148,8 +148,7 @@ export function ProviderAccessPanel({
             <DialogHeader>
               <DialogTitle>Réinitialiser le mot de passe</DialogTitle>
               <DialogDescription>
-                Un mot de passe provisoire remplace l&apos;actuel. Les sessions ouvertes
-                de la pharmacie sont fermées et le verrouillage est levé.
+                Nouveau mot de passe provisoire, sessions fermées, verrouillage levé.
               </DialogDescription>
             </DialogHeader>
             {reset.error ? <FormMessage>{reset.error}</FormMessage> : null}
@@ -202,8 +201,7 @@ function CreateAccessDialog({
         <DialogHeader>
           <DialogTitle>Créer l&apos;accès au portail</DialogTitle>
           <DialogDescription>
-            La pharmacie se connecte avec son code prestataire et un mot de passe provisoire,
-            qu&apos;elle devra changer à la première connexion.
+            Code prestataire + mot de passe provisoire, à changer à la 1re connexion.
           </DialogDescription>
         </DialogHeader>
         <form onSubmit={submit} className="space-y-3">
@@ -246,8 +244,7 @@ function TemporaryPasswordDialog({ issued, onClose }: { issued: Issued; onClose:
         <DialogHeader>
           <DialogTitle>Mot de passe provisoire</DialogTitle>
           <DialogDescription>
-            Transmettez-le à la pharmacie. Il ne sera plus affiché : en cas de perte,
-            réinitialisez-le.
+            À transmettre à la pharmacie. Il ne sera plus affiché.
           </DialogDescription>
         </DialogHeader>
         <dl className="space-y-2 text-[13px]">

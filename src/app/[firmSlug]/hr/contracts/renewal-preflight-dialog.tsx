@@ -9,6 +9,7 @@ import {
 } from "@/server/actions/contracts"
 import type { ContractQuery } from "@/lib/queries/contract-query"
 import type { Selection } from "@/server/queries/types"
+import { InfoTip } from "@/components/info-tip"
 import { InterimMeter } from "@/components/interim-meter"
 import { StatusPill } from "@/components/primitives"
 import { Spinner } from "@/components/spinner"
@@ -137,16 +138,20 @@ export function RenewalPreflightDialog({
 
   return (
     <Dialog open={open} onOpenChange={handleOpenChange}>
-      <DialogContent className="max-w-2xl">
+      <DialogContent className="w-[min(600px,calc(100%-2rem))] max-w-none sm:max-w-none">
         <DialogHeader>
           <DialogTitle>Renouveler les contrats sélectionnés</DialogTitle>
           <DialogDescription>
-            Le plafond légal de 730 jours est vérifié pour chaque employé avant
-            toute écriture.
+            Plafond légal de 730 jours vérifié par employé.{" "}
+            <InfoTip label="À propos du contrôle">
+              Le contrôle a lieu avant toute écriture. Les contrats bloqués sont
+              exclus, jamais ignorés en silence. Changer la durée relance la
+              vérification.
+            </InfoTip>
           </DialogDescription>
         </DialogHeader>
 
-        <div className="flex items-center gap-3 border-y border-line py-3">
+        <div className="flex items-center justify-between gap-3 border-y border-line py-3">
           <span className="text-[12.5px] text-ink-2">Durée du renouvellement</span>
           <SegmentedControl
             options={DURATIONS}
@@ -163,8 +168,8 @@ export function RenewalPreflightDialog({
         ) : result ? (
           <p className="py-8 text-center text-[13px]">{result}</p>
         ) : (
-          <div className="max-h-[320px] overflow-y-auto">
-            <p className="py-2 text-[13px]">
+          <div className="flex max-h-[320px] flex-col gap-2.5 overflow-y-auto">
+            <p className="text-[13px]">
               <b className="num">{formatNumber(allowed)}</b> renouvelable
               {allowed > 1 ? "s" : ""}
               {blocked > 0 ? (
@@ -177,63 +182,72 @@ export function RenewalPreflightDialog({
             </p>
 
             {blocked > 0 ? (
-              <table className="w-full border-separate border-spacing-0">
-                <thead>
-                  <tr>
-                    <th className="border-y border-line bg-sub px-2.5 py-1.5 text-left text-[11.5px] font-medium text-ink-3">
-                      Employé
-                    </th>
-                    <th className="border-y border-line bg-sub px-2.5 py-1.5 text-left text-[11.5px] font-medium text-ink-3">
-                      Plafond
-                    </th>
-                    <th className="border-y border-line bg-sub px-2.5 py-1.5 text-left text-[11.5px] font-medium text-ink-3">
-                      Motif du blocage
-                    </th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {preflight?.blocked.map((row) => (
-                    <tr key={row.contractId}>
-                      <td className="border-b border-line px-2.5 py-2 text-[13px]">
-                        <div>{row.employeeName}</div>
-                        <div className="mono text-[11.5px] text-ink-3">
-                          {row.matricule}
-                        </div>
-                      </td>
-                      <td className="border-b border-line px-2.5 py-2">
-                        <InterimMeter
-                          usedDays={row.usedDays}
-                          projectedDays={row.projectedDays}
-                          applicable={row.type === "INTERIM"}
-                        />
-                      </td>
-                      <td className="border-b border-line px-2.5 py-2 text-[12.5px] text-ink-2">
-                        {row.reason}
-                      </td>
+              <div className="overflow-hidden rounded-lg border border-line">
+                <table className="w-full border-separate border-spacing-0">
+                  <thead>
+                    <tr>
+                      <th className="border-b border-line bg-sub px-3 py-1.5 text-left text-[11.5px] font-medium text-ink-3">
+                        Employé
+                      </th>
+                      <th className="border-b border-line bg-sub px-3 py-1.5 text-left text-[11.5px] font-medium text-ink-3">
+                        Plafond
+                      </th>
+                      <th className="border-b border-line bg-sub px-3 py-1.5 text-left text-[11.5px] font-medium text-ink-3">
+                        Motif
+                      </th>
                     </tr>
-                  ))}
-                </tbody>
-              </table>
+                  </thead>
+                  <tbody>
+                    {preflight?.blocked.map((row) => (
+                      <tr key={row.contractId} className="[&:last-child>td]:border-b-0">
+                        <td className="border-b border-line px-3 py-2 text-[13px]">
+                          <div className="font-medium whitespace-nowrap">
+                            {row.employeeName}
+                          </div>
+                          <div className="mono text-[11.5px] text-ink-3">
+                            {row.matricule}
+                          </div>
+                        </td>
+                        <td className="border-b border-line px-3 py-2">
+                          <InterimMeter
+                            usedDays={row.usedDays}
+                            projectedDays={row.projectedDays}
+                            applicable={row.type === "INTERIM"}
+                            showCeiling
+                          />
+                        </td>
+                        <td className="border-b border-line px-3 py-2 text-[12.5px] text-ink-2">
+                          <span className="inline-flex items-center gap-1.5">
+                            {row.reason}
+                            {row.hint ? (
+                              <InfoTip label="Recommandation">{row.hint}</InfoTip>
+                            ) : null}
+                          </span>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
             ) : (
               <p className="py-6 text-center text-[13px] text-ink-3">
-                Aucun blocage. Tous les contrats sélectionnés peuvent être
-                renouvelés.
+                Aucun blocage.
               </p>
             )}
           </div>
         )}
 
-        <DialogFooter>
+        <DialogFooter className="sm:items-center">
           {blocked > 0 && !result ? (
-            <StatusPill tone="signal">
-              {formatNumber(blocked)} exclu{blocked > 1 ? "s" : ""} du
-              renouvellement
+            <StatusPill tone="signal" className="sm:mr-auto">
+              {formatNumber(blocked)} contrat{blocked > 1 ? "s" : ""} exclu
+              {blocked > 1 ? "s" : ""}
             </StatusPill>
           ) : null}
           <button
             type="button"
             onClick={() => handleOpenChange(false)}
-            className="h-8 rounded-[7px] border border-line bg-surface px-3 text-[12.5px] hover:bg-sub"
+            className="h-8 rounded-[7px] border border-line bg-surface px-3 text-[12.5px] whitespace-nowrap hover:bg-sub"
           >
             {result ? "Fermer" : "Annuler"}
           </button>
@@ -242,7 +256,7 @@ export function RenewalPreflightDialog({
               type="button"
               disabled={allowed === 0 || running || busy}
               onClick={confirm}
-              className="inline-flex h-8 flex-row items-center justify-center gap-2 rounded-[7px] bg-ink px-3 text-[12.5px] font-medium text-paper disabled:opacity-40"
+              className="inline-flex h-8 flex-row items-center justify-center gap-2 rounded-[7px] bg-ink px-3 text-[12.5px] font-medium whitespace-nowrap text-paper disabled:opacity-40"
             >
               {running
                 ? "Renouvellement…"

@@ -1,5 +1,6 @@
 "use client"
 
+import { InfoTip } from "@/components/info-tip"
 import * as React from "react"
 import { useRouter } from "next/navigation"
 import { useForm } from "react-hook-form"
@@ -85,7 +86,8 @@ export function ReferentielView({
     <div className="space-y-3.5">
       <Panel
         title="Catégories de soins"
-        description="Chaque barème se déclare par catégorie. En ajouter une est une saisie, pas une migration."
+        description="Chaque barème se déclare par catégorie."
+        info="En ajouter une est une saisie, pas une migration."
         padded={false}
         tools={
           canWrite ? (
@@ -140,7 +142,7 @@ export function ReferentielView({
         {serviceTypes.length === 0 ? (
           <EmptyState
             title="Aucun type de prestation"
-            description="Les 49 prestations arrivent avec la reprise WebLamps ; en attendant, saisissez celles dont vous avez besoin."
+            description="Arrivent avec la reprise WebLamps. En attendant, saisissez-les ici."
           />
         ) : (
           <table className="w-full text-[13px]">
@@ -174,7 +176,8 @@ export function ReferentielView({
 
       <Panel
         title="Spécialités prestataires"
-        description="Codes 0 à 99, comptes 400xxx. Les prestataires eux-mêmes arrivent en phase 2."
+        description="Codes 0 à 99, comptes 400xxx."
+        info="Les prestataires eux-mêmes arrivent en phase 2."
         padded={false}
         tools={
           canWrite ? (
@@ -283,9 +286,10 @@ function CategoryDialog({
         <DialogHeader>
           <DialogTitle>Nouvelle catégorie de soins</DialogTitle>
           <DialogDescription>
-            Elle devient immédiatement disponible dans chaque barème — et tant
-            qu&apos;aucun taux n&apos;y est saisi, aucune prise en charge ne
-            peut être calculée pour elle.
+            Disponible dans chaque barème.{" "}
+            <InfoTip>
+              Sans taux saisi, aucune prise en charge ne peut être calculée pour elle.
+            </InfoTip>
           </DialogDescription>
         </DialogHeader>
 
@@ -364,8 +368,8 @@ function ServiceTypeDialog({
         <DialogHeader>
           <DialogTitle>Nouveau type de prestation</DialogTitle>
           <DialogDescription>
-            Le code reprend celui de WebLamps, pour que la reprise puisse
-            rapprocher les deux fichiers.
+            Code identique à WebLamps.{" "}
+            <InfoTip>Pour que la reprise puisse rapprocher les deux fichiers.</InfoTip>
           </DialogDescription>
         </DialogHeader>
 

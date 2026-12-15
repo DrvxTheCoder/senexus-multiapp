@@ -121,7 +121,7 @@ export default async function AdminPage() {
             {!documentsModule ? (
               <Panel
                 title="Le module Documents n'est pas installé"
-                description="La rubrique Documents et l'onglet Documents des fiches employés restent masqués tant qu'il manque."
+                description="Requis pour la rubrique Documents."
                 footer={{
                   summary: "Installation en un clic depuis la page Modules.",
                   action: (
@@ -214,7 +214,7 @@ export default async function AdminPage() {
             <div className="grid gap-3.5 xl:grid-cols-2">
               <Panel
                 title="Modules"
-                description="Un module désactivé masque sa navigation et renvoie 404 sur ses routes."
+                description="Désactivé : navigation masquée, routes en 404."
                 padded={false}
                 footer={{
                   summary:

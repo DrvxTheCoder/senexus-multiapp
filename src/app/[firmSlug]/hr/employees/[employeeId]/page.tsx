@@ -3,12 +3,11 @@ import Link from "next/link"
 import { notFound } from "next/navigation"
 
 import { ContractsTab } from "@/app/[firmSlug]/hr/employees/[employeeId]/contracts-tab"
+import { DocumentsTab } from "@/app/[firmSlug]/hr/employees/[employeeId]/documents-tab"
 import {
-  DocumentActions,
   RecordHeaderActions,
   UploadDocumentButton,
 } from "@/app/[firmSlug]/hr/employees/[employeeId]/record-actions"
-import { DocumentCard } from "@/components/document-card"
 import { FieldList } from "@/components/field-list"
 import { InterimMeterPanel } from "@/components/interim-meter"
 import { Panel } from "@/components/panel"
@@ -687,40 +686,11 @@ export default async function EmployeePage({
                   ),
                 }}
               >
-                {documents.length === 0 ? (
-                  <p className="py-6 text-center text-[13px] text-ink-3">
-                    Aucune pièce déposée pour cet employé.
-                  </p>
-                ) : (
-                  <div className="grid gap-2.5 pt-1 sm:grid-cols-2 xl:grid-cols-3">
-                    {documents.map((document) => (
-                      <div
-                        key={document.id}
-                        className="flex items-center gap-1.5"
-                      >
-                        <DocumentCard
-                          id={document.id}
-                          fileName={document.fileName}
-                          documentType={document.documentType}
-                          fileSize={document.fileSize}
-                          mimeType={document.mimeType}
-                          expiryDate={document.expiryDate}
-                          isVerified={document.isVerified}
-                          firmSlug={firmSlug}
-                        />
-                        <DocumentActions
-                          firmSlug={firmSlug}
-                          document={{
-                            id: document.id,
-                            isVerified: document.isVerified,
-                            fileName: document.fileName,
-                          }}
-                          canVerify={canWrite}
-                        />
-                      </div>
-                    ))}
-                  </div>
-                )}
+                <DocumentsTab
+                  documents={documents}
+                  firmSlug={firmSlug}
+                  canWrite={canWrite}
+                />
               </Panel>
             ) : null}
 

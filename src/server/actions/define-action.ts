@@ -29,7 +29,8 @@ import { isAccessError, UnauthorizedError } from "@/server/errors"
  *      from an id supplied by the client;
  *   3. the handler runs inside a transaction and is handed an `audit()` bound
  *      to that same transaction, so the trail commits or rolls back with it;
- *   4. paths are revalidated only after it commits.
+ *   4. paths are revalidated only after it commits, and so is anything the
+ *      handler queued with `afterCommit()`.
  *
  * Three entry points, because the three access levels need different context:
  * `firmAction` (inside one firm), `holdingAction` (the admin console) and
@@ -48,6 +49,36 @@ export class ActionError extends Error {
 }
 
 type Tx = Prisma.TransactionClient
+
+/**
+ * Queues work that must happen only once the transaction has committed.
+ *
+ * The case it exists for is deleting a replaced file from Zipline. Done inside
+ * the handler, the delete is a network call that runs *before* the commit, so
+ * a later failure in the handler (or the interactive-transaction timeout) rolls
+ * the row back to the old URL after the old file is already gone, leaving a
+ * record that points at a 404. Queued here, it runs only once the new URL is
+ * committed, and a failure in it is logged and does not fail the action.
+ */
+export type AfterCommitFn = (task: () => Promise<void>) => void
+
+function afterCommitQueue() {
+  const tasks: (() => Promise<void>)[] = []
+  return {
+    queue: ((task) => {
+      tasks.push(task)
+    }) as AfterCommitFn,
+    async run() {
+      for (const task of tasks) {
+        try {
+          await task()
+        } catch (error) {
+          console.warn("Post-commit task failed", error)
+        }
+      }
+    },
+  }
+}
 
 export type AuditFn = (entry: {
   action: string
@@ -150,6 +181,7 @@ export function firmAction<TSchema extends z.ZodType, TOut>(config: {
     ctx: FirmContext
     tx: Tx
     audit: AuditFn
+    afterCommit: AfterCommitFn
   }) => Promise<TOut>
 } & Common<z.infer<TSchema>>) {
   return async (raw: unknown): Promise<ActionResult<TOut>> => {
@@ -165,15 +197,18 @@ export function firmAction<TSchema extends z.ZodType, TOut>(config: {
       const ctx = await requireFirmAccess(slug, config.minimumRole)
       if (config.module) requireModule(ctx, config.module)
 
+      const after = afterCommitQueue()
       const data = await db.$transaction(async (tx) =>
         config.handler({
           input,
           ctx,
           tx,
           audit: auditFor(tx, ctx.firmId, ctx.userId),
+          afterCommit: after.queue,
         })
       )
 
+      await after.run()
       await runRevalidate(config.revalidate, input)
       return { ok: true, data }
     } catch (error) {
@@ -201,6 +236,7 @@ export function holdingAction<TSchema extends z.ZodType, TOut>(config: {
     holdingIds: string[]
     tx: Tx
     audit: AuditFn
+    afterCommit: AfterCommitFn
   }) => Promise<TOut>
 } & Common<z.infer<TSchema>>) {
   return async (raw: unknown): Promise<ActionResult<TOut>> => {
@@ -212,6 +248,7 @@ export function holdingAction<TSchema extends z.ZodType, TOut>(config: {
 
       if (!userId) throw new UnauthorizedError()
 
+      const after = afterCommitQueue()
       const data = await db.$transaction(async (tx) =>
         config.handler({
           input,
@@ -219,9 +256,11 @@ export function holdingAction<TSchema extends z.ZodType, TOut>(config: {
           holdingIds,
           tx,
           audit: auditFor(tx, null, userId),
+          afterCommit: after.queue,
         })
       )
 
+      await after.run()
       await runRevalidate(config.revalidate, input)
       return { ok: true, data }
     } catch (error) {
@@ -241,6 +280,7 @@ export function sessionAction<TSchema extends z.ZodType, TOut>(config: {
     userId: string
     tx: Tx
     audit: AuditFn
+    afterCommit: AfterCommitFn
   }) => Promise<TOut>
 } & Common<z.infer<TSchema>>) {
   return async (raw: unknown): Promise<ActionResult<TOut>> => {
@@ -251,15 +291,18 @@ export function sessionAction<TSchema extends z.ZodType, TOut>(config: {
 
       if (!userId) throw new UnauthorizedError()
 
+      const after = afterCommitQueue()
       const data = await db.$transaction(async (tx) =>
         config.handler({
           input,
           userId,
           tx,
           audit: auditFor(tx, null, userId),
+          afterCommit: after.queue,
         })
       )
 
+      await after.run()
       await runRevalidate(config.revalidate, input)
       return { ok: true, data }
     } catch (error) {

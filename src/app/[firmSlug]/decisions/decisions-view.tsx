@@ -10,11 +10,11 @@ import {
   CheckmarkCircle02Icon,
   Clock01Icon,
   Files02Icon,
-  File02Icon,
+  Agreement03Icon,
+  Audit01Icon,
   IdIcon,
   Search01Icon,
   Tick02Icon,
-  Timer02Icon,
 } from "@hugeicons/core-free-icons"
 
 import { BulkActionBar, type BulkAction } from "@/components/bulk-action-bar"
@@ -53,35 +53,31 @@ type ToneFilter = "all" | Tone
 
 const GROUP_LOOK: Record<
   DecisionGroup,
-  { label: string; title: string; description: string; icon: IconSvgElement; tint: string }
+  { label: string; title: string; description: string; icon: IconSvgElement }
 > = {
   plafond: {
     label: "Plafond légal",
     title: "Plafond légal 730 j",
     description: "Intérimaires au-delà de la zone d'alerte des 730 jours cumulés.",
-    icon: Timer02Icon,
-    tint: "bg-orange-50 text-orange-700 ring-orange-200 dark:bg-orange-950/50 dark:text-orange-300 dark:ring-orange-900",
+    icon: Audit01Icon,
   },
   contrat: {
     label: "Contrats",
     title: "Contrats",
     description: "Échéances proches et visas de l'inspection du travail en attente.",
-    icon: File02Icon,
-    tint: "bg-blue-50 text-blue-700 ring-blue-200 dark:bg-blue-950/50 dark:text-blue-300 dark:ring-blue-900",
+    icon: Agreement03Icon,
   },
   dossier: {
     label: "Dossiers",
     title: "Dossiers incomplets",
     description: "Informations obligatoires manquantes sur la fiche employé.",
     icon: IdIcon,
-    tint: "bg-violet-50 text-violet-700 ring-violet-200 dark:bg-violet-950/50 dark:text-violet-300 dark:ring-violet-900",
   },
   document: {
     label: "Documents",
     title: "Documents",
     description: "Pièces expirées ou en attente de vérification.",
     icon: Files02Icon,
-    tint: "bg-emerald-50 text-emerald-700 ring-emerald-200 dark:bg-emerald-950/50 dark:text-emerald-300 dark:ring-emerald-900",
   },
 }
 
@@ -412,18 +408,15 @@ export function DecisionsView({
                 key={id}
                 value={id}
                 className={cn(
-                  "h-auto justify-start gap-3 rounded-panel border border-line bg-surface p-3.5 text-left font-normal text-ink transition-colors",
+                  "h-auto justify-start gap-3 rounded-panel border border-line bg-surface p-3.5 text-left font-normal cursor-pointer text-ink transition-colors",
                   "hover:border-line-2 hover:text-ink",
-                  "data-active:border-brand data-active:bg-surface data-active:shadow-none data-active:ring-1 data-active:ring-brand",
+                  "data-active:border-brand/40 data-active:bg-brand-tint/40 data-active:shadow-none data-active:ring-3 data-active:ring-brand/10",
                   "after:hidden"
                 )}
               >
                 <span
                   aria-hidden
-                  className={cn(
-                    "grid size-10 shrink-0 place-items-center rounded-full ring-1",
-                    groupLook.tint
-                  )}
+                  className="grid size-10 shrink-0 place-items-center rounded-full text-ink-2 ring-1 ring-line"
                 >
                   <HugeiconsIcon icon={groupLook.icon} className="size-5" />
                 </span>

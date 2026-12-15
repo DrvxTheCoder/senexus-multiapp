@@ -153,8 +153,7 @@ export function RejectReimbursementDialog({
         <DialogHeader>
           <DialogTitle>Rejeter {reimbursement.number}</DialogTitle>
           <DialogDescription>
-            {reimbursement.memberName} — le motif est communiqué au
-            participant, qui a payé de sa poche.
+            {reimbursement.memberName} — motif communiqué au participant.
           </DialogDescription>
         </DialogHeader>
 

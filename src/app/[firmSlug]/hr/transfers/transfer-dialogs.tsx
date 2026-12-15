@@ -1,5 +1,6 @@
 "use client"
 
+import { InfoTip } from "@/components/info-tip"
 import * as React from "react"
 import { useRouter } from "next/navigation"
 import { useForm } from "react-hook-form"
@@ -115,9 +116,11 @@ export function TransferDialog({
         <DialogHeader>
           <DialogTitle>Transférer {employee.name}</DialogTitle>
           <DialogDescription>
-            Un transfert n&apos;est possible qu&apos;entre filiales du même
-            groupe. La filiale de destination approuve, la filiale d&apos;origine
-            finalise. Le plafond de 730 jours repart à zéro à l&apos;arrivée.
+            Entre filiales du même groupe uniquement.{" "}
+            <InfoTip>
+              La destination approuve, l&apos;origine finalise. Le plafond de 730
+              jours repart à zéro à l&apos;arrivée.
+            </InfoTip>
           </DialogDescription>
         </DialogHeader>
 
@@ -259,9 +262,7 @@ export function BulkTransferDialog({
             {employeeIds.length > 1 ? "s" : ""}
           </DialogTitle>
           <DialogDescription>
-            Une seule transaction : soit toutes les demandes sont créées, soit
-            aucune. Les employés ayant déjà un transfert en cours sont écartés et
-            comptés.
+            Tout ou rien. Les transferts déjà en cours sont écartés.
           </DialogDescription>
         </DialogHeader>
 
@@ -396,12 +397,11 @@ export function RejectTransferDialog({
 
   return (
     <Dialog open onOpenChange={(open) => !open && onClose()}>
-      <DialogContent className="max-w-md">
+      <DialogContent className="sm:max-w-md">
         <DialogHeader>
           <DialogTitle>Refuser le transfert</DialogTitle>
           <DialogDescription>
-            {transfer.employeeName} restera dans sa filiale actuelle. Le motif
-            est visible par la filiale d&apos;origine.
+            {transfer.employeeName} reste dans sa filiale. Motif visible par l&apos;origine.
           </DialogDescription>
         </DialogHeader>
 

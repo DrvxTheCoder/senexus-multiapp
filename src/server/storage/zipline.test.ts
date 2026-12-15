@@ -34,6 +34,15 @@ describe("uploadName", () => {
     ).toBe("connect-interim_employees_EMP001_1700000000-cni")
   })
 
+  it("caps the length, because Zipline stops serving names past ~100 characters", () => {
+    const key =
+      "identity/signatures/cmtxe9vlm000rulw4v6ea2l97/mxnygrhr87305e-identity_signatures_cmu2uqbwb000rq9dcystf9ulu_IMG_7639.JPG.jpg"
+    const name = uploadName(key)
+    expect(name.length).toBeLessThanOrEqual(80)
+    // The unique part survives the cut.
+    expect(name).toContain("cmtxe9vlm000rulw4v6ea2l97_mxnygrhr87305e")
+  })
+
   it("never returns an empty name, which Zipline would replace at random", () => {
     expect(uploadName("/")).toBe("file")
     expect(uploadName("")).toBe("file")

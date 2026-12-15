@@ -23,6 +23,7 @@ import {
   type EmployeeOption,
 } from "@/app/[firmSlug]/hr/employees/employee-dialogs"
 import { ImportEmployeesDialog } from "@/app/[firmSlug]/hr/employees/import-dialog"
+import { useCreateIntent } from "@/hooks/use-create-intent"
 import { BulkTransferDialog } from "@/app/[firmSlug]/hr/transfers/transfer-dialogs"
 import { BulkActionBar } from "@/components/bulk-action-bar"
 import { DataTable } from "@/components/data-table"
@@ -100,6 +101,8 @@ export function EmployeesView({
   scoped: boolean
 }) {
   const router = useRouter()
+  // `?nouveau=1` from the dashboard opens the create dialog on arrival.
+  const intent = useCreateIntent()
   const [dialog, setDialog] = React.useState<
     | { kind: "create" }
     | { kind: "edit"; employee: EmployeeDefaults }
@@ -107,7 +110,7 @@ export function EmployeesView({
     | { kind: "import" }
     | { kind: "transfer"; ids: string[] }
     | null
-  >(null)
+  >(() => (intent && canWrite ? { kind: "create" } : null))
   const [params, setParams] = useQueryStates(employeeSearchParams, {
     shallow: false,
     history: "push",
@@ -479,7 +482,7 @@ startTransition(async () => {
     <>
       <Panel
         title="Effectif"
-        description="Trié par exposition au plafond légal, puis par échéance de contrat."
+        description="Trié par exposition au plafond, puis échéance."
         // stats={[
         //   { label: "Actifs", value: formatNumber(summary.active) },
         //   {

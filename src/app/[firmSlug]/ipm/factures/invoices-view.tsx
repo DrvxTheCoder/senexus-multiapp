@@ -283,7 +283,8 @@ export function InvoicesView({
     <>
       <Panel
         title="Factures employeur"
-        description="Une facture par employeur et par mois. La liste des participants est figée à la date d'arrêté."
+        description="Une facture par employeur et par mois."
+        info="La liste des participants est figée à la date d'arrêté."
         padded={false}
         stats={[
           { label: "Factures", value: formatNumber(filtered.length) },

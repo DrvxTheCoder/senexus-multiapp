@@ -402,7 +402,8 @@ export function VouchersView({
     <>
       <Panel
         title="Bons émis"
-        description="Un bon engage l'institution dès son émission : sa part est comptée dans les plafonds avant d'être facturée."
+        description="Comptés dans les plafonds dès l'émission."
+        info="Un bon engage l'institution dès son émission : sa part est comptée avant d'être facturée."
         padded={false}
         stats={[
           {

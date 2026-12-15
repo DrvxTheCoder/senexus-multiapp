@@ -87,8 +87,7 @@ export function CloseMonthDialog({
         <DialogHeader>
           <DialogTitle>Clôturer une période</DialogTitle>
           <DialogDescription>
-            Une écriture de cotisation par participant actif, puis une facture
-            par employeur.
+            Une cotisation par participant actif, une facture par employeur.
           </DialogDescription>
         </DialogHeader>
 

@@ -1,5 +1,6 @@
 "use client"
 
+import { InfoTip } from "@/components/info-tip"
 import * as React from "react"
 import { useRouter } from "next/navigation"
 import { useForm, useWatch } from "react-hook-form"
@@ -117,8 +118,13 @@ export function VoucherAmountDialog({
           </DialogTitle>
           <DialogDescription>
             {mode === "validate"
-              ? "À la place de la pharmacie, sur la foi de son reçu. Le bon compte dès la validation : plafond, solde du participant, facture du prestataire."
-              : "Le nouveau montant remplace l'ancien partout : solde du participant, liste et total du prestataire, facture non encore approuvée. L'ancien reste dans l'historique."}
+              ? "Sur la foi du reçu de la pharmacie."
+              : "Le nouveau montant remplace l'ancien partout."}{" "}
+            <InfoTip>
+              {mode === "validate"
+                ? "Le bon compte dès la validation : plafond, solde du participant, facture du prestataire."
+                : "Solde du participant, total du prestataire, facture non approuvée. L'ancien montant reste dans l'historique."}
+            </InfoTip>
           </DialogDescription>
         </DialogHeader>
 
@@ -220,9 +226,17 @@ export function VoidPharmacyVoucherDialog({
         <DialogHeader>
           <DialogTitle>Annuler le bon {voucher.number}</DialogTitle>
           <DialogDescription>
-            {voucher.validated
-              ? "Le bon cesse de compter : son montant est repris au solde du participant, retiré du plafond, de la liste du prestataire et de la facture non encore approuvée."
-              : "Le bon n'a pas encore de montant : rien n'est à reprendre. Son QR cesse d'être reconnu par la pharmacie."}
+            {voucher.validated ? (
+              <>
+                Le montant est repris partout.{" "}
+                <InfoTip>
+                  Solde du participant, plafond, liste du prestataire et facture non
+                  approuvée.
+                </InfoTip>
+              </>
+            ) : (
+              "Rien à reprendre. Le QR ne sera plus reconnu."
+            )}
           </DialogDescription>
         </DialogHeader>
 

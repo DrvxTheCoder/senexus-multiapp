@@ -99,7 +99,7 @@ export function ModulesManager({
       {!hasDocumentsModule ? (
         <Panel
           title="Le module Documents n'est pas installé"
-          description="Sans lui, la rubrique Documents et l'onglet Documents des fiches employés restent invisibles."
+          description="Requis pour la rubrique Documents."
           footer={{
             summary:
               "Crée le module, le rattache au module RH et l'active pour toutes les entreprises.",
@@ -306,12 +306,11 @@ function ModuleDialog({ onClose }: { onClose: () => void }) {
 
   return (
     <Dialog open onOpenChange={(open) => !open && onClose()}>
-      <DialogContent className="max-w-lg">
+      <DialogContent className="sm:max-w-lg">
         <DialogHeader>
           <DialogTitle>Nouveau module</DialogTitle>
           <DialogDescription>
-            Un module regroupe des routes et se active par entreprise. Les
-            routes correspondantes doivent exister dans l&apos;application.
+            Groupe de routes, activable par entreprise.
           </DialogDescription>
         </DialogHeader>
 

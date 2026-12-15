@@ -325,6 +325,16 @@ export const verifyDocumentSchema = z.object({
   isVerified: z.boolean(),
 })
 
+/** Bulk variants: one transaction, all or nothing. */
+export const documentIdsSchema = z.object({
+  ...firmScoped,
+  ids: z.array(z.string().min(1)).min(1).max(200),
+})
+
+export const verifyDocumentsSchema = documentIdsSchema.extend({
+  isVerified: z.boolean(),
+})
+
 /* ==========================================================================
  * Leaves
  * ========================================================================== */

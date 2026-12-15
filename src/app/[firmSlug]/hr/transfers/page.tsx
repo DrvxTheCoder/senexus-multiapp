@@ -189,7 +189,8 @@ async function TransfersPanel({
   return (
     <Panel
       title="Mouvements entre filiales"
-      description="Entrants et sortants. Le plafond de 730 jours repart à zéro dans la filiale de destination."
+      description="Entrants et sortants."
+      info="Le plafond de 730 jours repart à zéro dans la filiale de destination."
       stats={[
         { label: "Mouvements", value: formatNumber(transfers.length) },
         {

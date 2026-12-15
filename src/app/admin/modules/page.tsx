@@ -62,7 +62,7 @@ export default async function AdminModulesPage() {
     <>
       <AdminPageHeader
         title="Modules"
-        description="Ce qu'une entreprise peut ouvrir. Un module désactivé masque sa navigation et renvoie 404."
+        description="Ce qu'une entreprise peut ouvrir. Désactivé = masqué et 404."
       />
       <div className="flex-1 overflow-y-auto">
         <div className=" p-4.5">

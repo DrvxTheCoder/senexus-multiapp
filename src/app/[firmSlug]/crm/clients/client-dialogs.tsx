@@ -1,5 +1,6 @@
 "use client"
 
+import { InfoTip } from "@/components/info-tip"
 import * as React from "react"
 import { useRouter } from "next/navigation"
 import { useForm } from "react-hook-form"
@@ -111,8 +112,11 @@ export function ClientDialog({
         <DialogHeader>
           <DialogTitle>{isEdit ? "Modifier le client" : "Nouveau client"}</DialogTitle>
           <DialogDescription>
-            Le client détermine aussi la visibilité : un responsable ne voit que
-            les employés affectés aux clients qui lui sont assignés.
+            Détermine la visibilité des responsables.{" "}
+            <InfoTip>
+              Un responsable ne voit que les employés affectés aux clients qui lui
+              sont assignés.
+            </InfoTip>
           </DialogDescription>
         </DialogHeader>
 
@@ -216,14 +220,15 @@ export function ArchiveClientDialog({
 
   return (
     <Dialog open onOpenChange={(open) => !open && onClose()}>
-      <DialogContent className="max-w-md">
+      <DialogContent className="sm:max-w-md">
         <DialogHeader>
           <DialogTitle>Archiver {client.name}</DialogTitle>
           <DialogDescription>
-            Un client n&apos;est jamais supprimé : contrats, affectations et
-            historique le référencent. L&apos;archivage le retire des listes de
-            sélection sans toucher au passé, et il est refusé tant qu&apos;un
-            employé ou un contrat actif y est rattaché.
+            Retiré des listes, historique conservé.{" "}
+            <InfoTip>
+              Un client n&apos;est jamais supprimé. L&apos;archivage est refusé tant
+              qu&apos;un employé ou un contrat actif y est rattaché.
+            </InfoTip>
           </DialogDescription>
         </DialogHeader>
 

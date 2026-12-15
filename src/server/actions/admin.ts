@@ -17,7 +17,11 @@ import {
   updateModuleSchema,
   updateUserSchema,
 } from "@/lib/forms/admin-schemas"
-import { ActionError, holdingAction } from "@/server/actions/define-action"
+import {
+  ActionError,
+  holdingAction,
+  type AfterCommitFn,
+} from "@/server/actions/define-action"
 import { HR_MODULE_SLUG, writeMatriculePrefix } from "@/server/domain/matricule"
 import { safeDeleteFile } from "@/server/storage/zipline"
 
@@ -52,20 +56,21 @@ function imageData(value: string | null | undefined): string | null | undefined 
 /**
  * Removes the blobs an update replaced.
  *
- * After the row is written, and never able to fail it: `safeDeleteFile`
+ * Only once the row has committed (`afterCommit`), and never able to fail it: `safeDeleteFile`
  * swallows its own errors, so an unreachable Zipline leaves an orphan and a
  * warning rather than rolling back a change the operator already made. The
  * same order `documents.ts` uses, for the same reason — an orphaned file is
  * cheaper than a lost one.
  */
-async function dropReplaced(
+function dropReplaced(
+  afterCommit: AfterCommitFn,
   before: Record<string, string | null>,
   after: Record<string, string | null | undefined>
-): Promise<void> {
+): void {
   for (const [key, previous] of Object.entries(before)) {
     const next = after[key]
     if (next === undefined) continue
-    if (previous && previous !== next) await safeDeleteFile(previous)
+    if (previous && previous !== next) afterCommit(() => safeDeleteFile(previous))
   }
 }
 
@@ -161,7 +166,7 @@ export const createFirm = holdingAction({
 export const updateFirm = holdingAction({
   input: updateFirmSchema,
   revalidate: ADMIN_PATHS,
-  handler: async ({ input, tx, audit }) => {
+  handler: async ({ input, tx, audit, afterCommit }) => {
     const clash = await tx.firm.findFirst({
       where: { slug: input.slug, NOT: { id: input.id } },
       select: { id: true },
@@ -194,7 +199,7 @@ export const updateFirm = holdingAction({
       },
     })
 
-    if (before) await dropReplaced(before, images)
+    if (before) dropReplaced(afterCommit, before, images)
 
     if (input.matriculePrefix !== undefined) {
       await writeMatriculePrefix(tx, input.id, input.matriculePrefix)
@@ -333,7 +338,7 @@ export const createUser = holdingAction({
 export const updateUser = holdingAction({
   input: updateUserSchema,
   revalidate: ADMIN_PATHS,
-  handler: async ({ input, tx, audit }) => {
+  handler: async ({ input, tx, audit, afterCommit }) => {
     const clash = await tx.user.findFirst({
       where: { email: input.email, NOT: { id: input.id } },
       select: { id: true },
@@ -359,7 +364,7 @@ export const updateUser = holdingAction({
       data: { name: input.name, email: input.email, ...images },
     })
 
-    if (before) await dropReplaced(before, images)
+    if (before) dropReplaced(afterCommit, before, images)
 
     // Memberships are replace-all, matching the legacy behaviour. It is worth
     // knowing what that costs: a user holding different roles in different

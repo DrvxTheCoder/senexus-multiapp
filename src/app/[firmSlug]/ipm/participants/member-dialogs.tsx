@@ -1,5 +1,6 @@
 "use client"
 
+import { InfoTip } from "@/components/info-tip"
 import * as React from "react"
 import { useRouter } from "next/navigation"
 import { useForm } from "react-hook-form"
@@ -177,8 +178,8 @@ export function MemberDialog({
           </DialogTitle>
           <DialogDescription>
             {isEdit
-              ? "Le matricule ne change pas : il est imprimé sur la carte en circulation."
-              : "Le matricule est attribué automatiquement, au format de la carte."}
+              ? "Matricule non modifiable : il est imprimé sur la carte."
+              : "Matricule attribué automatiquement."}
           </DialogDescription>
         </DialogHeader>
 
@@ -345,11 +346,13 @@ export function TerminateMemberDialog({
         <DialogHeader>
           <DialogTitle>Radier {memberName}</DialogTitle>
           <DialogDescription>
-            La radiation ferme la cotisation en cours à cette date — elle ne
-            l&apos;efface pas —
+            Clôt la cotisation à cette date
             {dependentCount > 0
-              ? ` et met fin à la couverture de ${dependentCount} ayant${dependentCount > 1 ? "s" : ""} droit.`
-              : " et le participant reste consultable."}
+              ? ` et la couverture de ${dependentCount} ayant${dependentCount > 1 ? "s" : ""} droit.`
+              : "."}{" "}
+            <InfoTip>
+              La cotisation est fermée, pas effacée. Le participant reste consultable.
+            </InfoTip>
           </DialogDescription>
         </DialogHeader>
 
@@ -427,8 +430,7 @@ export function ContributionDialog({
         <DialogHeader>
           <DialogTitle>Nouvelle cotisation</DialogTitle>
           <DialogDescription>
-            La période en cours est clôturée à la date d&apos;effet et
-            conservée. Rien n&apos;est écrasé.
+            La période en cours est clôturée et conservée.
           </DialogDescription>
         </DialogHeader>
 
@@ -557,9 +559,11 @@ export function DependentDialog({
             {isEdit ? "Modifier l'ayant droit" : "Ajouter un ayant droit"}
           </DialogTitle>
           <DialogDescription>
-            Chez cet employeur, un enfant est couvert jusqu&apos;à {ageMajority}{" "}
-            ans. Sans date de naissance, aucune limite d&apos;âge ne
-            s&apos;applique — et la carte devra être complétée.
+            Couvert jusqu&apos;à {ageMajority} ans chez cet employeur.{" "}
+            <InfoTip>
+              Sans date de naissance, aucune limite d&apos;âge ne s&apos;applique et
+              la carte devra être complétée.
+            </InfoTip>
           </DialogDescription>
         </DialogHeader>
 

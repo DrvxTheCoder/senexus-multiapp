@@ -1,6 +1,7 @@
 import * as React from "react"
 
 import { cn } from "@/lib/utils"
+import { InfoTip } from "@/components/info-tip"
 
 /**
  * §4.4 — the panel anatomy. Every content surface in the application is one of
@@ -157,6 +158,8 @@ export type PanelProps = {
   title?: React.ReactNode
   /** One clause. Not a paragraph. */
   description?: React.ReactNode
+  /** The why behind the panel, behind an info popover next to the title. */
+  info?: React.ReactNode
   stats?: PanelStat[]
   tools?: React.ReactNode
   footer?: PanelFooterProps | React.ReactNode
@@ -187,6 +190,7 @@ function isPanelFooterProps(
 export function Panel({
   title,
   description,
+  info,
   stats,
   tools,
   footer,
@@ -210,8 +214,9 @@ export function Panel({
         <header className="flex items-center gap-3.5 px-3.75 py-3">
           <div className="min-w-0">
             {title ? (
-              <Heading className="text-[13px] font-semibold tracking-[-0.006em] text-ink">
+              <Heading className="flex items-center gap-1.5 text-[13px] font-semibold tracking-[-0.006em] text-ink">
                 {title}
+                {info ? <InfoTip>{info}</InfoTip> : null}
               </Heading>
             ) : null}
             {description ? (

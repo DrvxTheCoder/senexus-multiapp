@@ -405,7 +405,7 @@ function UserWizard({
 
   return (
     <Dialog open onOpenChange={(open) => !open && onClose()}>
-      <DialogContent className="max-w-2xl">
+      <DialogContent className="sm:max-w-2xl">
         <DialogHeader>
           <DialogTitle>
             {isEdit ? "Modifier l'utilisateur" : "Ajouter un utilisateur"}
@@ -694,11 +694,11 @@ function ResetPasswordDialog({
 
   return (
     <Dialog open onOpenChange={(open) => !open && onClose()}>
-      <DialogContent className="max-w-md">
+      <DialogContent className="sm:max-w-md">
         <DialogHeader>
           <DialogTitle>Réinitialiser le mot de passe</DialogTitle>
           <DialogDescription>
-            Pour {user.name ?? user.email}. Communiquez-le par un canal sûr.
+            Pour {user.name ?? user.email}. À transmettre par un canal sûr.
           </DialogDescription>
         </DialogHeader>
 
@@ -808,12 +808,11 @@ function ClientAssignmentsDialog({
 
   return (
     <Dialog open onOpenChange={(open) => !open && onClose()}>
-      <DialogContent className="max-w-lg">
+      <DialogContent className="sm:max-w-lg">
         <DialogHeader>
           <DialogTitle>Clients assignés</DialogTitle>
           <DialogDescription>
-            Pour {user.name ?? user.email}. Un responsable ne voit que les
-            employés, contrats et documents de ces clients.
+            Pour {user.name ?? user.email}. Sa visibilité se limite à ces clients.
           </DialogDescription>
         </DialogHeader>
 
@@ -922,12 +921,11 @@ function DeleteUserDialog({
 
   return (
     <Dialog open onOpenChange={(open) => !open && onClose()}>
-      <DialogContent className="max-w-md">
+      <DialogContent className="sm:max-w-md">
         <DialogHeader>
           <DialogTitle>Supprimer {user.name ?? user.email}</DialogTitle>
           <DialogDescription>
-            Le compte est supprimé définitivement. Les employés et documents
-            liés sont conservés.
+            Suppression définitive. Employés et documents liés conservés.
           </DialogDescription>
         </DialogHeader>
 

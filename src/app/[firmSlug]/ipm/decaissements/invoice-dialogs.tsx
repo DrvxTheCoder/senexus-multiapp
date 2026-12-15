@@ -1,5 +1,6 @@
 "use client"
 
+import { InfoTip } from "@/components/info-tip"
 import * as React from "react"
 import { useRouter } from "next/navigation"
 
@@ -141,9 +142,8 @@ export function GenerateInvoiceDialog({
         <DialogHeader>
           <DialogTitle>Éditer une facture prestataire</DialogTitle>
           <DialogDescription>
-            La facture reprend les bons <b>réglés</b> chez ce prestataire sur la
-            période et pas encore facturés. Son montant est la somme des parts
-            IPM : il n&apos;y a rien à saisir.
+            Bons <b>réglés</b> et non facturés de la période. Rien à saisir.{" "}
+            <InfoTip>Le montant est la somme des parts IPM.</InfoTip>
           </DialogDescription>
         </DialogHeader>
 
@@ -192,7 +192,7 @@ export function GenerateInvoiceDialog({
             ) : empty ? (
               <EmptyState
                 title="Rien à facturer"
-                description="Aucun bon réglé et non encore facturé chez ce prestataire sur cette période."
+                description="Aucun bon réglé à facturer sur cette période."
               />
             ) : preview ? (
               <>
@@ -353,8 +353,7 @@ export function ConvertInvoiceDialog({
         <DialogHeader>
           <DialogTitle>Établir le bon de décaissement</DialogTitle>
           <DialogDescription>
-            Pour la facture {invoice.number} de {invoice.providerName}. Le
-            bénéficiaire, le montant et le motif sont repris de la facture.
+            Facture {invoice.number} · {invoice.providerName}. Pré-remplie depuis la facture.
           </DialogDescription>
         </DialogHeader>
 

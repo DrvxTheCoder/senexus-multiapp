@@ -44,7 +44,13 @@ export type DecisionKind =
 
 /** What each kind knows beyond the person, for the columns and the drawer. */
 export type DecisionFacts =
-  | { kind: "ceiling-breach" | "ceiling-warning"; usedDays: number; client: string | null }
+  | {
+      kind: "ceiling-breach" | "ceiling-warning"
+      usedDays: number
+      client: string | null
+      /** The current contract, which "Clôturer" ends. */
+      contractId: string | null
+    }
   | {
       kind: "contract-expiring"
       contractId: string
@@ -179,7 +185,7 @@ export async function listDecisions(
           name: `${row.first_name} ${row.last_name}`,
           matricule: row.matricule,
         },
-        facts: { kind, usedDays: used, client: row.client_name },
+        facts: { kind, usedDays: used, client: row.client_name, contractId: row.contract_id },
       })
     }
 

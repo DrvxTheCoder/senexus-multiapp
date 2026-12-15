@@ -39,6 +39,7 @@ import {
   TwoFacts,
 } from "@/components/primitives"
 import { RenewalPreflightDialog } from "@/app/[firmSlug]/hr/contracts/renewal-preflight-dialog"
+import { useCreateIntent, type CreateIntent } from "@/hooks/use-create-intent"
 import { contractSearchParams, toContractQuery } from "@/lib/queries/contract-params"
 import { formatDate, formatDays, formatNumber, initials } from "@/lib/format"
 import { clientDotVar } from "@/lib/client-color"
@@ -113,8 +114,10 @@ export function ContractsView({
   const query = toContractQuery(params)
 
   const [preflightOpen, setPreflightOpen] = React.useState(false)
+  // `?nouveau=…` from the dashboard opens the create dialog on arrival.
+  const intent = useCreateIntent()
   const [dialog, setDialog] = React.useState<
-    | { kind: "create" }
+    | { kind: "create"; initial?: CreateIntent }
     | { kind: "edit"; contract: ContractDefaults }
     | { kind: "terminate"; contract: { id: string; employeeName: string } }
     | {
@@ -122,7 +125,7 @@ export function ContractsView({
         contract: { id: string; employeeName: string; usedDays: number }
       }
     | null
-  >(null)
+  >(() => (intent && canRenew ? { kind: "create", initial: intent } : null))
   const [visaError, setVisaError] = React.useState<string | null>(null)
   const [pending, startTransition] = React.useTransition()
 
@@ -662,7 +665,8 @@ startTransition(async () => {
     <>
       <Panel
         title="Contrats"
-        description="Triés par échéance. Le plafond légal de 730 jours s'applique par employeur."
+        description="Triés par échéance."
+        info="Le plafond légal de 730 jours s'applique par employeur."
         stats={[
           { label: "Actifs", value: formatNumber(summary.active) },
           { label: "À échéance", value: formatNumber(summary.expiringSoon), tone: "signal" },
@@ -905,6 +909,7 @@ startTransition(async () => {
         <ContractDialog
           firmSlug={firmSlug}
           contract={dialog.kind === "edit" ? dialog.contract : null}
+          initial={dialog.kind === "create" ? dialog.initial : undefined}
           employees={employees}
           clients={clients}
           defaultAlertThreshold={defaultAlertThreshold}

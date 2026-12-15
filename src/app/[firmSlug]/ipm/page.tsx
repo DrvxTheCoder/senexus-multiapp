@@ -295,7 +295,8 @@ async function CommitmentPanel({ ctx }: { ctx: FirmContext }) {
   return (
     <Panel
       title="Prise en charge engagée"
-      description="Montant des actes et part IPM, par mois d'émission du bon. L'écart est le ticket modérateur."
+      description="Actes et part IPM, par mois d'émission."
+      info="L'écart entre les deux est le ticket modérateur."
       stats={[
         { label: "Part IPM", value: formatCurrencyCompact(committed) },
         { label: "Taux moyen", value: coverage === null ? "—" : `${coverage} %` },

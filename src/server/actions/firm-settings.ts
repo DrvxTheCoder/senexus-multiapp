@@ -73,7 +73,7 @@ async function manageableMembership(
 export const saveFirmSettings = firmAction({
   input: saveFirmSettingsSchema,
   revalidate: settingsPath,
-  handler: async ({ input, ctx, tx, audit }) => {
+  handler: async ({ input, ctx, tx, audit, afterCommit }) => {
     assertSettingsAdmin(ctx)
 
     /* ---- Identity and images ------------------------------------------ */
@@ -220,13 +220,13 @@ export const saveFirmSettings = firmAction({
       })
     }
 
-    // After the write, and unable to fail it — an orphaned blob is cheaper
-    // than a lost logo.
+    // Only once the write has committed, and unable to fail it — an orphaned
+    // blob is cheaper than a lost logo.
     for (const key of ["logo", "letterhead", "stamp"] as const) {
       const next = images[key]
       const previous = before[key]
       if (next !== undefined && previous && previous !== next) {
-        await safeDeleteFile(previous)
+        afterCommit(() => safeDeleteFile(previous))
       }
     }
   },

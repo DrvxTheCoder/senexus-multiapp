@@ -471,7 +471,7 @@ export function MemberRecordView({
       <Panel
         titleAs="h2"
         title="Cotisations"
-        description="Une modification ouvre une période ; elle n'écrase pas la précédente."
+        description="Chaque modification ouvre une nouvelle période."
         padded={false}
         tools={
           canWrite ? (
@@ -502,7 +502,7 @@ export function MemberRecordView({
         {record.contributions.length === 0 ? (
           <EmptyState
             title="Aucune cotisation"
-            description="Ce participant n'est rattaché à aucun montant : rien ne sera facturé."
+            description="Aucun montant rattaché : rien ne sera facturé."
           />
         ) : (
           <table className="w-full text-[13px]">

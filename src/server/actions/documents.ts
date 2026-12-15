@@ -4,9 +4,11 @@ import {
   DOCUMENT_MAX_BYTES,
   EMPLOYEE_QUOTA_BYTES,
   documentIdSchema,
+  documentIdsSchema,
   toOptionalDate,
   uploadDocumentSchema,
   verifyDocumentSchema,
+  verifyDocumentsSchema,
 } from "@/lib/forms/hr-schemas"
 import { ActionError, firmAction } from "@/server/actions/define-action"
 import { DOCUMENT_MIME, safeDeleteFile, uploadDocument } from "@/server/storage/zipline"
@@ -202,5 +204,108 @@ export const deleteDocument = firmAction({
     // unreachable storage host must not block the deletion the user asked for.
     // The warning it logs is the trail if a blob is ever left behind.
     await safeDeleteFile(document.fileUrl)
+  },
+})
+
+/* -------------------------------------------------------------------------- */
+
+/**
+ * Bulk variants, for the selection bar on the employee record. Same scoping as
+ * the single actions; any id outside the caller's reach fails the whole batch
+ * rather than being silently skipped.
+ */
+function scopedDocuments(
+  ids: string[],
+  ctx: { firmId: string; assignedClientIds?: string[] | null }
+) {
+  return {
+    id: { in: ids },
+    firmId: ctx.firmId,
+    ...(ctx.assignedClientIds
+      ? { employee: { assignedClientId: { in: ctx.assignedClientIds } } }
+      : {}),
+  }
+}
+
+export const verifyDocuments = firmAction({
+  input: verifyDocumentsSchema,
+  minimumRole: "MANAGER",
+  module: "hr",
+  revalidate: (input) => `/${input.firmSlug}/documents`,
+  handler: async ({ input, ctx, tx, audit }) => {
+    const ids = [...new Set(input.ids)]
+    const documents = await tx.employeeDocument.findMany({
+      where: scopedDocuments(ids, ctx),
+      select: { id: true, employeeId: true },
+    })
+    if (documents.length !== ids.length) {
+      throw new ActionError("Certaines pièces sont introuvables.")
+    }
+
+    await tx.employeeDocument.updateMany({
+      where: { id: { in: ids } },
+      data: {
+        isVerified: input.isVerified,
+        verifiedBy: input.isVerified ? ctx.userId : null,
+        verifiedAt: input.isVerified ? new Date() : null,
+      },
+    })
+
+    for (const document of documents) {
+      await audit({
+        action: input.isVerified ? "VERIFY" : "UNVERIFY",
+        entity: "EMPLOYEE_DOCUMENT",
+        entityId: document.id,
+        metadata: { employeeId: document.employeeId, bulk: true },
+      })
+    }
+
+    return { count: documents.length }
+  },
+})
+
+export const deleteDocuments = firmAction({
+  input: documentIdsSchema,
+  minimumRole: "MANAGER",
+  module: "hr",
+  revalidate: (input) => `/${input.firmSlug}/documents`,
+  handler: async ({ input, ctx, tx, audit }) => {
+    const ids = [...new Set(input.ids)]
+    const documents = await tx.employeeDocument.findMany({
+      where: scopedDocuments(ids, ctx),
+      select: {
+        id: true,
+        employeeId: true,
+        fileName: true,
+        fileUrl: true,
+        documentType: true,
+      },
+    })
+    if (documents.length !== ids.length) {
+      throw new ActionError("Certaines pièces sont introuvables.")
+    }
+
+    for (const document of documents) {
+      await audit({
+        action: "DELETE",
+        entity: "EMPLOYEE_DOCUMENT",
+        entityId: document.id,
+        metadata: {
+          employeeId: document.employeeId,
+          fileName: document.fileName,
+          documentType: document.documentType,
+          bulk: true,
+        },
+      })
+    }
+
+    await tx.employeeDocument.deleteMany({ where: { id: { in: ids } } })
+
+    // As for the single delete: after the rows, never able to fail the batch.
+    for (const document of documents) {
+      await safeDeleteFile(document.fileUrl)
+    }
+
+    return { count: documents.length }
   },
 })

@@ -1,5 +1,6 @@
 "use client"
 
+import { InfoTip } from "@/components/info-tip"
 import * as React from "react"
 import { useRouter } from "next/navigation"
 import { useForm } from "react-hook-form"
@@ -101,8 +102,8 @@ export function RequestLeaveDialog({
         <DialogHeader>
           <DialogTitle>Nouvelle demande de congé</DialogTitle>
           <DialogDescription>
-            Les jours sont comptés du lundi au vendredi, bornes incluses. Le
-            solde annuel n&apos;est débité qu&apos;à l&apos;approbation.
+            Jours ouvrés, bornes incluses.{" "}
+            <InfoTip>Le solde n&apos;est débité qu&apos;à l&apos;approbation.</InfoTip>
           </DialogDescription>
         </DialogHeader>
 
@@ -203,12 +204,11 @@ export function RejectLeaveDialog({
 
   return (
     <Dialog open onOpenChange={(open) => !open && onClose()}>
-      <DialogContent className="max-w-md">
+      <DialogContent className="sm:max-w-md">
         <DialogHeader>
           <DialogTitle>Refuser la demande</DialogTitle>
           <DialogDescription>
-            Le motif est conservé sur la demande de {request.employeeName}.
-            Aucun jour n&apos;est débité.
+            Motif conservé, aucun jour débité.
           </DialogDescription>
         </DialogHeader>
 
@@ -287,13 +287,12 @@ export function RolloverDialog({
 
   return (
     <Dialog open onOpenChange={(open) => !open && onClose()}>
-      <DialogContent className="max-w-md">
+      <DialogContent className="sm:max-w-md">
         <DialogHeader>
           <DialogTitle>Reporter les soldes de congés</DialogTitle>
           <DialogDescription>
-            Ouvre le solde de l&apos;année suivante pour chaque employé actif, en
-            reportant au plus le nombre de jours indiqué. Relancer l&apos;opération
-            ne crée jamais de double solde.
+            Ouvre le solde suivant de chaque employé actif, report plafonné.{" "}
+            <InfoTip>Relancer l&apos;opération ne crée jamais de double solde.</InfoTip>
           </DialogDescription>
         </DialogHeader>
 

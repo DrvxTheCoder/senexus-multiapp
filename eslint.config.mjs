@@ -35,6 +35,20 @@ const eslintConfig = defineConfig([
     },
   },
   {
+    /**
+     * Vendored bklit chart primitives (installed through the shadcn CLI from
+     * the @bklit registry). They are third-party source kept as shipped so a
+     * re-install stays a clean diff; they mirror props into refs during render,
+     * which the React Compiler rules flag. The compiler skips such components
+     * rather than miscompiling them. Our own wrappers live in charts.tsx.
+     */
+    files: ["src/components/charts/**", "src/components/shimmering-text.tsx"],
+    rules: {
+      "react-hooks/refs": "off",
+      "react-hooks/exhaustive-deps": "off",
+    },
+  },
+  {
     /** `src/server/**` is strict: no `any` may enter the data layer (§9). */
     files: ["src/server/**/*.ts", "src/server/**/*.tsx"],
     rules: {

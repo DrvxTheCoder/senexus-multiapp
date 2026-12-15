@@ -1,5 +1,6 @@
 "use client"
 
+import { InfoTip } from "@/components/info-tip"
 import * as React from "react"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
@@ -226,7 +227,8 @@ export function EmployersView({
     <>
       <Panel
         title="Employeurs"
-        description="Sociétés affiliées. Une même société peut être cliente du groupe et employeur IPM."
+        description="Sociétés affiliées."
+        info="Une même société peut être cliente du groupe et employeur IPM."
         padded={false}
         stats={[
           { label: "Affiliés", value: formatNumber(employers.length) },
@@ -383,8 +385,8 @@ function EmployerDialog({
             {isEdit ? `Modifier ${employer.name}` : "Affilier une société"}
           </DialogTitle>
           <DialogDescription>
-            L&apos;âge de majorité décide quand un enfant cesse d&apos;être
-            couvert : il vient de la convention, pas d&apos;une règle générale.
+            L&apos;âge de majorité est fixé par la convention.{" "}
+            <InfoTip>Il décide quand un enfant cesse d&apos;être couvert.</InfoTip>
           </DialogDescription>
         </DialogHeader>
 

@@ -1,5 +1,6 @@
 "use client"
 
+import { InfoTip } from "@/components/info-tip"
 import * as React from "react"
 import { useRouter } from "next/navigation"
 import { useForm } from "react-hook-form"
@@ -166,7 +167,7 @@ export function MemberCoveragePanel({
       <Panel
         titleAs="h2"
         title="Taux et plafonds"
-        description="Chaque plafond est résolu séparément : plafond particulier, puis employeur, puis formule."
+        description="Priorité : particulier, employeur, puis formule."
         padded={false}
       >
         <CoverageTable
@@ -272,12 +273,13 @@ function MemberCeilingDialog({
         <DialogHeader>
           <DialogTitle>Plafond particulier — {row.categoryLabel}</DialogTitle>
           <DialogDescription>
-            S&apos;applique à toute la famille, au-dessus des plafonds de
-            l&apos;employeur et de la formule. Le taux ne change pas. Un champ
-            vide garde la valeur héritée.
-            {row.member
-              ? " Le plafond en cours sera clos à la date d'effet du nouveau."
-              : ""}
+            Prime sur les plafonds employeur et formule. Vide = hérité.{" "}
+            <InfoTip>
+              S&apos;applique à toute la famille ; le taux ne change pas.
+              {row.member
+                ? " Le plafond en cours sera clos à la date d'effet du nouveau."
+                : ""}
+            </InfoTip>
           </DialogDescription>
         </DialogHeader>
 
@@ -450,8 +452,7 @@ function EmployerRateDialog({
         <DialogHeader>
           <DialogTitle>Dérogation — {row.categoryLabel}</DialogTitle>
           <DialogDescription>
-            S&apos;applique à tous les participants de l&apos;employeur, sauf
-            plafond particulier. Un plafond vide reprend celui de la formule.
+            Tous les participants, sauf plafond particulier. Vide = plafond de la formule.
           </DialogDescription>
         </DialogHeader>
 
