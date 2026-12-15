@@ -4,11 +4,12 @@ import { notFound } from "next/navigation"
 
 import { ContractsTab } from "@/app/[firmSlug]/hr/employees/[employeeId]/contracts-tab"
 import { DocumentsTab } from "@/app/[firmSlug]/hr/employees/[employeeId]/documents-tab"
+import { OverviewDetails } from "@/app/[firmSlug]/hr/employees/[employeeId]/overview-details"
+import { LeaveDecision } from "@/app/[firmSlug]/hr/leaves/leave-dialogs"
 import {
   RecordHeaderActions,
   UploadDocumentButton,
 } from "@/app/[firmSlug]/hr/employees/[employeeId]/record-actions"
-import { FieldList } from "@/components/field-list"
 import { InterimMeterPanel } from "@/components/interim-meter"
 import { Panel } from "@/components/panel"
 import { Avatar, StatusPill, TagCode } from "@/components/primitives"
@@ -17,7 +18,6 @@ import { RecordTabs } from "@/components/record-tabs"
 import { Timeline, TimelineNode } from "@/components/timeline"
 import { TopBar } from "@/components/shell/top-bar"
 import {
-  formatCurrency,
   formatDate,
   formatDateProse,
   formatDays,
@@ -30,10 +30,15 @@ import {
   toEmployeeQuery,
 } from "@/lib/queries/employee-params"
 import { db } from "@/lib/db"
+import { canonicalMaritalStatus } from "@/lib/forms/hr-schemas"
 import { requireFirmPage } from "@/server/auth/firm-page"
 import { defaultAlertThresholdFor } from "@/server/domain/hr-settings"
 import { roleAtLeast } from "@/types/auth"
 import { INTERIM_CEILING_DAYS } from "@/server/domain/interim-ceiling"
+import {
+  expireOverdueLeaveRequests,
+  leaveDecisionDeadline,
+} from "@/server/leaves/expiry"
 import { getEmployeeRecord } from "@/server/queries/employee-record"
 import { employeeIdSequence } from "@/server/queries/employees"
 import { firmHomeHref } from "@/lib/firm-home"
@@ -96,6 +101,10 @@ export default async function EmployeePage({
   const { firmSlug, employeeId } = await params
   const ctx = await requireFirmPage(firmSlug, { module: "hr" })
   const raw = await searchParams
+
+  // Requests nobody decided in time are refused before the record is read,
+  // so the Congés tab never offers to approve one that can no longer be.
+  await expireOverdueLeaveRequests(db, { firmId: ctx.firmId })
 
   const record = await getEmployeeRecord(employeeId, ctx)
   if (!record) notFound()
@@ -225,7 +234,8 @@ export default async function EmployeePage({
     dateOfBirth: toInput(employee.dateOfBirth),
     placeOfBirth: employee.placeOfBirth ?? "",
     gender: employee.gender ?? "",
-    maritalStatus: employee.maritalStatus ?? "",
+    // An older spelling ("MARIE") shows, and is offered, as its choice.
+    maritalStatus: canonicalMaritalStatus(employee.maritalStatus),
     nationality: employee.nationality ?? "",
     cni: employee.cni ?? "",
     fatherName: employee.fatherName ?? "",
@@ -319,94 +329,47 @@ export default async function EmployeePage({
           <div className="mt-3.5">
             {tab === "apercu" ? (
               <div className="grid items-start gap-3.5 lg:grid-cols-[minmax(0,1fr)_340px]">
-                <div className="flex flex-col gap-3.5">
-                  <Panel
-                    title="État civil"
-                    description="Données rattachées à la personne, partagées dans le groupe."
-                  >
-                    <FieldList
-                      fields={[
-                        {
-                          label: "Né(e) le",
-                          value: employee.dateOfBirth
-                            ? `${formatDate(employee.dateOfBirth)}${
-                                employee.placeOfBirth ? ` à ${employee.placeOfBirth}` : ""
-                              }`
-                            : "Non renseignée",
-                          missing: !employee.dateOfBirth,
-                        },
-                        {
-                          label: "Genre",
-                          value:
-                            employee.gender === "FEMALE"
-                              ? "Féminin"
-                              : employee.gender === "MALE"
-                                ? "Masculin"
-                                : "—",
-                        },
-                        {
-                          label: "CNI",
-                          value: employee.cni ?? "Non renseignée",
-                          mono: Boolean(employee.cni),
-                          missing: !employee.cni,
-                        },
-                        { label: "Nationalité", value: employee.nationality ?? "—" },
-                        { label: "Situation", value: employee.maritalStatus ?? "—" },
-                        {
-                          label: "Téléphone",
-                          value: employee.phone ?? "Non renseigné",
-                          mono: Boolean(employee.phone),
-                          missing: !employee.phone && !employee.email,
-                        },
-                        { label: "Email", value: employee.email ?? "—" },
-                        { label: "Adresse", value: employee.address ?? "—" },
-                        { label: "Père", value: employee.fatherName ?? "—" },
-                        { label: "Mère", value: employee.motherName ?? "—" },
-                      ]}
-                    />
-                  </Panel>
-
-                  <Panel
-                    title="Emploi"
-                    description={`Données rattachées à ${ctx.firm.name}.`}
-                    footer={{
-                      summary: `Dernière modification le ${formatDateProse(employee.updatedAt)}.`,
-                    }}
-                  >
-                    <FieldList
-                      fields={[
-                        {
-                          label: "Embauché le",
-                          value: `${formatDate(employee.hireDate)} · ${seniority(employee.hireDate)}`,
-                        },
-                        { label: "Poste", value: employee.jobTitle ?? "—" },
-                        { label: "Catégorie", value: employee.category ?? "—" },
-                        { label: "Département", value: employee.department?.name ?? "—" },
-                        {
-                          label: "Client affecté",
-                          value: employee.assignedClient?.name ?? "Non affecté",
-                          missing: !employee.assignedClient,
-                        },
-                        {
-                          label: "Salaire net",
-                          value: employee.netSalary
-                            ? formatCurrency(employee.netSalary)
-                            : "—",
-                          mono: Boolean(employee.netSalary),
-                        },
-                        {
-                          label: "Contrat actuel",
-                          value: record.current ? (
-                            <TagCode>{record.current.type}</TagCode>
-                          ) : (
-                            "Aucun contrat en cours"
-                          ),
-                          missing: !record.current,
-                        },
-                      ]}
-                    />
-                  </Panel>
-                </div>
+                <OverviewDetails
+                  // A save, here or from the dialog, moves `updatedAt`: start
+                  // again from the record as stored.
+                  key={employee.updatedAt.toISOString()}
+                  firmSlug={firmSlug}
+                  employeeId={employee.id}
+                  firmName={ctx.firm.name}
+                  saved={{
+                    dateOfBirth: editDefaults.dateOfBirth,
+                    placeOfBirth: editDefaults.placeOfBirth,
+                    gender: editDefaults.gender,
+                    maritalStatus: editDefaults.maritalStatus,
+                    nationality: editDefaults.nationality,
+                    cni: editDefaults.cni,
+                    phone: editDefaults.phone,
+                    email: editDefaults.email,
+                    address: editDefaults.address,
+                    fatherName: editDefaults.fatherName,
+                    motherName: editDefaults.motherName,
+                    hireDate: editDefaults.hireDate,
+                    jobTitle: editDefaults.jobTitle,
+                    category: editDefaults.category,
+                    departmentId: editDefaults.departmentId,
+                    assignedClientId: editDefaults.assignedClientId,
+                    netSalary: editDefaults.netSalary,
+                  }}
+                  departments={withCurrent(departments, employee.department)}
+                  clients={withCurrent(clients, employee.assignedClient)}
+                  clientRequired={Boolean(ctx.assignedClientIds)}
+                  currentContract={
+                    record.current
+                      ? {
+                          type: record.current.type,
+                          active: record.current.status === "ACTIVE",
+                        }
+                      : null
+                  }
+                  updatedLabel={formatDateProse(employee.updatedAt)}
+                  today={toInput(new Date())}
+                  canWrite={canWrite}
+                />
 
                 <div className="flex flex-col gap-3.5">
                   <Panel
@@ -600,9 +563,16 @@ export default async function EmployeePage({
                   <table className="w-full border-separate border-spacing-0">
                     <thead>
                       <tr>
-                        {["Type", "Période", "Durée", "Demandé le", "Statut"].map((header) => (
+                        {[
+                          "Type",
+                          "Période",
+                          "Durée",
+                          "Demandé le",
+                          "Statut",
+                          ...(canWrite ? [""] : []),
+                        ].map((header, index) => (
                           <th
-                            key={header}
+                            key={index}
                             scope="col"
                             className="h-[33px] border-y border-line bg-sub px-2.5 text-left text-[11.5px] font-medium text-ink-3 first:pl-[15px] last:pr-[15px]"
                           >
@@ -626,14 +596,42 @@ export default async function EmployeePage({
                           <td className="h-row border-b border-line px-2.5 text-[13px] text-ink-2">
                             {formatDateProse(leave.requestedAt)}
                           </td>
-                          <td className="h-row border-b border-line px-2.5 pr-[15px]">
-                            <StatusPill
-                              dot
-                              tone={LEAVE_STATUS[leave.status]?.tone ?? "muted"}
-                            >
-                              {LEAVE_STATUS[leave.status]?.label ?? leave.status}
-                            </StatusPill>
+                          <td className="h-row border-b border-line px-2.5 py-1.5 last:pr-[15px]">
+                            <div className="flex flex-col items-start gap-0.5">
+                              <StatusPill
+                                dot
+                                tone={LEAVE_STATUS[leave.status]?.tone ?? "muted"}
+                              >
+                                {LEAVE_STATUS[leave.status]?.label ?? leave.status}
+                              </StatusPill>
+                              {leave.status === "PENDING" ? (
+                                <span className="text-[11.5px] text-ink-3">
+                                  À valider au plus tard le{" "}
+                                  {formatDate(leaveDecisionDeadline(leave))}
+                                </span>
+                              ) : leave.status === "REJECTED" && leave.rejectionReason ? (
+                                <span
+                                  title={leave.rejectionReason}
+                                  className="line-clamp-1 max-w-[280px] text-[11.5px] text-ink-3"
+                                >
+                                  {leave.rejectionReason}
+                                </span>
+                              ) : null}
+                            </div>
                           </td>
+                          {canWrite ? (
+                            <td className="h-row border-b border-line px-2.5 py-1.5 text-right last:pr-[15px]">
+                              {leave.status === "PENDING" ? (
+                                <LeaveDecision
+                                  firmSlug={firmSlug}
+                                  request={{
+                                    id: leave.id,
+                                    employeeName: `${employee.firstName} ${employee.lastName}`,
+                                  }}
+                                />
+                              ) : null}
+                            </td>
+                          ) : null}
                         </tr>
                       ))}
                     </tbody>
@@ -748,15 +746,11 @@ export default async function EmployeePage({
   )
 }
 
-function seniority(hireDate: Date): string {
-  const days = Math.max(
-    0,
-    Math.round((Date.now() - hireDate.getTime()) / 86_400_000)
-  )
-  if (days >= 365) {
-    const years = Math.floor(days / 365)
-    return `${years} an${years > 1 ? "s" : ""} d'ancienneté`
-  }
-  if (days >= 60) return `${Math.floor(days / 30)} mois d'ancienneté`
-  return `${formatDays(days)} d'ancienneté`
+/** The record's own option, kept even when the list no longer offers it. */
+function withCurrent(
+  options: { id: string; name: string }[],
+  current: { id: string; name: string } | null | undefined
+) {
+  if (!current || options.some((option) => option.id === current.id)) return options
+  return [current, ...options]
 }

@@ -55,6 +55,7 @@ import {
   type AddMemberFormInput,
   type FirmManagedRole,
 } from "@/lib/forms/settings-schemas"
+import { useUndoVisible } from "@/lib/undo"
 import { cn } from "@/lib/utils"
 import { addMember, removeMember } from "@/server/actions/firm-settings"
 
@@ -75,6 +76,8 @@ const TINTS = [
 ]
 const SELF_TINT = "bg-primary/10 text-primary ring-primary/25"
 
+const userIdOf = (member: MemberRow) => member.userId
+
 function tintFor(member: MemberRow): string {
   if (member.locked === "self") return SELF_TINT
   let hash = 0
@@ -94,7 +97,7 @@ const LOCK_REASON = {
  */
 export function MembersTab({
   firmSlug,
-  members,
+  members: stored,
   candidates,
   roles,
   savedRoles,
@@ -112,8 +115,16 @@ export function MembersTab({
   const [removing, setRemoving] = React.useState<MemberRow | null>(null)
   const [adding, setAdding] = React.useState(false)
 
+  // A removed member leaves the list at once; the removal waits behind the
+  // toast's "Annuler".
+  const members = useUndoVisible(stored, "member", userIdOf)
   const remove = useAction(removeMember, {
-    success: (data) => `${data.name} a été retiré de l'entreprise.`,
+    success: `${removing?.name ?? "Le membre"} a été retiré de l'entreprise.`,
+    undo: {
+      keys: removing ? [`member:${removing.userId}`] : [],
+      hide: true,
+      undone: "Retrait annulé.",
+    },
     onSuccess: () => setRemoving(null),
   })
 

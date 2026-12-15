@@ -1,6 +1,5 @@
 "use client"
 
-import { useRouter } from "next/navigation"
 import { useForm } from "react-hook-form"
 import { zodResolver } from "@hookform/resolvers/zod"
 
@@ -45,8 +44,6 @@ export function RejectInvoiceDialog({
   invoice: { id: string; number: string; providerName: string; variance: number }
   onClose: () => void
 }) {
-  const router = useRouter()
-
   const form = useForm({
     resolver: zodResolver(checkProviderInvoiceSchema) as never,
     defaultValues: {
@@ -63,10 +60,8 @@ export function RejectInvoiceDialog({
       checkProviderInvoice(values as never)) as never,
     {
       success: "Facture rejetée.",
-      onSuccess: () => {
-        onClose()
-        router.refresh()
-      },
+      undo: { keys: [`invoice:${invoice.id}`], undone: "Rejet annulé." },
+      onSuccess: onClose,
     }
   )
 
@@ -122,8 +117,6 @@ export function RejectReimbursementDialog({
   reimbursement: { id: string; number: string; memberName: string }
   onClose: () => void
 }) {
-  const router = useRouter()
-
   const form = useForm({
     resolver: zodResolver(reviewReimbursementSchema) as never,
     defaultValues: {
@@ -140,10 +133,8 @@ export function RejectReimbursementDialog({
       reviewReimbursement(values as never)) as never,
     {
       success: "Remboursement rejeté.",
-      onSuccess: () => {
-        onClose()
-        router.refresh()
-      },
+      undo: { keys: [`reimbursement:${reimbursement.id}`], undone: "Rejet annulé." },
+      onSuccess: onClose,
     }
   )
 

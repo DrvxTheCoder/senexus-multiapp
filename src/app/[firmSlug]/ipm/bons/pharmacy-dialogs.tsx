@@ -203,7 +203,6 @@ export function VoidPharmacyVoucherDialog({
   voucher: { id: string; number: string; validated: boolean }
   onClose: () => void
 }) {
-  const router = useRouter()
   const form = useForm({
     resolver: zodResolver(voidVoucherSchema) as never,
     defaultValues: { firmSlug, voucherId: voucher.id, reason: "" } as never,
@@ -213,10 +212,8 @@ export function VoidPharmacyVoucherDialog({
     (async (values: Record<string, unknown>) => voidPharmacyVoucher(values as never)) as never,
     {
       success: "Bon annulé.",
-      onSuccess: () => {
-        onClose()
-        router.refresh()
-      },
+      undo: { keys: [`voucher:${voucher.id}`], undone: "Le bon est maintenu." },
+      onSuccess: onClose,
     }
   )
 

@@ -32,6 +32,7 @@ import {
   inputClass,
 } from "@/components/forms/form-field"
 import { SelectControl } from "@/components/forms/controls"
+import { useAction } from "@/components/forms/use-action"
 import { useActionForm } from "@/components/forms/use-action-form"
 import { Panel } from "@/components/panel"
 import { Avatar, EmptyState, StatusPill } from "@/components/primitives"
@@ -52,6 +53,7 @@ import {
   type PasswordPairInput,
 } from "@/lib/forms/admin-schemas"
 import { formatDateProse, formatNumber, initials } from "@/lib/format"
+import { byId, useUndoVisible } from "@/lib/undo"
 import {
   createUser,
   deleteUser,
@@ -69,7 +71,7 @@ type Dialogs =
   | null
 
 export function UsersTable({
-  users,
+  users: stored,
   assignments,
   firms,
   employees,
@@ -81,6 +83,9 @@ export function UsersTable({
   employees: { id: string; label: string }[]
   currentUserId: string
 }) {
+  // A deleted account leaves the table at once; the delete waits behind the
+  // toast's "Annuler".
+  const users = useUndoVisible(stored, "user", byId)
   const [dialog, setDialog] = React.useState<Dialogs>(null)
 
   return (
@@ -903,20 +908,15 @@ function DeleteUserDialog({
   user: AdminUser
   onClose: () => void
 }) {
-  const router = useRouter()
-  const [pending, setPending] = React.useState(false)
-  const [error, setError] = React.useState<string | null>(null)
+  const remove = useAction(deleteUser, {
+    success: `${user.name ?? user.email} a été supprimé.`,
+    undo: { keys: [`user:${user.id}`], hide: true, undone: "Suppression annulée." },
+    onSuccess: onClose,
+  })
+  const { pending, error } = remove
 
-  async function confirm() {
-    setPending(true)
-    const result = await deleteUser({ id: user.id })
-    setPending(false)
-    if (!result.ok) {
-      setError(result.message)
-      return
-    }
-    onClose()
-    router.refresh()
+  function confirm() {
+    remove.run({ id: user.id })
   }
 
   return (

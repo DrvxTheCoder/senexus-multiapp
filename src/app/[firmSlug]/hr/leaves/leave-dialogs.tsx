@@ -184,7 +184,6 @@ export function RejectLeaveDialog({
   request: { id: string; employeeName: string }
   onClose: () => void
 }) {
-  const router = useRouter()
   const form = useForm({
     resolver: zodResolver(rejectLeaveSchema) as never,
     defaultValues: { firmSlug, id: request.id, rejectionReason: "" } as never,
@@ -195,10 +194,8 @@ export function RejectLeaveDialog({
     rejectLeave as never,
     {
       success: "Demande refusée.",
-      onSuccess: () => {
-        onClose()
-        router.refresh()
-      },
+      undo: { keys: [`leave:${request.id}`], undone: "Refus annulé." },
+      onSuccess: onClose,
     }
   )
 
@@ -361,6 +358,41 @@ export function RolloverDialog({
 }
 
 /* -------------------------------------------------------------------------- */
+
+/**
+ * Approve and refuse for one request, where the request stands alone — a row
+ * of the employee record. The leaves table keeps its own dialog state above
+ * the table instead, because its cells are rebuilt as it sorts and pages.
+ */
+export function LeaveDecision({
+  firmSlug,
+  request,
+}: {
+  firmSlug: string
+  request: { id: string; employeeName: string }
+}) {
+  const [rejecting, setRejecting] = React.useState(false)
+
+  return (
+    <div className="flex items-start justify-end gap-1.5">
+      <ApproveLeaveButton firmSlug={firmSlug} id={request.id} />
+      <button
+        type="button"
+        onClick={() => setRejecting(true)}
+        className="h-7 rounded-[7px] border border-line bg-surface px-2.5 text-[12px] hover:bg-sub"
+      >
+        Refuser
+      </button>
+      {rejecting ? (
+        <RejectLeaveDialog
+          firmSlug={firmSlug}
+          request={request}
+          onClose={() => setRejecting(false)}
+        />
+      ) : null}
+    </div>
+  )
+}
 
 /** Approve is one click; there is nothing to ask. */
 export function ApproveLeaveButton({

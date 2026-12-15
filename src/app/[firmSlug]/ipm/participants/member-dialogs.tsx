@@ -315,8 +315,6 @@ export function TerminateMemberDialog({
   dependentCount: number
   onClose: () => void
 }) {
-  const router = useRouter()
-
   const form = useForm({
     resolver: zodResolver(terminateMemberSchema) as never,
     defaultValues: {
@@ -333,10 +331,8 @@ export function TerminateMemberDialog({
       terminateMember(values as never)) as never,
     {
       success: "Participant radié.",
-      onSuccess: () => {
-        onClose()
-        router.refresh()
-      },
+      undo: { keys: [`member:${memberId}`], undone: "Radiation annulée." },
+      onSuccess: onClose,
     }
   )
 

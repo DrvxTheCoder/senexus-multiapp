@@ -5,7 +5,6 @@ import { HugeiconsIcon } from "@hugeicons/react"
 import {
   CloudAlertIcon,
   Download04Icon,
-  File01Icon,
   LinkSquare02Icon,
 } from "@hugeicons/core-free-icons"
 
@@ -17,6 +16,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog"
+import { documentKind } from "@/lib/document-kind"
 import { formatDate } from "@/lib/format"
 
 /**
@@ -27,8 +27,8 @@ import { formatDate } from "@/lib/format"
  * is not selected by either query that feeds this component, so a raw Zipline
  * address cannot reach the HTML even by accident.
  *
- * Three render paths, decided from the stored MIME type and the extension as a
- * fallback, because legacy rows have `mimeType` null:
+ * Three render paths, decided by `documentKind` (MIME type, with the extension
+ * as a fallback, because legacy rows have `mimeType` null):
  *
  *   image  <img>
  *   pdf    <object>, with the two buttons as the fallback for browsers that
@@ -45,6 +45,8 @@ export type PreviewDocument = {
   fileSize?: number | null
   expiryDate?: Date | null
   isVerified?: boolean
+  /** When given, versions the embedded file so a replacement is re-fetched. */
+  updatedAt?: Date | null
 }
 
 export const DOCUMENT_TYPE_LABELS: Record<string, string> = {
@@ -70,22 +72,6 @@ export function formatFileSize(bytes: number | null | undefined): string {
   return `${Math.round(bytes / 1024)} Ko`
 }
 
-type Kind = "image" | "pdf" | "other"
-
-function kindOf(document: PreviewDocument): Kind {
-  const mime = document.mimeType?.toLowerCase() ?? ""
-  if (mime.startsWith("image/")) return "image"
-  if (mime === "application/pdf") return "pdf"
-
-  // Legacy rows were written without a MIME type; the extension is all there is.
-  const extension = document.fileName.toLowerCase().split(".").pop() ?? ""
-  if (["png", "jpg", "jpeg", "gif", "webp", "avif"].includes(extension)) {
-    return "image"
-  }
-  if (extension === "pdf") return "pdf"
-  return "other"
-}
-
 export function DocumentPreviewDialog({
   document,
   firmSlug,
@@ -99,7 +85,10 @@ export function DocumentPreviewDialog({
 
   const href = `/${firmSlug}/api/files/${document.id}`
   const downloadHref = `${href}?download=1`
-  const kind = kindOf(document)
+  // Only what the page embeds needs the version; the buttons navigate, and a
+  // navigation is never served from the page's own image list.
+  const embedSrc = document.updatedAt ? `${href}?v=${document.updatedAt.getTime()}` : href
+  const kind = documentKind(document)
   const label = DOCUMENT_TYPE_LABELS[document.documentType] ?? document.documentType
   const size = formatFileSize(document.fileSize)
 
@@ -152,13 +141,13 @@ export function DocumentPreviewDialog({
           {kind === "image" ? (
             // eslint-disable-next-line @next/next/no-img-element -- streamed through our own route; no build-time host to declare
             <img
-              src={href}
+              src={embedSrc}
               alt={`${label} — ${document.fileName}`}
               className="mx-auto max-h-[70svh] w-auto max-w-full object-contain"
             />
           ) : kind === "pdf" ? (
             <object
-              data={href}
+              data={embedSrc}
               type="application/pdf"
               aria-label={`${label} — ${document.fileName}`}
               className="h-[70svh] w-full"

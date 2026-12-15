@@ -8,6 +8,7 @@ import { Delete02Icon, ImageUpload01Icon } from "@hugeicons/core-free-icons"
 import { removePersonPhoto, uploadPersonPhoto } from "@/server/actions/ipm-photos"
 import type { PhotoSubject } from "@/lib/forms/ipm-schemas"
 import { notify } from "@/lib/toast"
+import { deferWrite, useUndoState } from "@/lib/undo"
 import { cn } from "@/lib/utils"
 
 /**
@@ -53,7 +54,7 @@ export function PersonPhoto({
 }) {
   const router = useRouter()
   const inputRef = React.useRef<HTMLInputElement>(null)
-  const [pending, setPending] = React.useState<"upload" | "remove" | null>(null)
+  const [pending, setPending] = React.useState<"upload" | null>(null)
 
   // Shown the instant a file is chosen, so the operator sees the new face
   // while the upload is still in flight rather than a spinner over the old one.
@@ -109,25 +110,36 @@ export function PersonPhoto({
     router.refresh()
   }
 
-  async function remove() {
-    setPending("remove")
-    const result = await removePersonPhoto({ firmSlug, subject, subjectId })
-    setPending(null)
+  // Removing waits behind the toast's "Annuler"; the photo leaves at once.
+  const removed = useUndoState().hidden.has(`photo:${photoUrl}`)
+  const stored = removed ? null : photoUrl
 
-    if (!result.ok) {
-      notify.error(result.message)
-      return
-    }
-
+  function remove() {
+    if (!photoUrl) return
+    deferWrite({
+      message: "Photo retirée.",
+      keys: [`photo:${photoUrl}`],
+      hide: true,
+      undone: "La photo est conservée.",
+      commit: async () => {
+        const result = await removePersonPhoto({ firmSlug, subject, subjectId })
+        if (!result.ok) {
+          notify.error(result.message)
+          return false
+        }
+        router.refresh()
+        return true
+      },
+    })
+    // A just-uploaded preview is the same picture; undo brings the stored
+    // one back.
     setPreview((previous) => {
       if (previous) URL.revokeObjectURL(previous)
       return null
     })
-    notify.success("Photo retirée.")
-    router.refresh()
   }
 
-  const shown = preview ?? photoUrl
+  const shown = preview ?? stored
   const busy = pending !== null
 
   // Below this the buttons would dominate the row, so the photo itself becomes
@@ -194,11 +206,11 @@ export function PersonPhoto({
           frame
         )}
 
-        {canWrite && photoUrl ? (
+        {canWrite && stored ? (
           <button
             type="button"
             disabled={busy}
-            onClick={() => void remove()}
+            onClick={remove}
             title={`Retirer la photo de ${name}`}
             className="text-ink-3 hover:text-alert disabled:opacity-60"
           >
@@ -231,15 +243,15 @@ export function PersonPhoto({
                 : "Ajouter une photo"}
           </button>
 
-          {photoUrl ? (
+          {stored ? (
             <button
               type="button"
               disabled={busy}
-              onClick={() => void remove()}
+              onClick={remove}
               className="flex h-8 items-center gap-1.5 rounded-[7px] border border-line px-2.5 text-[13px] text-alert hover:bg-sub disabled:opacity-60"
             >
               <HugeiconsIcon icon={Delete02Icon} size={14} strokeWidth={1.8} />
-              {pending === "remove" ? "Suppression…" : "Retirer"}
+              Retirer
             </button>
           ) : null}
 

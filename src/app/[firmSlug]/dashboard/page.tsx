@@ -37,7 +37,9 @@ import { formatCurrencyCompact, formatNumber, initials } from "@/lib/format"
 import { contractsHref } from "@/lib/queries/contract-params"
 import { employeesHref } from "@/lib/queries/employee-params"
 import { cn } from "@/lib/utils"
+import { db } from "@/lib/db"
 import { requireFirmPage } from "@/server/auth/firm-page"
+import { expireOverdueLeaveRequests } from "@/server/leaves/expiry"
 import type { FirmContext } from "@/server/auth/require-firm-access"
 import { CONTRACT_TYPE_LABELS } from "@/server/queries/contracts"
 import {
@@ -84,6 +86,9 @@ export default async function DashboardPage({
   // Redirected rather than 404'd: a bookmark from before the firm was marked
   // hors RH should still land somewhere useful.
   if (!isHrFirm(ctx.firm)) redirect(firmHomeHref(ctx.firm))
+  // The pending-leave panels must not offer a request that can no longer be
+  // decided: those are refused first.
+  await expireOverdueLeaveRequests(db, { firmId: ctx.firmId })
 
   const now = new Date()
   const dateline = `${new Intl.DateTimeFormat("fr-FR", {

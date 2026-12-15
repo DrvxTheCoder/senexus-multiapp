@@ -215,6 +215,7 @@ export function ArchiveClientDialog({
 }) {
   const { run, pending, error } = useAction(archiveClient, {
     success: `${client.name} est archivé.`,
+    undo: { keys: [`client:${client.id}`], undone: "Archivage annulé." },
     onSuccess: onClose,
   })
 

@@ -1,5 +1,9 @@
-import { db } from "@/lib/db"
 import { requireFirmAccess } from "@/server/auth/require-firm-access"
+import {
+  fetchStoredFile,
+  findReadableDocument,
+  resolveSource,
+} from "@/server/documents/stored-file"
 import { statusForError } from "@/server/errors"
 
 export const runtime = "nodejs"
@@ -20,7 +24,8 @@ export const dynamic = "force-dynamic"
  *   4. sets Content-Disposition and a private cache header.
  *
  * A document id from another tenant is a 404, not a 403: the answer must not
- * confirm that the id exists.
+ * confirm that the id exists. Steps 2 and 3 live in `stored-file.ts`, shared
+ * with the thumbnail route next to this one.
  */
 export async function GET(
   request: Request,
@@ -37,22 +42,7 @@ export async function GET(
   try {
     const ctx = await requireFirmAccess(firmSlug)
 
-    const document = await db.employeeDocument.findFirst({
-      where: {
-        id: documentId,
-        firmId: ctx.firmId,
-        ...(ctx.assignedClientIds
-          ? { employee: { assignedClientId: { in: ctx.assignedClientIds } } }
-          : {}),
-      },
-      select: {
-        fileName: true,
-        fileUrl: true,
-        storageKey: true,
-        mimeType: true,
-        fileSize: true,
-      },
-    })
+    const document = await findReadableDocument(ctx, documentId)
 
     if (!document) {
       return new Response(null, { status: 404 })
@@ -72,12 +62,7 @@ export async function GET(
       return new Response(null, { status: 502 })
     }
 
-    const upstream = await fetch(source, {
-      headers: process.env.ZIPLINE_TOKEN
-        ? { Authorization: process.env.ZIPLINE_TOKEN }
-        : undefined,
-      cache: "no-store",
-    })
+    const upstream = await fetchStoredFile(source)
 
     if (!upstream.ok || !upstream.body) {
       return new Response(null, { status: 502 })
@@ -103,32 +88,4 @@ export async function GET(
     if (status === 500) throw error
     return new Response(null, { status })
   }
-}
-
-/**
- * The legacy data holds either an absolute Zipline URL or a storage key. Only
- * http(s) is ever fetched, and only from the configured host when one is set,
- * so a hostile value in the column cannot turn this route into a proxy for
- * arbitrary URLs.
- */
-function resolveSource(fileUrl: string | null, storageKey: string): string | null {
-  const base = process.env.ZIPLINE_URL?.replace(/\/$/, "")
-
-  if (fileUrl) {
-    let parsed: URL
-    try {
-      parsed = new URL(fileUrl)
-    } catch {
-      return null
-    }
-    if (parsed.protocol !== "http:" && parsed.protocol !== "https:") return null
-    if (base) {
-      const allowed = new URL(base)
-      if (parsed.host !== allowed.host) return null
-    }
-    return parsed.toString()
-  }
-
-  if (!base || !storageKey) return null
-  return `${base}/${storageKey.replace(/^\//, "")}`
 }

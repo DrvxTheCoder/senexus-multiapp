@@ -27,6 +27,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog"
 import { formatCurrency, formatDate } from "@/lib/format"
+import { useUndoState, useUndoVisible } from "@/lib/undo"
 import {
   setEmployerRateSchema,
   setMemberCeilingSchema,
@@ -159,8 +160,13 @@ export function MemberCoveragePanel({
   canWrite: boolean
 }) {
   const [editing, setEditing] = React.useState<CategoryCoverage | null>(null)
-  const end = useAction(endMemberCeiling, { success: "Plafond particulier retiré." })
-  const particular = rows.filter((row) => row.member)
+  // A withdrawn ceiling leaves the list at once; the write waits behind the
+  // toast's "Annuler".
+  const particular = useUndoVisible(
+    rows.filter((row) => row.member),
+    "ceiling",
+    (row) => row.member!.id
+  )
 
   return (
     <>
@@ -197,14 +203,7 @@ export function MemberCoveragePanel({
                   </span>
                 </span>
                 {canWrite ? (
-                  <button
-                    type="button"
-                    className="ml-auto text-alert hover:underline disabled:opacity-50"
-                    disabled={end.pending}
-                    onClick={() => end.run({ firmSlug, ceilingId: row.member!.id })}
-                  >
-                    Retirer
-                  </button>
+                  <EndCeilingButton firmSlug={firmSlug} ceilingId={row.member!.id} />
                 ) : null}
               </li>
             ))}
@@ -221,6 +220,25 @@ export function MemberCoveragePanel({
         />
       ) : null}
     </>
+  )
+}
+
+/** One per ceiling, so each carries its own undo key. */
+function EndCeilingButton({ firmSlug, ceilingId }: { firmSlug: string; ceilingId: string }) {
+  const end = useAction(endMemberCeiling, {
+    success: "Plafond particulier retiré.",
+    undo: { keys: [`ceiling:${ceilingId}`], hide: true, undone: "Retrait annulé." },
+  })
+
+  return (
+    <button
+      type="button"
+      className="ml-auto text-alert hover:underline disabled:opacity-50"
+      disabled={end.pending}
+      onClick={() => end.run({ firmSlug, ceilingId })}
+    >
+      Retirer
+    </button>
   )
 }
 
@@ -341,9 +359,6 @@ export function EmployerRatesPanel({
   canWrite: boolean
 }) {
   const [editing, setEditing] = React.useState<CategoryCoverage | null>(null)
-  const remove = useAction(removeEmployerRate, {
-    success: "Dérogation retirée : la formule s'applique.",
-  })
 
   return (
     <>
@@ -367,14 +382,9 @@ export function EmployerRatesPanel({
                       {row.employer ? "Modifier" : "Déroger"}
                     </Button>
                     {row.employer ? (
-                      <Button
-                        size="sm"
-                        variant="ghost"
-                        disabled={remove.pending}
-                        onClick={() => remove.run({ firmSlug, rateId: row.employer!.id })}
-                      >
+                      <RemoveRateButton firmSlug={firmSlug} rateId={row.employer.id}>
                         {hasPlan ? "Revenir à la formule" : "Retirer"}
-                      </Button>
+                      </RemoveRateButton>
                     ) : null}
                   </span>
                 )
@@ -392,6 +402,37 @@ export function EmployerRatesPanel({
         />
       ) : null}
     </>
+  )
+}
+
+/**
+ * One per rate, so each carries its own undo key. The row keeps its figures
+ * until the write goes; the button stays off meanwhile.
+ */
+function RemoveRateButton({
+  firmSlug,
+  rateId,
+  children,
+}: {
+  firmSlug: string
+  rateId: string
+  children: React.ReactNode
+}) {
+  const remove = useAction(removeEmployerRate, {
+    success: "Dérogation retirée : la formule s'applique.",
+    undo: { keys: [`rate:${rateId}`], undone: "Retrait annulé." },
+  })
+  const waiting = useUndoState().pending.has(`rate:${rateId}`)
+
+  return (
+    <Button
+      size="sm"
+      variant="ghost"
+      disabled={remove.pending || waiting}
+      onClick={() => remove.run({ firmSlug, rateId })}
+    >
+      {children}
+    </Button>
   )
 }
 

@@ -6,6 +6,7 @@ import {
   documentIdSchema,
   documentIdsSchema,
   toOptionalDate,
+  updateDocumentSchema,
   uploadDocumentSchema,
   verifyDocumentSchema,
   verifyDocumentsSchema,
@@ -120,6 +121,139 @@ export const uploadEmployeeDocument = firmAction({
       await safeDeleteFile(uploaded.url)
       throw error
     }
+  },
+})
+
+/* -------------------------------------------------------------------------- */
+
+/**
+ * Edits a piece's details and, when a new file is given, replaces the file.
+ *
+ * Zipline cannot overwrite a file in place, so a replacement is an upload of
+ * the new file, a row pointing at it, and only then the old file deleted:
+ *
+ *   - the upload happens first, for the same reason as above, and is deleted
+ *     again if the row cannot be written;
+ *   - the old file is removed in `afterCommit`, once the new URL is committed.
+ *     Removed any earlier, a rollback would leave the row pointing at a file
+ *     that no longer exists. If that delete fails, the old file is orphaned
+ *     (and logged), which is the harmless way round.
+ *
+ * A replaced file loses its verification: whoever verified the old scan did
+ * not see this one. The row keeps its id, so links, contract attachments and
+ * the audit trail all follow the piece rather than the file.
+ */
+export const updateEmployeeDocument = firmAction({
+  input: updateDocumentSchema,
+  minimumRole: "MANAGER",
+  module: "hr",
+  revalidate: (input) => [`/${input.firmSlug}/documents`, `/${input.firmSlug}/decisions`],
+  handler: async ({ input, ctx, tx, audit, afterCommit }) => {
+    const document = await tx.employeeDocument.findFirst({
+      where: {
+        id: input.id,
+        firmId: ctx.firmId,
+        ...(ctx.assignedClientIds
+          ? { employee: { assignedClientId: { in: ctx.assignedClientIds } } }
+          : {}),
+      },
+      select: {
+        id: true,
+        employeeId: true,
+        fileName: true,
+        fileUrl: true,
+        fileSize: true,
+        employee: { select: { matricule: true } },
+      },
+    })
+    if (!document) throw new ActionError("Pièce introuvable.")
+
+    const details = {
+      documentType: input.documentType,
+      description: input.description?.trim() || null,
+      expiryDate: toOptionalDate(input.expiryDate),
+    }
+
+    if (!input.file) {
+      await tx.employeeDocument.update({ where: { id: document.id }, data: details })
+      await audit({
+        action: "UPDATE",
+        entity: "EMPLOYEE_DOCUMENT",
+        entityId: document.id,
+        metadata: { employeeId: document.employeeId, documentType: input.documentType },
+      })
+      return { id: document.id, replaced: false }
+    }
+
+    const file = input.file
+    if (!DOCUMENT_MIME.includes(file.type)) {
+      throw new ActionError(
+        `Type non autorisé (${file.type || "inconnu"}). PDF, JPEG ou PNG.`,
+        { file: ["PDF, JPEG ou PNG uniquement."] }
+      )
+    }
+    if (file.size > DOCUMENT_MAX_BYTES) {
+      throw new ActionError("Fichier trop volumineux (2 Mo maximum).", {
+        file: ["2 Mo maximum."],
+      })
+    }
+
+    // The quota counts the new file in place of the old one, not on top of it.
+    const used = await tx.employeeDocument.aggregate({
+      where: { employeeId: document.employeeId },
+      _sum: { fileSize: true },
+    })
+    const usedBytes = (used._sum.fileSize ?? 0) - (document.fileSize ?? 0)
+    if (usedBytes + file.size > EMPLOYEE_QUOTA_BYTES) {
+      throw new ActionError(
+        `Quota atteint : ${(usedBytes / 1_048_576).toFixed(0)} Mo sur ${(EMPLOYEE_QUOTA_BYTES / 1_048_576).toFixed(0)} Mo déjà utilisés pour cet employé.`,
+        { file: ["Quota de l'employé atteint."] }
+      )
+    }
+
+    const uploaded = await uploadDocument(
+      file,
+      `${ctx.firm.slug}/employees/${document.employee.matricule}`,
+      `${Date.now()}-${file.name}`
+    )
+
+    try {
+      await tx.employeeDocument.update({
+        where: { id: document.id },
+        data: {
+          ...details,
+          fileName: file.name,
+          storageKey: uploaded.storageKey,
+          fileUrl: uploaded.url,
+          fileSize: uploaded.size,
+          mimeType: uploaded.mimeType,
+          uploadedBy: ctx.userId,
+          isVerified: false,
+          verifiedBy: null,
+          verifiedAt: null,
+        },
+      })
+
+      await audit({
+        action: "REPLACE",
+        entity: "EMPLOYEE_DOCUMENT",
+        entityId: document.id,
+        metadata: {
+          employeeId: document.employeeId,
+          documentType: input.documentType,
+          previousFileName: document.fileName,
+          fileName: file.name,
+          bytes: uploaded.size,
+        },
+      })
+    } catch (error) {
+      // The row still points at the old file; the new one must not survive.
+      await safeDeleteFile(uploaded.url)
+      throw error
+    }
+
+    afterCommit(() => safeDeleteFile(document.fileUrl))
+    return { id: document.id, replaced: true }
   },
 })
 

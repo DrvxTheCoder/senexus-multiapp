@@ -9,6 +9,7 @@ import {
   Cancel01Icon,
   CheckmarkCircle02Icon,
   Clock01Icon,
+  Delete02Icon,
   Files02Icon,
   Agreement03Icon,
   Audit01Icon,
@@ -19,6 +20,7 @@ import {
 
 import { BulkActionBar, type BulkAction } from "@/components/bulk-action-bar"
 import { DataTable } from "@/components/data-table"
+import { DangerButton, FormMessage } from "@/components/forms/form-field"
 import { useAction } from "@/components/forms/use-action"
 import { CEILING_DAYS, InterimMeter } from "@/components/interim-meter"
 import { Pager, RowCheckbox } from "@/components/list-controls"
@@ -32,6 +34,14 @@ import {
 } from "@/components/primitives"
 import { ResourceDrawer } from "@/components/resource-drawer"
 import { Button, buttonVariants } from "@/components/ui/button"
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog"
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import {
   DECISION_GROUPS,
@@ -40,10 +50,11 @@ import {
 } from "@/lib/forms/decision-schemas"
 import { formatDate, formatDays, formatNumber, initials } from "@/lib/format"
 import { notify } from "@/lib/toast"
+import { UNDO_WINDOW_MS, useUndoState } from "@/lib/undo"
 import { cn } from "@/lib/utils"
 import { restoreDecisions, settleDecisions } from "@/server/actions/decisions"
 import { stampVisa } from "@/server/actions/contract-crud"
-import { verifyDocument } from "@/server/actions/documents"
+import { deleteDocument, verifyDocument } from "@/server/actions/documents"
 import type { Decision } from "@/server/queries/decisions"
 
 const PAGE_SIZE = 20
@@ -116,10 +127,23 @@ function actionFor(decision: Decision, canAct: boolean): RowAction {
     case "employee-incomplete":
       return { kind: "link", label: "Compléter la fiche", href: record }
     case "document-expired":
-      return { kind: "link", label: "Remplacer la pièce", href: `${record}?tab=documents` }
+      // `piece` opens that piece's edit dialog on arrival, file field and all.
+      return {
+        kind: "link",
+        label: "Remplacer la pièce",
+        href: `${record}?tab=documents&piece=${encodeURIComponent(decision.facts.documentId)}`,
+      }
     case "document-unverified":
       return { kind: "drawer", label: canAct ? "Vérifier" : "Voir le détail" }
   }
+}
+
+/** The piece an item is about, when it is about one. */
+function documentOf(decision: Decision): string | null {
+  return decision.facts.kind === "document-expired" ||
+    decision.facts.kind === "document-unverified"
+    ? decision.facts.documentId
+    : null
 }
 
 /**
@@ -154,9 +178,17 @@ export function DecisionsView({
   // Keys settled in this session. The refresh that follows the write drops
   // them from `decisions` too; until then, and if it is slow, this hides them.
   const [hidden, setHidden] = React.useState<Set<string>>(() => new Set())
+  // A piece being deleted takes every item about it along — the expiry and
+  // the missing check alike — and brings them back if the delete is undone.
+  const { hidden: deleted } = useUndoState()
   const live = React.useMemo(
-    () => decisions.filter((decision) => !hidden.has(decision.key)),
-    [decisions, hidden]
+    () =>
+      decisions.filter((decision) => {
+        if (hidden.has(decision.key)) return false
+        const documentId = documentOf(decision)
+        return !documentId || !deleted.has(`document:${documentId}`)
+      }),
+    [decisions, hidden, deleted]
   )
 
   const byGroup = React.useMemo(() => {
@@ -254,7 +286,7 @@ export function DecisionsView({
           ? `${formatNumber(keys.length)} éléments marqués comme traités.`
           : "Marqué comme traité."
       notify.success(message, {
-        duration: 7000,
+        duration: UNDO_WINDOW_MS,
         action: {
           label: "Annuler",
           onClick: () => {
@@ -277,6 +309,23 @@ export function DecisionsView({
   const verify = useAction(verifyDocument, {
     success: "Pièce vérifiée.",
     onError: revert,
+  })
+
+  // A delete takes the file with the row, so it is confirmed first; then,
+  // like everything else here, it offers "Annuler" — by waiting for the toast
+  // to close before anything is written.
+  const [deleting, setDeleting] = React.useState<Decision | null>(null)
+  const remove = useAction(deleteDocument, {
+    success: "Pièce supprimée.",
+    undo: {
+      keys: deleting ? [`document:${documentOf(deleting)}`] : [],
+      hide: true,
+      undone: "Suppression annulée.",
+    },
+    onSuccess: () => {
+      if (deleting && openKey === deleting.key) setOpenKey(null)
+      setDeleting(null)
+    },
   })
 
   function hide(keys: string[]) {
@@ -572,12 +621,56 @@ export function DecisionsView({
       <DecisionDrawer
         decision={open}
         canAct={canAct}
-        pending={settle.pending || visa.pending || verify.pending}
+        pending={settle.pending || visa.pending || verify.pending || remove.pending}
         onClose={() => setOpenKey(null)}
         onSettle={(snoozeDays) => open && settleKeys([open.key], snoozeDays)}
         onVisa={() => open && stampVisas([open])}
         onVerify={() => open && verifyPiece(open)}
+        onDelete={() => {
+          remove.reset()
+          setDeleting(open)
+        }}
       />
+
+      {deleting &&
+      (deleting.facts.kind === "document-expired" ||
+        deleting.facts.kind === "document-unverified") ? (
+        <Dialog open onOpenChange={(next) => !next && !remove.pending && setDeleting(null)}>
+          <DialogContent className="sm:max-w-md">
+            <DialogHeader>
+              <DialogTitle>Supprimer la pièce</DialogTitle>
+              <DialogDescription>
+                {deleting.facts.fileName} de {deleting.employee.name} sera supprimé
+                définitivement, fichier compris.
+              </DialogDescription>
+            </DialogHeader>
+            {remove.error ? <FormMessage>{remove.error}</FormMessage> : null}
+            <DialogFooter>
+              <Button
+                type="button"
+                variant="outline"
+                disabled={remove.pending}
+                onClick={() => setDeleting(null)}
+              >
+                Annuler
+              </Button>
+              <DangerButton
+                pending={remove.pending}
+                onClick={() => {
+                  if (
+                    deleting.facts.kind === "document-expired" ||
+                    deleting.facts.kind === "document-unverified"
+                  ) {
+                    remove.run({ firmSlug, id: deleting.facts.documentId })
+                  }
+                }}
+              >
+                Supprimer
+              </DangerButton>
+            </DialogFooter>
+          </DialogContent>
+        </Dialog>
+      ) : null}
     </>
   )
 }
@@ -941,6 +1034,7 @@ function DecisionDrawer({
   onSettle,
   onVisa,
   onVerify,
+  onDelete,
 }: {
   decision: Decision | null
   canAct: boolean
@@ -949,6 +1043,8 @@ function DecisionDrawer({
   onSettle: (snoozeDays?: number) => void
   onVisa: () => void
   onVerify: () => void
+  /** Asks to delete the piece behind a document decision; confirmed upstream. */
+  onDelete: () => void
 }) {
   const action = decision ? actionFor(decision, canAct) : null
   const primary = cn(buttonVariants({ size: "lg" }), "w-full text-white")
@@ -1017,6 +1113,22 @@ function DecisionDrawer({
               <HugeiconsIcon icon={ArrowUpRight01Icon} />
               Ouvrir la fiche de {decision.employee.name}
             </Link>
+
+            {canAct &&
+            (decision.facts.kind === "document-expired" ||
+              decision.facts.kind === "document-unverified") ? (
+              <Button
+                type="button"
+                variant="destructive"
+                size="lg"
+                className="w-full"
+                disabled={pending}
+                onClick={onDelete}
+              >
+                <HugeiconsIcon icon={Delete02Icon} />
+                Supprimer la pièce
+              </Button>
+            ) : null}
           </section>
 
           {canAct ? (

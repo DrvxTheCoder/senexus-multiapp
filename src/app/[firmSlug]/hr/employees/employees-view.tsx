@@ -43,6 +43,7 @@ import {
 } from "@/components/primitives"
 import { clientDotVar } from "@/lib/client-color"
 import { notify } from "@/lib/toast"
+import { byId, deferWrite, useUndoVisible } from "@/lib/undo"
 import { formatDate, formatDays, formatNumber, initials } from "@/lib/format"
 import {
   employeeSearchParams,
@@ -101,6 +102,10 @@ export function EmployeesView({
   scoped: boolean
 }) {
   const router = useRouter()
+  // A deleted employee leaves the list as soon as it is confirmed; the write
+  // waits behind the toast's "Annuler".
+  const rows = useUndoVisible(page.rows, "employee", byId)
+  const views = useUndoVisible(savedViews, "view", byId)
   // `?nouveau=1` from the dashboard opens the create dialog on arrival.
   const intent = useCreateIntent()
   const [dialog, setDialog] = React.useState<
@@ -190,22 +195,30 @@ export function EmployeesView({
       active: matches(view.patch),
       onSelect: () => void setParams({ ...emptyParams, ...view.patch }),
     })),
-    ...savedViews.map((view) => ({
+    ...views.map((view) => ({
       id: view.id,
       label: view.name,
       active: false,
       onSelect: () =>
         void setParams({ ...emptyParams, ...(view.query as ParamPatch) }),
-      onDelete: () =>
-startTransition(async () => {
-          try {
-            await removeResourceView(firmSlug, view.id)
-            notify.success("Vue supprimée.")
-            router.refresh()
-          } catch {
-            notify.error("La vue n'a pas pu être supprimée.")
-          }
-        }),
+      onDelete: () => {
+        deferWrite({
+          message: "Vue supprimée.",
+          keys: [`view:${view.id}`],
+          hide: true,
+          undone: "Suppression annulée.",
+          commit: async () => {
+            try {
+              await removeResourceView(firmSlug, view.id)
+              router.refresh()
+              return true
+            } catch {
+              notify.error("La vue n'a pas pu être supprimée.")
+              return false
+            }
+          },
+        })
+      },
     })),
   ]
 
@@ -620,7 +633,7 @@ startTransition(async () => {
         <FilterChips chips={chips} onClearAll={() => void setParams({ ...emptyParams })} />
 
         <DataTable
-          data={page.rows}
+          data={rows}
           columns={columns}
           getRowId={(row) => row.id}
           sorting={sorting}

@@ -83,6 +83,62 @@ export const EMPLOYEE_STATUSES = [
 
 export const GENDERS = ["MALE", "FEMALE", "OTHER"] as const
 
+/**
+ * Situation matrimoniale, chosen from a list.
+ *
+ * The column is free text and stays so: earlier entries and CSV imports hold
+ * whatever was typed. The choices are therefore stored as their own labels —
+ * what the demo data already holds — and older spellings ("MARIE", "mariée",
+ * "married") are read as the matching choice by `canonicalMaritalStatus`.
+ */
+export const MARITAL_STATUSES = [
+  "Célibataire",
+  "Marié(e)",
+  "Divorcé(e)",
+  "Veuf(ve)",
+] as const
+
+const MARITAL_ALIASES: Record<string, (typeof MARITAL_STATUSES)[number]> = {
+  celibataire: "Célibataire",
+  celibat: "Célibataire",
+  single: "Célibataire",
+  marie: "Marié(e)",
+  mariee: "Marié(e)",
+  married: "Marié(e)",
+  divorce: "Divorcé(e)",
+  divorcee: "Divorcé(e)",
+  divorced: "Divorcé(e)",
+  veuf: "Veuf(ve)",
+  veuve: "Veuf(ve)",
+  veufve: "Veuf(ve)",
+  veufveuve: "Veuf(ve)",
+  widow: "Veuf(ve)",
+  widower: "Veuf(ve)",
+  widowed: "Veuf(ve)",
+}
+
+/** A stored value as one of the choices when it is one; otherwise as stored. */
+export function canonicalMaritalStatus(raw: string | null | undefined): string {
+  if (!raw) return ""
+  const key = raw
+    .normalize("NFD")
+    .replace(/[̀-ͯ]/g, "")
+    .toLowerCase()
+    .replace(/[^a-z]/g, "")
+  return MARITAL_ALIASES[key] ?? raw.trim()
+}
+
+/** The choices, plus a stored value outside them, which a select must not drop. */
+export function maritalStatusOptions(current?: string | null) {
+  const options: { value: string; label: string }[] = MARITAL_STATUSES.map(
+    (value) => ({ value, label: value })
+  )
+  if (current && !options.some((option) => option.value === current)) {
+    options.push({ value: current, label: current })
+  }
+  return options
+}
+
 export const CONTRACT_TYPES = [
   "CDI",
   "CDD",
@@ -104,7 +160,13 @@ export const employeePersonalSchema = z.object({
   fatherName: optionalText(120),
   motherName: optionalText(120),
   phone: optionalText(40),
-  email: z.string().trim().toLowerCase().email().or(z.literal("")).optional(),
+  email: z
+    .string()
+    .trim()
+    .toLowerCase()
+    .email("Adresse email invalide.")
+    .or(z.literal(""))
+    .optional(),
   address: optionalText(240),
   photoUrl: z.string().url().or(z.literal("")).optional(),
 })
@@ -164,6 +226,75 @@ export const updateEmployeeSchema = z.object({
    */
   syncActiveContract: z.boolean().optional(),
 })
+
+/**
+ * The fields the record's "Aperçu" tab edits in place.
+ *
+ * Unlike `updateEmployeeSchema`, which rewrites the whole row from the dialog,
+ * this is a patch: only the fields that changed travel, and a field that is
+ * absent is left alone. That keeps a value nobody touched — a legacy email the
+ * schema would now refuse, a photo the page never loads — from blocking or
+ * erasing an unrelated edit. An empty string still means "clear it".
+ */
+export const EMPLOYEE_DETAIL_FIELDS = [
+  "dateOfBirth",
+  "placeOfBirth",
+  "gender",
+  "maritalStatus",
+  "nationality",
+  "cni",
+  "phone",
+  "email",
+  "address",
+  "fatherName",
+  "motherName",
+  "hireDate",
+  "jobTitle",
+  "category",
+  "departmentId",
+  "assignedClientId",
+  "netSalary",
+] as const
+
+export type EmployeeDetailField = (typeof EMPLOYEE_DETAIL_FIELDS)[number]
+
+/** The detail fields the active contract carries too, and can follow. */
+export const CONTRACT_SYNCED_FIELDS = [
+  "jobTitle",
+  "netSalary",
+  "assignedClientId",
+] as const satisfies readonly EmployeeDetailField[]
+
+export const updateEmployeeDetailsSchema = z.object({
+  ...firmScoped,
+  id: z.string().min(1),
+  ...employeePersonalSchema.pick({
+    dateOfBirth: true,
+    placeOfBirth: true,
+    gender: true,
+    maritalStatus: true,
+    nationality: true,
+    cni: true,
+    phone: true,
+    email: true,
+    address: true,
+    fatherName: true,
+    motherName: true,
+  }).shape,
+  ...employeeProfessionalSchema.pick({
+    jobTitle: true,
+    category: true,
+    departmentId: true,
+    assignedClientId: true,
+    netSalary: true,
+  }).shape,
+  // Required on the row, so it can be changed but never cleared.
+  hireDate: dateField.optional(),
+  /** Copy poste, salaire and client onto the active contract, when they changed. */
+  syncActiveContract: z.boolean().optional(),
+})
+
+export type UpdateEmployeeDetailsInput = z.input<typeof updateEmployeeDetailsSchema>
 
 export const deleteEmployeeSchema = z.object({
   ...firmScoped,
@@ -299,19 +430,35 @@ export const DOCUMENT_TYPES = [
 export const DOCUMENT_MAX_BYTES = 2 * 1024 * 1024
 export const EMPLOYEE_QUOTA_BYTES = 100 * 1024 * 1024
 
+/** The same rules for a first upload and for a replacement. */
+const documentFile = z
+  .instanceof(File, { message: "Sélectionnez un fichier." })
+  .refine((file) => file.size > 0, "Le fichier est vide.")
+  .refine(
+    (file) => file.size <= DOCUMENT_MAX_BYTES,
+    `Fichier trop volumineux (2 Mo maximum).`
+  )
+
 export const uploadDocumentSchema = z.object({
   ...firmScoped,
   employeeId: z.string().min(1),
   documentType: z.enum(DOCUMENT_TYPES),
   description: optionalText(240),
   expiryDate: optionalDateField,
-  file: z
-    .instanceof(File, { message: "Sélectionnez un fichier." })
-    .refine((file) => file.size > 0, "Le fichier est vide.")
-    .refine(
-      (file) => file.size <= DOCUMENT_MAX_BYTES,
-      `Fichier trop volumineux (2 Mo maximum).`
-    ),
+  file: documentFile,
+})
+
+/**
+ * Editing a piece: the details always, the file only when a new one is
+ * chosen. No file means "keep the current one".
+ */
+export const updateDocumentSchema = z.object({
+  ...firmScoped,
+  id: z.string().min(1),
+  documentType: z.enum(DOCUMENT_TYPES),
+  description: optionalText(240),
+  expiryDate: optionalDateField,
+  file: documentFile.optional(),
 })
 
 export const documentIdSchema = z.object({

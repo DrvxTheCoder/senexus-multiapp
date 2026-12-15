@@ -8,6 +8,7 @@ import {
   importEmployeesSchema,
   toDate,
   toOptionalDate,
+  updateEmployeeDetailsSchema,
   updateEmployeeSchema,
 } from "@/lib/forms/hr-schemas"
 import { ActionError, firmAction } from "@/server/actions/define-action"
@@ -272,6 +273,127 @@ export const updateEmployee = firmAction({
     })
 
     return { syncedContractId }
+  },
+})
+
+/* ==========================================================================
+ * Update in place — the record's "Aperçu" tab
+ * ========================================================================== */
+
+const DETAIL_TEXT_FIELDS = [
+  "placeOfBirth",
+  "maritalStatus",
+  "nationality",
+  "cni",
+  "phone",
+  "email",
+  "address",
+  "fatherName",
+  "motherName",
+  "jobTitle",
+  "category",
+] as const
+
+/**
+ * Writes only the fields the caller sent: the inline editor sends what changed
+ * and nothing else (see `updateEmployeeDetailsSchema`).
+ *
+ * A manager limited to some clients edits only employees placed with those
+ * clients, and cannot place one outside them: the record would vanish from
+ * their own view the moment it saved.
+ */
+export const updateEmployeeDetails = firmAction({
+  input: updateEmployeeDetailsSchema,
+  minimumRole: "MANAGER",
+  module: "hr",
+  revalidate: (input) => [
+    `/${input.firmSlug}/hr/employees`,
+    `/${input.firmSlug}/hr/employees/${input.id}`,
+    `/${input.firmSlug}/hr/contracts`,
+  ],
+  handler: async ({ input, ctx, tx, audit }) => {
+    const existing = await tx.employee.findFirst({
+      where: {
+        id: input.id,
+        firmId: ctx.firmId,
+        ...(ctx.assignedClientIds
+          ? { assignedClientId: { in: ctx.assignedClientIds } }
+          : {}),
+      },
+      select: { id: true, matricule: true },
+    })
+    if (!existing) throw new ActionError("Employé introuvable.")
+
+    const data: Prisma.EmployeeUncheckedUpdateInput = {}
+
+    for (const key of DETAIL_TEXT_FIELDS) {
+      if (input[key] !== undefined) data[key] = orNull(input[key])
+    }
+    if (input.dateOfBirth !== undefined) {
+      data.dateOfBirth = toOptionalDate(input.dateOfBirth)
+    }
+    if (input.gender !== undefined) {
+      data.gender = (orNull(input.gender) as "MALE" | "FEMALE" | "OTHER" | null) ?? null
+    }
+    if (input.hireDate !== undefined) data.hireDate = toDate(input.hireDate)
+    if (input.netSalary !== undefined) data.netSalary = input.netSalary
+    if (input.departmentId !== undefined) {
+      data.departmentId = await assertDepartmentInFirm(
+        tx,
+        ctx.firmId,
+        orNull(input.departmentId)
+      )
+    }
+    if (input.assignedClientId !== undefined) {
+      const clientId = orNull(input.assignedClientId)
+      if (
+        ctx.assignedClientIds &&
+        (!clientId || !ctx.assignedClientIds.includes(clientId))
+      ) {
+        throw new ActionError("Choisissez un client de votre périmètre.", {
+          assignedClientId: ["Choisissez un client de votre périmètre."],
+        })
+      }
+      data.assignedClientId = await assertClientInFirm(tx, ctx.firmId, clientId)
+    }
+
+    const fields = Object.keys(data)
+    if (fields.length === 0) return { fields, syncedContractId: null }
+
+    await tx.employee.update({ where: { id: existing.id }, data })
+
+    // Only what changed follows, so the contract's end date is never touched
+    // from here: the record's own `contractEndDate` is not edited inline.
+    let syncedContractId: string | null = null
+    if (input.syncActiveContract) {
+      const contract: Prisma.ContractUncheckedUpdateInput = {}
+      if ("jobTitle" in data) contract.position = data.jobTitle as string | null
+      if ("netSalary" in data) contract.salary = data.netSalary as number | null
+      if ("assignedClientId" in data) {
+        contract.clientId = data.assignedClientId as string | null
+      }
+
+      if (Object.keys(contract).length > 0) {
+        const active = await tx.contract.findFirst({
+          where: { employeeId: existing.id, firmId: ctx.firmId, status: "ACTIVE" },
+          orderBy: { startDate: "desc" },
+          select: { id: true },
+        })
+        if (active) {
+          await tx.contract.update({ where: { id: active.id }, data: contract })
+          syncedContractId = active.id
+        }
+      }
+    }
+
+    await audit({
+      action: "UPDATE",
+      entity: "EMPLOYEE",
+      entityId: existing.id,
+      metadata: { matricule: existing.matricule, fields, syncedContractId },
+    })
+
+    return { fields, syncedContractId }
   },
 })
 

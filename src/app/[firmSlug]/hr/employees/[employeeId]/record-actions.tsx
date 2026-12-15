@@ -2,12 +2,14 @@
 
 import * as React from "react"
 import { useRouter, useSearchParams } from "next/navigation"
-import { useForm } from "react-hook-form"
+import { useForm, useWatch, type FieldValues, type UseFormReturn } from "react-hook-form"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { HugeiconsIcon } from "@hugeicons/react"
 import {
   ArrowDataTransferHorizontalIcon,
   Edit02Icon,
+  File01Icon,
+  Pdf01Icon,
   Upload04Icon,
 } from "@hugeicons/core-free-icons"
 
@@ -29,7 +31,7 @@ import {
 } from "@/components/forms/controls"
 import { FormMessage, SubmitButton } from "@/components/forms/form-field"
 import { useActionForm } from "@/components/forms/use-action-form"
-import { DOCUMENT_TYPE_LABELS } from "@/components/document-preview"
+import { DOCUMENT_TYPE_LABELS, formatFileSize } from "@/components/document-preview"
 import {
   Dialog,
   DialogContent,
@@ -38,8 +40,14 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog"
-import { DOCUMENT_TYPES, uploadDocumentSchema } from "@/lib/forms/hr-schemas"
 import {
+  DOCUMENT_TYPES,
+  toDateInput,
+  updateDocumentSchema,
+  uploadDocumentSchema,
+} from "@/lib/forms/hr-schemas"
+import {
+  updateEmployeeDocument,
   uploadEmployeeDocument,
 } from "@/server/actions/documents"
 
@@ -56,6 +64,8 @@ const DOCUMENT_TYPE_OPTIONS = DOCUMENT_TYPES.map((type) => ({
   value: type,
   label: DOCUMENT_TYPE_LABELS[type] ?? type,
 }))
+
+const DOCUMENT_ACCEPT = "application/pdf,image/jpeg,image/png"
 
 export function RecordHeaderActions({
   firmSlug,
@@ -212,26 +222,9 @@ export function UploadDocumentButton({
                 name={"file" as never}
                 label="Fichier"
                 required
-                accept="application/pdf,image/jpeg,image/png"
+                accept={DOCUMENT_ACCEPT}
               />
-              <SelectControl
-                form={form}
-                name={"documentType" as never}
-                label="Type"
-                required
-                options={DOCUMENT_TYPE_OPTIONS}
-              />
-              <TextControl
-                form={form}
-                name={"description" as never}
-                label="Description"
-              />
-              <DateControl
-                form={form}
-                name={"expiryDate" as never}
-                label="Date d'expiration"
-                hint="Une pièce expirée remonte dans les Décisions."
-              />
+              <DocumentDetailFields form={form} />
 
               <FormMessage tone={tone}>{message}</FormMessage>
 
@@ -252,5 +245,149 @@ export function UploadDocumentButton({
         </Dialog>
       ) : null}
     </>
+  )
+}
+
+/** Type, description and expiry: the same fields when depositing and editing. */
+function DocumentDetailFields<T extends FieldValues>({ form }: { form: UseFormReturn<T> }) {
+  return (
+    <>
+      <SelectControl
+        form={form}
+        name={"documentType" as never}
+        label="Type"
+        required
+        options={DOCUMENT_TYPE_OPTIONS}
+      />
+      <TextControl form={form} name={"description" as never} label="Description" />
+      <DateControl
+        form={form}
+        name={"expiryDate" as never}
+        label="Date d'expiration"
+        hint="Une pièce expirée remonte dans les Décisions."
+      />
+    </>
+  )
+}
+
+export type EditableDocument = {
+  id: string
+  documentType: string
+  fileName: string
+  fileSize: number | null
+  mimeType: string | null
+  description: string | null
+  expiryDate: Date | null
+  isVerified: boolean
+}
+
+/**
+ * Edits a piece, and replaces its file when a new one is chosen.
+ *
+ * The file field starts empty and means "keep the current one" until something
+ * is picked; the current file is shown above it so it is clear what a pick
+ * would replace. The server deletes the old file from storage once the new one
+ * is saved (see `updateEmployeeDocument`).
+ */
+export function EditDocumentDialog({
+  firmSlug,
+  document,
+  onClose,
+}: {
+  firmSlug: string
+  document: EditableDocument
+  onClose: () => void
+}) {
+  const router = useRouter()
+
+  const form = useForm({
+    resolver: zodResolver(updateDocumentSchema) as never,
+    defaultValues: {
+      firmSlug,
+      id: document.id,
+      documentType: document.documentType,
+      description: document.description ?? "",
+      expiryDate: toDateInput(document.expiryDate),
+    } as never,
+  })
+
+  const replacing = Boolean(useWatch({ control: form.control, name: "file" as never }))
+
+  const { submit, pending, message, tone } = useActionForm(
+    form,
+    updateEmployeeDocument as never,
+    {
+      // Only a replacement makes the user wait on bytes.
+      loading: replacing ? "Remplacement du fichier…" : undefined,
+      success: replacing ? "Fichier remplacé." : "Pièce mise à jour.",
+      onSuccess: () => {
+        onClose()
+        router.refresh()
+      },
+    }
+  )
+
+  const size = formatFileSize(document.fileSize)
+
+  return (
+    <Dialog open onOpenChange={(next) => !next && onClose()}>
+      <DialogContent className="w-[min(560px,calc(100%-2rem))] max-w-none sm:max-w-none">
+        <DialogHeader>
+          <DialogTitle>Modifier la pièce</DialogTitle>
+          <DialogDescription>PDF, JPEG ou PNG · 2 Mo max.</DialogDescription>
+        </DialogHeader>
+
+        <form onSubmit={submit} className="space-y-3">
+          <div className="flex items-center gap-2.5 rounded-lg border border-line bg-sub px-2.5 py-2">
+            <HugeiconsIcon
+              icon={document.mimeType === "application/pdf" ? Pdf01Icon : File01Icon}
+              size={22}
+              strokeWidth={1.4}
+              className="shrink-0 text-ink-3"
+            />
+            <div className="min-w-0 flex-1">
+              <p className="text-[11.5px] text-ink-3">Fichier actuel</p>
+              <p className="mono truncate text-[12.5px]" title={document.fileName}>
+                {document.fileName}
+                {size ? <span className="num ml-1.5 text-ink-3">{size}</span> : null}
+              </p>
+            </div>
+            {replacing ? (
+              <span className="shrink-0 text-[11.5px] font-medium text-signal">
+                Sera remplacé
+              </span>
+            ) : null}
+          </div>
+
+          <FileControl
+            form={form}
+            name={"file" as never}
+            label="Remplacer le fichier"
+            accept={DOCUMENT_ACCEPT}
+            hint={
+              document.isVerified
+                ? "Laissez vide pour garder le fichier actuel. Un nouveau fichier remplace l'ancien dans le stockage et devra être vérifié à nouveau."
+                : "Laissez vide pour garder le fichier actuel. Un nouveau fichier remplace l'ancien dans le stockage."
+            }
+          />
+          <DocumentDetailFields form={form} />
+
+          <FormMessage tone={tone}>{message}</FormMessage>
+
+          <DialogFooter>
+            <button
+              type="button"
+              onClick={onClose}
+              className="h-9 rounded-[7px] border border-line bg-surface px-3 text-[13px] hover:bg-sub"
+            >
+              Annuler
+            </button>
+            <SubmitButton pending={pending} pendingLabel={replacing ? "Envoi…" : "Enregistrement…"}>
+              Enregistrer
+            </SubmitButton>
+          </DialogFooter>
+        </form>
+      </DialogContent>
+    </Dialog>
   )
 }

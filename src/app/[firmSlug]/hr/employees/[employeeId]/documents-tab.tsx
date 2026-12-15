@@ -1,14 +1,15 @@
 "use client"
 
 import * as React from "react"
+import { usePathname, useRouter, useSearchParams } from "next/navigation"
 import { HugeiconsIcon } from "@hugeicons/react"
 import {
   Cancel01Icon,
   Delete02Icon,
   Doc01Icon,
   Download04Icon,
+  Edit02Icon,
   File01Icon,
-  Alert02Icon,
   Jpg01Icon,
   LinkSquare02Icon,
   MoreHorizontalIcon,
@@ -19,7 +20,9 @@ import {
   ViewIcon,
 } from "@hugeicons/core-free-icons"
 
+import { EditDocumentDialog } from "@/app/[firmSlug]/hr/employees/[employeeId]/record-actions"
 import { DOCUMENT_TYPE_LABELS, DocumentPreviewDialog } from "@/components/document-preview"
+import { documentKind } from "@/lib/document-kind"
 import { FacetFilter, type FacetOption } from "@/components/filters/facet-filter"
 import { DangerButton, FormMessage } from "@/components/forms/form-field"
 import { useAction } from "@/components/forms/use-action"
@@ -42,6 +45,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
 import { formatDate, formatNumber } from "@/lib/format"
+import { byId, useUndoVisible } from "@/lib/undo"
 import { cn } from "@/lib/utils"
 import {
   deleteDocument,
@@ -49,6 +53,9 @@ import {
   verifyDocument,
   verifyDocuments,
 } from "@/server/actions/documents"
+
+/** How a document is named to the undo queue — the same in Décisions. */
+const documentKey = (id: string) => `document:${id}`
 
 export type EmployeeDocument = {
   id: string
@@ -59,6 +66,8 @@ export type EmployeeDocument = {
   expiryDate: Date | null
   isVerified: boolean
   description: string | null
+  /** Changes when the file is replaced; versions the preview URLs. */
+  updatedAt: Date
 }
 
 type Status = "verified" | "pending" | "expiring" | "expired"
@@ -89,13 +98,6 @@ function extensionOf(document: EmployeeDocument) {
   return ext === "jpeg" ? "jpg" : ext
 }
 
-function isImage(document: EmployeeDocument) {
-  return (
-    document.mimeType?.toLowerCase().startsWith("image/") ||
-    ["png", "jpg", "gif", "webp", "avif"].includes(extensionOf(document))
-  )
-}
-
 const FILE_ICON: Record<string, typeof File01Icon> = {
   pdf: Pdf01Icon,
   png: Png01Icon,
@@ -115,7 +117,7 @@ function titleOf(document: EmployeeDocument) {
 /* -------------------------------------------------------------------------- */
 
 export function DocumentsTab({
-  documents,
+  documents: stored,
   firmSlug,
   canWrite,
 }: {
@@ -123,6 +125,10 @@ export function DocumentsTab({
   firmSlug: string
   canWrite: boolean
 }) {
+  // A delete leaves the screen as soon as it is confirmed; the write itself
+  // waits behind the toast's "Annuler".
+  const documents = useUndoVisible(stored, "document", byId)
+
   const [query, setQuery] = React.useState("")
   const [types, setTypes] = React.useState<string[]>([])
   const [statuses, setStatuses] = React.useState<string[]>([])
@@ -130,6 +136,20 @@ export function DocumentsTab({
   const [now] = React.useState(() => Date.now())
   const [selected, setSelected] = React.useState<Set<string>>(() => new Set())
   const [confirmingBulk, setConfirmingBulk] = React.useState(false)
+
+  // `?piece=<id>` opens that piece's edit dialog: it is where "Remplacer la
+  // pièce" in Décisions lands. Read during render, cleared from the URL when
+  // the dialog closes, like `?edit=1` on the record header.
+  const searchParams = useSearchParams()
+  const pathname = usePathname()
+  const router = useRouter()
+  const requestedPiece = canWrite ? searchParams.get("piece") : null
+
+  function clearRequestedPiece() {
+    const next = new URLSearchParams(searchParams.toString())
+    next.delete("piece")
+    router.replace(`${pathname}${next.size ? `?${next}` : ""}`, { scroll: false })
+  }
 
   // A deleted document must leave the selection, or the count would lie.
   const liveIds = React.useMemo(() => new Set(documents.map((d) => d.id)), [documents])
@@ -155,8 +175,8 @@ export function DocumentsTab({
     onSuccess: () => setSelected(new Set()),
   })
   const bulkDelete = useAction(deleteDocuments, {
-    success: (data) =>
-      `${formatNumber(data.count)} pièce${plural(data.count)} supprimée${plural(data.count)}.`,
+    success: `${formatNumber(selectedIds.length)} pièce${plural(selectedIds.length)} supprimée${plural(selectedIds.length)}.`,
+    undo: { keys: selectedIds.map(documentKey), hide: true, undone: "Suppression annulée." },
     onSuccess: () => {
       setSelected(new Set())
       setConfirmingBulk(false)
@@ -333,6 +353,8 @@ export function DocumentsTab({
               selected={selected.has(document.id)}
               selecting={selectedIds.length > 0}
               onSelectedChange={(on) => toggle(document.id, on)}
+              editRequested={requestedPiece === document.id}
+              onEditRequestHandled={clearRequestedPiece}
             />
           ))}
         </div>
@@ -410,6 +432,62 @@ export function DocumentsTab({
 
 /* -------------------------------------------------------------------------- */
 
+/**
+ * The tile's picture: a small server-made WebP (see the thumbnail route), or
+ * the file-type placeholder when there is none to make. A text-only PDF
+ * answers 404 and keeps the placeholder.
+ */
+function DocumentThumbnail({
+  src,
+  drawable,
+  icon,
+}: {
+  src: string
+  drawable: boolean
+  icon: typeof File01Icon
+}) {
+  const [state, setState] = React.useState<"loading" | "ready" | "failed">("loading")
+
+  // An image that settled before hydration fired its load or error event with
+  // no handler attached yet; read the outcome off the element instead.
+  const settleEarly = React.useCallback((node: HTMLImageElement | null) => {
+    if (node?.complete) setState(node.naturalWidth > 0 ? "ready" : "failed")
+  }, [])
+
+  if (!drawable || state === "failed") {
+    return (
+      <span className="flex size-full flex-col items-center justify-center gap-2 text-ink-3">
+        <HugeiconsIcon icon={icon} size={34} strokeWidth={1.3} />
+        <span className="text-xs">Aucun aperçu disponible</span>
+      </span>
+    )
+  }
+
+  return (
+    <>
+      {state === "loading" ? (
+        <span aria-hidden className="absolute inset-0 animate-pulse bg-line/40" />
+      ) : null}
+      {/* eslint-disable-next-line @next/next/no-img-element -- a small WebP from our own authenticated route; next/image would cache what must not be */}
+      <img
+        ref={settleEarly}
+        src={src}
+        alt=""
+        loading="lazy"
+        decoding="async"
+        // Below everything the page needs to be usable.
+        fetchPriority="low"
+        onLoad={() => setState("ready")}
+        onError={() => setState("failed")}
+        className={cn(
+          "relative size-full object-cover object-top transition-opacity duration-300",
+          state === "ready" ? "opacity-100" : "opacity-0"
+        )}
+      />
+    </>
+  )
+}
+
 function DocumentTile({
   document,
   status,
@@ -418,6 +496,8 @@ function DocumentTile({
   selected,
   selecting,
   onSelectedChange,
+  editRequested,
+  onEditRequestHandled,
 }: {
   document: EmployeeDocument
   status: Status
@@ -427,16 +507,25 @@ function DocumentTile({
   /** Once anything is selected, every checkbox stays visible. */
   selecting: boolean
   onSelectedChange: (selected: boolean) => void
+  /** `?piece=<id>` in the URL, sent by "Remplacer la pièce" in Décisions. */
+  editRequested: boolean
+  onEditRequestHandled: () => void
 }) {
   const [previewing, setPreviewing] = React.useState(false)
   const [confirming, setConfirming] = React.useState(false)
-  const [broken, setBroken] = React.useState(false)
+  const [editing, setEditing] = React.useState(false)
 
   const href = `/${firmSlug}/api/files/${document.id}`
   const title = titleOf(document)
   const extension = extensionOf(document)
-  const showImage = isImage(document) && !broken
+  const fileIcon = FILE_ICON[extension] ?? File01Icon
   const pill = STATUS[status]
+  const editOpen = canWrite && (editing || editRequested)
+
+  function closeEdit() {
+    setEditing(false)
+    if (editRequested) onEditRequestHandled()
+  }
 
   const verify = useAction(verifyDocument, {
     success: () =>
@@ -444,6 +533,7 @@ function DocumentTile({
   })
   const remove = useAction(deleteDocument, {
     success: `${title} a été supprimée.`,
+    undo: { keys: [documentKey(document.id)], hide: true, undone: "Suppression annulée." },
     onSuccess: () => setConfirming(false),
   })
   const pending = verify.pending || remove.pending
@@ -452,9 +542,7 @@ function DocumentTile({
     <article
       className={cn(
         "group relative flex flex-col rounded-xl border bg-surface p-1.5 transition-colors",
-        selected
-          ? "border-brand/40 bg-brand-tint/40 ring-3 ring-brand/10"
-          : "border-line hover:border-line-2"
+        selected ? "border-brand/70" : "border-line hover:border-line-2"
       )}
     >
       <button
@@ -464,21 +552,14 @@ function DocumentTile({
         aria-label={`Aperçu de ${title}`}
         className="relative aspect-[16/10] overflow-hidden rounded-lg bg-sunken text-left"
       >
-        {showImage ? (
-          // eslint-disable-next-line @next/next/no-img-element -- streamed through our own authenticated route
-          <img
-            src={href}
-            alt=""
-            loading="lazy"
-            onError={() => setBroken(true)}
-            className="size-full object-cover object-top"
-          />
-        ) : (
-          <span className="flex size-full flex-col items-center justify-center gap-2 text-ink-3">
-            <HugeiconsIcon icon={Alert02Icon} size={34} strokeWidth={1.3} />
-            <span className="text-xs">Aucun aperçu disponible</span>
-          </span>
-        )}
+        <DocumentThumbnail
+          // A replaced file is a new picture: start over rather than keep the
+          // old one's loaded (or failed) state.
+          key={document.updatedAt.getTime()}
+          src={`${href}/thumbnail?v=${document.updatedAt.getTime()}`}
+          drawable={documentKind(document) !== "other"}
+          icon={fileIcon}
+        />
 
         <StatusPill tone={pill.tone} className="absolute bottom-2 left-2 shadow-sm">
           {status === "expired" || status === "expiring"
@@ -518,7 +599,7 @@ function DocumentTile({
 
       <div className="flex items-center gap-2.5 px-1.5 pt-2.5 pb-1">
         <HugeiconsIcon
-          icon={FILE_ICON[extension] ?? File01Icon}
+          icon={fileIcon}
           size={26}
           strokeWidth={1.4}
           className="shrink-0 text-ink-3"
@@ -557,6 +638,10 @@ function DocumentTile({
             {canWrite ? (
               <>
                 <DropdownMenuSeparator />
+                <DropdownMenuItem disabled={pending} onClick={() => setEditing(true)}>
+                  <HugeiconsIcon icon={Edit02Icon} />
+                  Modifier
+                </DropdownMenuItem>
                 <DropdownMenuItem
                   disabled={pending}
                   onClick={() =>
@@ -591,6 +676,10 @@ function DocumentTile({
         firmSlug={firmSlug}
         onClose={() => setPreviewing(false)}
       />
+
+      {editOpen ? (
+        <EditDocumentDialog firmSlug={firmSlug} document={document} onClose={closeEdit} />
+      ) : null}
 
       {confirming ? (
         <Dialog open onOpenChange={(next) => !next && setConfirming(false)}>

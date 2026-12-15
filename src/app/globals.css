@@ -82,6 +82,12 @@
     --sx-dot-7: var(--sx-cat-7);
     --sx-dot-8: var(--sx-brand-2);
 
+    /* scrollbars — a faint ink wash, so they read on every surface in both
+       themes without a colour of their own */
+    --sx-scroll-thumb: color-mix(in oklch, var(--sx-ink) 14%, transparent);
+    --sx-scroll-thumb-hover: color-mix(in oklch, var(--sx-ink) 30%, transparent);
+    --sx-scroll-thumb-active: color-mix(in oklch, var(--sx-ink) 42%, transparent);
+
     /* shadcn/base-ui bridge — the primitives read these */
     --background: var(--sx-paper);
     --foreground: var(--sx-ink);
@@ -374,25 +380,95 @@
     }
 }
 
-/* Width of the scrollbar */
-.minimal-scroll::-webkit-scrollbar {
-  width: 6px;
-  height: 6px;
+/* A toast whose closing does something — the "Annuler" of a destructive
+   action — shows the time left as a bar along its top edge (`countdown` in
+   `lib/toast.ts`). A background layer, because Sonner already uses both of the
+   toast's pseudo-elements.
+
+   The bar holds exactly when Sonner's timer does: while the stack is hovered
+   (`data-expanded`) and while the tab is hidden (`data-tab-hidden`, set by the
+   Toaster). Swiping it away hands the animation back to Sonner's own exit. */
+[data-sonner-toast][data-styled="true"][data-swipe-out="false"].toast-countdown {
+    background-image: linear-gradient(var(--sx-ink-3), var(--sx-ink-3));
+    background-repeat: no-repeat;
+    background-position: left top;
+    /* Gone at rest: with motion reduced, Sonner switches the animation off
+       rather than letting it play, and a full bar that never moves would say
+       nothing. */
+    background-size: 0% 2px;
+    /* Longhands, not the shorthand: that would also reset the play state the
+       rules below pause, and win over them on specificity. */
+    animation-name: toast-countdown;
+    animation-duration: var(--toast-countdown, 4s);
+    animation-timing-function: linear;
+    animation-fill-mode: both;
 }
 
-/* Track background */
-.minimal-scroll::-webkit-scrollbar-track {
-  background: transparent;
+[data-sonner-toast].toast-countdown[data-expanded="true"],
+html[data-tab-hidden] [data-sonner-toast].toast-countdown {
+    animation-play-state: paused;
 }
 
-/* Draggable thumb */
-.minimal-scroll::-webkit-scrollbar-thumb {
-  background: rgba(0, 0, 0, 0.2);
-  border-radius: 3px;
+@keyframes toast-countdown {
+    from {
+        background-size: 100% 2px;
+    }
+    to {
+        background-size: 0% 2px;
+    }
 }
 
-/* Hover state for thumb */
-.minimal-scroll::-webkit-scrollbar-thumb:hover {
-  background: rgba(0, 0, 0, 0.4);
+/* Scrollbars — every scrolling surface, the page included, gets the same thin
+   pill with no track, no arrows and no corner. It rests as a faint wash and
+   firms up under the pointer.
+
+   In the base layer so a utility still wins where a strip hides its bar on
+   purpose (`no-scrollbar`, `[scrollbar-width:none]`).
+
+   Chromium and Safari get the pseudo-elements; Firefox, which has none, gets
+   the standard properties. The two are kept apart on purpose: Chromium drops
+   the pseudo-elements entirely on any element that sets `scrollbar-width` or
+   `scrollbar-color`. */
+@layer base {
+    @supports selector(::-webkit-scrollbar) {
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+            background: transparent;
+        }
+
+        ::-webkit-scrollbar-track,
+        ::-webkit-scrollbar-corner {
+            background: transparent;
+        }
+
+        /* The transparent border insets the pill inside the 8px hit area:
+           4px wide at rest, 6px under the pointer. */
+        ::-webkit-scrollbar-thumb {
+            background-color: var(--sx-scroll-thumb);
+            background-clip: padding-box;
+            border: 2px solid transparent;
+            border-radius: 9999px;
+            min-height: 32px;
+            min-width: 32px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background-color: var(--sx-scroll-thumb-hover);
+            border-width: 1px;
+        }
+
+        ::-webkit-scrollbar-thumb:active {
+            background-color: var(--sx-scroll-thumb-active);
+            border-width: 1px;
+        }
+    }
+
+    @supports not selector(::-webkit-scrollbar) {
+        * {
+            scrollbar-width: thin;
+            scrollbar-color: var(--sx-scroll-thumb) transparent;
+        }
+    }
 }
 

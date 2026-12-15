@@ -21,6 +21,7 @@ import {
 } from "@/components/ui/dialog"
 import { formatDate, formatDateTime } from "@/lib/format"
 import { providerCredentialsSchema } from "@/lib/forms/ipm-schemas"
+import { useUndoState } from "@/lib/undo"
 import {
   createProviderCredentials,
   resetProviderPassword,
@@ -59,9 +60,15 @@ export function ProviderAccessPanel({
       setIssued(data)
     },
   })
-  const toggle = useAction(setProviderAccountActive, {
-    success: (data) => (data.active ? "Accès réactivé." : "Accès désactivé."),
+  const reactivate = useAction(setProviderAccountActive, { success: "Accès réactivé." })
+  // Switching the pharmacy off is the destructive direction: it waits behind
+  // the toast's "Annuler", the button off meanwhile.
+  const deactivate = useAction(setProviderAccountActive, {
+    success: "Accès désactivé.",
+    undo: { keys: [`provider:${record.id}`], undone: "L'accès est maintenu." },
   })
+  const deactivating = useUndoState().pending.has(`provider:${record.id}`)
+  const toggle = account?.isActive ? deactivate : reactivate
 
   const locked = account?.lockedUntil && new Date(account.lockedUntil) > new Date()
   const state = !account
@@ -87,7 +94,7 @@ export function ProviderAccessPanel({
         size="sm"
         variant="outline"
         className={account.isActive ? "text-alert" : undefined}
-        disabled={toggle.pending}
+        disabled={toggle.pending || deactivating}
         onClick={() => toggle.run({ ...scope, active: !account.isActive })}
       >
         {account.isActive ? "Désactiver" : "Réactiver"}

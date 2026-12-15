@@ -12,6 +12,7 @@ import {
 } from "@/lib/forms/hr-schemas"
 import { ActionError, firmAction } from "@/server/actions/define-action"
 import { businessDaysBetween } from "@/server/domain/dates"
+import { isLeaveOverdue } from "@/server/leaves/expiry"
 
 /**
  * Leave requests and balances.
@@ -124,11 +125,19 @@ export const approveLeave = firmAction({
         leaveType: true,
         totalDays: true,
         startDate: true,
+        requestedAt: true,
       },
     })
     if (!request) throw new ActionError("Demande introuvable.")
     if (request.status !== "PENDING") {
       throw new ActionError("Cette demande a déjà été traitée.")
+    }
+    // A page opened before the deadline and acted on after it: the request is
+    // refused by now, whether or not the sweep has stored it yet.
+    if (isLeaveOverdue(request)) {
+      throw new ActionError(
+        "Le délai de validation est dépassé : la demande est refusée automatiquement."
+      )
     }
 
     const days = Number(request.totalDays)

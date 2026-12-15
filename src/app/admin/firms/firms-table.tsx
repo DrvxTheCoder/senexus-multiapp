@@ -45,6 +45,7 @@ import {
   type FirmInput,
 } from "@/lib/forms/admin-schemas"
 import { formatNumber } from "@/lib/format"
+import { byId, useUndoVisible } from "@/lib/undo"
 import { createFirm, deleteFirm, updateFirm } from "@/server/actions/admin"
 
 /**
@@ -60,12 +61,15 @@ import { createFirm, deleteFirm, updateFirm } from "@/server/actions/admin"
  *   console did it behind an ordinary confirm dialog.
  */
 export function FirmsTable({
-  firms,
+  firms: stored,
   homeModules,
 }: {
   firms: AdminFirm[]
   homeModules: HomeModuleOption[]
 }) {
+  // A deleted firm leaves the table at once; the delete waits behind the
+  // toast's "Annuler".
+  const firms = useUndoVisible(stored, "firm", byId)
   const [editing, setEditing] = React.useState<AdminFirm | null>(null)
   const [creating, setCreating] = React.useState(false)
   const [deleting, setDeleting] = React.useState<AdminFirm | null>(null)
@@ -710,9 +714,15 @@ function DeleteFirmDialog({
   firm: AdminFirm | null
   onClose: () => void
 }) {
-  const router = useRouter()
   const form = useForm<{ confirmName: string }>({
-    resolver: zodResolver(deleteFirmFormSchema),
+    // The server checks the name too, but by then the dialog has closed behind
+    // the "Annuler" toast: a typo must be caught while it is still open.
+    resolver: zodResolver(
+      deleteFirmFormSchema.refine((values) => values.confirmName.trim() === firm?.name, {
+        path: ["confirmName"],
+        message: "Le nom saisi ne correspond pas.",
+      })
+    ),
     defaultValues: { confirmName: "" },
   })
 
@@ -720,11 +730,9 @@ function DeleteFirmDialog({
     form,
     async (values) => deleteFirm({ ...values, id: firm?.id ?? "" }),
     {
-      success: "Entreprise supprimée.",
-      onSuccess: () => {
-        onClose()
-        router.refresh()
-      },
+      success: `${firm?.name ?? "L'entreprise"} a été supprimée.`,
+      undo: { keys: [`firm:${firm?.id}`], hide: true, undone: "Suppression annulée." },
+      onSuccess: onClose,
     }
   )
 

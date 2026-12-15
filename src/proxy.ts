@@ -32,6 +32,11 @@ const PUBLIC_PREFIXES = [
   // and loads the account itself (`requirePortalAccount`). Being listed here
   // exempts it from the session redirect, not from that check.
   "/api/portail/",
+  // The scheduled jobs. Their caller is the host's scheduler, which has no
+  // session: each handler checks `Authorization: Bearer $CRON_SECRET` itself
+  // (`refuseCronCall`) and answers 503 when no secret is configured. Being
+  // listed here exempts them from the session redirect, not from that check.
+  "/api/cron/",
 ]
 
 export default auth((req) => {

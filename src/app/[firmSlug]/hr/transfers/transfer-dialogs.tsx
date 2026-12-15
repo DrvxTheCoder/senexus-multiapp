@@ -33,6 +33,7 @@ import {
   requestTransferSchema,
 } from "@/lib/forms/hr-schemas"
 import { formatNumber } from "@/lib/format"
+import { useUndoState } from "@/lib/undo"
 import {
   approveTransfer,
   cancelTransfer,
@@ -377,7 +378,6 @@ export function RejectTransferDialog({
   transfer: { id: string; employeeName: string }
   onClose: () => void
 }) {
-  const router = useRouter()
   const form = useForm({
     resolver: zodResolver(rejectTransferSchema) as never,
     defaultValues: { firmSlug, id: transfer.id, rejectionReason: "" } as never,
@@ -388,10 +388,8 @@ export function RejectTransferDialog({
     rejectTransfer as never,
     {
       success: "Transfert refusé.",
-      onSuccess: () => {
-        onClose()
-        router.refresh()
-      },
+      undo: { keys: [`transfer:${transfer.id}`], undone: "Refus annulé." },
+      onSuccess: onClose,
     }
   )
 
@@ -467,22 +465,24 @@ export function TransferStepButton({
     firmSlug: string
     id: string
   }) => Promise<ActionResult<unknown>> =
-    step === "approve"
-      ? approveTransfer
-      : step === "complete"
-        ? completeTransfer
-        : cancelTransfer
+    step === "approve" ? approveTransfer : completeTransfer
 
-  const { run, pending, error } = useAction(action, {
-    success: STEP_SUCCESS[step],
+  const advance = useAction(action, { success: STEP_SUCCESS[step] })
+  // Cancelling is the destructive step, so it waits behind the toast's
+  // "Annuler" like every other in the app; the button stays off meanwhile.
+  const cancel = useAction(cancelTransfer, {
+    success: STEP_SUCCESS.cancel,
+    undo: { keys: [`transfer:${transferId}`], undone: "Le transfert est maintenu." },
   })
+  const { run, pending, error } = step === "cancel" ? cancel : advance
+  const waiting = useUndoState().pending.has(`transfer:${transferId}`)
 
   return (
     <span className="inline-flex flex-col items-end gap-1">
       <button
         type="button"
         onClick={() => run({ firmSlug, id: transferId })}
-        disabled={pending}
+        disabled={pending || waiting}
         className={
           tone === "primary"
             ? "inline-flex h-7 items-center gap-1.5 rounded-[7px] bg-ink px-2.5 text-[12px] font-medium text-paper disabled:opacity-50"

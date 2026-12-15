@@ -49,6 +49,7 @@ import type { ContractRow, ContractSummary } from "@/server/queries/contracts"
 import type { Paged } from "@/server/queries/types"
 import type { SavedView } from "@/server/queries/saved-views"
 import { notify } from "@/lib/toast"
+import { byId, deferWrite, useUndoVisible } from "@/lib/undo"
 import { cn } from "@/lib/utils"
 
 const TYPE_LABELS: Record<string, string> = {
@@ -105,6 +106,7 @@ export function ContractsView({
   defaultAlertThreshold: number
 }) {
   const router = useRouter()
+  const views = useUndoVisible(savedViews, "view", byId)
   const [params, setParams] = useQueryStates(contractSearchParams, {
     // The server owns the data, so every change is a real navigation.
     shallow: false,
@@ -232,20 +234,27 @@ export function ContractsView({
       active: matchesPatch(view.patch),
       onSelect: () => applyPatch(view.patch),
     })),
-    ...savedViews.map((view) => ({
+    ...views.map((view) => ({
       id: view.id,
       label: view.name,
       active: false,
       onSelect: () => applyPatch(view.query as Record<string, unknown>),
       onDelete: () => {
-startTransition(async () => {
-          try {
-            await removeResourceView(firmSlug, view.id)
-            notify.success("Vue supprimée.")
-            router.refresh()
-          } catch {
-            notify.error("La vue n'a pas pu être supprimée.")
-          }
+        deferWrite({
+          message: "Vue supprimée.",
+          keys: [`view:${view.id}`],
+          hide: true,
+          undone: "Suppression annulée.",
+          commit: async () => {
+            try {
+              await removeResourceView(firmSlug, view.id)
+              router.refresh()
+              return true
+            } catch {
+              notify.error("La vue n'a pas pu être supprimée.")
+              return false
+            }
+          },
         })
       },
     })),

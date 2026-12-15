@@ -2,7 +2,6 @@
 
 import * as React from "react"
 import Link from "next/link"
-import { useRouter } from "next/navigation"
 import { useForm } from "react-hook-form"
 import { zodResolver } from "@hookform/resolvers/zod"
 
@@ -23,6 +22,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog"
 import { formatCurrency, formatDate } from "@/lib/format"
+import { byId, useUndoVisible } from "@/lib/undo"
 import { rejectPortalVoucherSchema } from "@/lib/forms/ipm-schemas"
 import {
   VOUCHER_STATUS_LABELS,
@@ -67,6 +67,9 @@ export function ValidationsView({
 }) {
   const [enlarged, setEnlarged] = React.useState<ReviewItem | null>(null)
   const [rejecting, setRejecting] = React.useState<ReviewItem | null>(null)
+  // A refused voucher leaves the queue at once; the refusal itself waits
+  // behind the toast's "Annuler".
+  const queue = useUndoVisible(pending, "portal-voucher", byId)
 
   const approve = useAction(approvePortalVoucher, {
     success: "Bon validé. Le participant est prévenu.",
@@ -80,19 +83,19 @@ export function ValidationsView({
   return (
     <div className="space-y-4">
       <Panel
-        title={`En attente${pending.length ? ` · ${pending.length}` : ""}`}
+        title={`En attente${queue.length ? ` · ${queue.length}` : ""}`}
         description="Bloqués jusqu'à validation, part déjà réservée."
         info="Au-dessus du seuil ou avec un avertissement : le bon ne circule pas tant qu'il n'est pas validé."
         padded={false}
       >
-        {pending.length === 0 ? (
+        {queue.length === 0 ? (
           <EmptyState
             title="Aucun bon en attente"
             description="Les bons au-dessus du seuil apparaîtront ici."
           />
         ) : (
           <ul className="divide-y divide-line border-t border-line">
-            {pending.map((item) => (
+            {queue.map((item) => (
               <ReviewCard
                 key={item.id}
                 firmSlug={firmSlug}
@@ -382,7 +385,6 @@ function RejectDialog({
   item: ReviewItem
   onClose: () => void
 }) {
-  const router = useRouter()
   const form = useForm({
     resolver: zodResolver(rejectPortalVoucherSchema) as never,
     defaultValues: { firmSlug, voucherId: item.id, reason: "" } as never,
@@ -393,12 +395,14 @@ function RejectDialog({
     (async (values: Record<string, unknown>) =>
       rejectPortalVoucher(values as never)) as never,
     {
-      success: "Bon refusé. Le participant est prévenu.",
-      onSuccess: () => {
-        onClose()
-        announceValidationsChanged()
-        router.refresh()
+      success: "Bon refusé. Le participant sera prévenu.",
+      undo: {
+        keys: [`portal-voucher:${item.id}`],
+        hide: true,
+        undone: "Refus annulé.",
+        onCommitted: announceValidationsChanged,
       },
+      onSuccess: onClose,
     }
   )
 

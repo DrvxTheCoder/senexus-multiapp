@@ -1,7 +1,6 @@
 "use client"
 
 import { InfoTip } from "@/components/info-tip"
-import { useRouter } from "next/navigation"
 import { useForm } from "react-hook-form"
 import { zodResolver } from "@hookform/resolvers/zod"
 
@@ -41,8 +40,6 @@ export function CancelVoucherDialog({
   voucher: { id: string; number: string }
   onClose: () => void
 }) {
-  const router = useRouter()
-
   const form = useForm({
     resolver: zodResolver(cancelVoucherSchema) as never,
     defaultValues: {
@@ -58,10 +55,8 @@ export function CancelVoucherDialog({
       cancelVoucher(values as never)) as never,
     {
       success: "Bon annulé.",
-      onSuccess: () => {
-        onClose()
-        router.refresh()
-      },
+      undo: { keys: [`voucher:${voucher.id}`], undone: "Le bon est maintenu." },
+      onSuccess: onClose,
     }
   )
 

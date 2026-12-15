@@ -135,7 +135,9 @@ export async function getEmployeeRecord(employeeId: string, ctx: FirmContext) {
 
     db.employeeDocument.findMany({
       where: { employeeId, firmId: ctx.firmId },
-      orderBy: { createdAt: "desc" },
+      // The id breaks ties, or pieces deposited together would swap places
+      // after an edit: Postgres returns equal keys in no particular order.
+      orderBy: [{ createdAt: "desc" }, { id: "asc" }],
       select: {
         id: true,
         documentType: true,
@@ -146,6 +148,9 @@ export async function getEmployeeRecord(employeeId: string, ctx: FirmContext) {
         isVerified: true,
         verifiedAt: true,
         createdAt: true,
+        // Versions the preview URLs, so a replaced file is not answered from
+        // the image the page already holds for the old one.
+        updatedAt: true,
         description: true,
         // `fileUrl` and `storageKey` are deliberately NOT selected: §3.7
         // forbids a raw storage URL reaching the HTML. Bytes are served

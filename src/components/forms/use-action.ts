@@ -5,6 +5,72 @@ import { useRouter } from "next/navigation"
 
 import type { ActionResult } from "@/lib/forms/action-result"
 import { notify, SAVED } from "@/lib/toast"
+import { deferWrite } from "@/lib/undo"
+
+/** What a crash or a dropped round trip says, in place of a refusal. */
+export const UNEXPECTED = "Une erreur inattendue est survenue. Réessayez."
+
+type Failure<TOut> = Extract<ActionResult<TOut>, { ok: false }>
+
+/**
+ * A destructive write held behind an "Annuler" toast — see `@/lib/undo`.
+ */
+export type Undo = {
+  /**
+   * The records the write touches, as `kind:id` (`document:${id}`). Built
+   * from what the caller already holds — server actions take `unknown`, so
+   * the input has no shape to read them from.
+   */
+  keys?: readonly string[]
+  /** Take those records off the screen at once: for a delete. */
+  hide?: boolean
+  /** Said once "Annuler" is clicked. Defaults to "Action annulée." */
+  undone?: string
+  onUndo?: () => void
+  /** The write went through — for what must follow it, not the click. */
+  onCommitted?: () => void
+}
+
+type ImmediateOptions<TInput, TOut> = {
+  /**
+   * Toast on success. `false` stays silent — for the rare chained step.
+   *
+   * The callback receives the input as well as the result, because several
+   * messages depend on what was *asked for* rather than what came back: one
+   * action both attaches and detaches a document, and only the input says
+   * which just happened.
+   */
+  success?: string | ((data: TOut, input: TInput) => string) | false
+  /**
+   * Shown while the action runs, and replaced in place by the success or
+   * error toast. Only worth setting for work the user waits on — an upload,
+   * an import, a bulk write. A fast row action should not flash a spinner.
+   */
+  loading?: string
+  onSuccess?: (data: TOut) => void
+  onError?: (result: Failure<TOut>) => void
+  /** `router.refresh()` once the write commits. Defaults to true. */
+  refresh?: boolean
+  undo?: undefined
+}
+
+type UndoableOptions<TOut> = {
+  /**
+   * The success toast, shown as soon as the user confirms: it is the one
+   * carrying "Annuler". Nothing has come back yet, so it says what was asked.
+   */
+  success: string
+  undo: Undo
+  /**
+   * Runs as soon as the write is queued, so a confirm dialog closes at once.
+   * The write itself is still five seconds away.
+   */
+  onSuccess?: () => void
+  /** The write, once sent, was refused. Its toast has already said why. */
+  onError?: (result: Failure<TOut>) => void
+  /** `router.refresh()` once the write commits. Defaults to true. */
+  refresh?: boolean
+}
 
 /**
  * `useActionForm` for the mutations that have no form.
@@ -24,31 +90,24 @@ import { notify, SAVED } from "@/lib/toast"
  * error, so there is nothing to catch here and no way for a Prisma message to
  * reach a toast. A genuine bug still rejects the promise, and that is caught
  * and reported as one sentence rather than an unhandled rejection.
+ *
+ * A destructive action passes `undo`: the write then waits behind the success
+ * toast's "Annuler" and goes only when the toast closes. `pending` stays false
+ * through the wait — the dialog has closed, and the next confirm should not
+ * open on a spinner — and a failure arrives as a toast alone.
  */
 export function useAction<TInput, TOut>(
   action: (input: TInput) => Promise<ActionResult<TOut>>,
-  options: {
-    /**
-     * Toast on success. `false` stays silent — for the rare chained step.
-     *
-     * The callback receives the input as well as the result, because several
-     * messages depend on what was *asked for* rather than what came back: one
-     * action both attaches and detaches a document, and only the input says
-     * which just happened.
-     */
-    success?: string | ((data: TOut, input: TInput) => string) | false
-    /**
-     * Shown while the action runs, and replaced in place by the success or
-     * error toast. Only worth setting for work the user waits on — an upload,
-     * an import, a bulk write. A fast row action should not flash a spinner.
-     */
-    loading?: string
-    onSuccess?: (data: TOut) => void
-    onError?: (result: Extract<ActionResult<TOut>, { ok: false }>) => void
-    /** `router.refresh()` once the write commits. Defaults to true. */
-    refresh?: boolean
-  } = {}
-) {
+  options: UndoableOptions<TOut>
+): ActionControls<TInput>
+export function useAction<TInput, TOut>(
+  action: (input: TInput) => Promise<ActionResult<TOut>>,
+  options?: ImmediateOptions<TInput, TOut>
+): ActionControls<TInput>
+export function useAction<TInput, TOut>(
+  action: (input: TInput) => Promise<ActionResult<TOut>>,
+  options: ImmediateOptions<TInput, TOut> | UndoableOptions<TOut> = {}
+): ActionControls<TInput> {
   const router = useRouter()
   const [pending, startTransition] = React.useTransition()
   const [error, setError] = React.useState<string | null>(null)
@@ -60,7 +119,38 @@ export function useAction<TInput, TOut>(
   function run(input: TInput) {
     setError(null)
 
-    const toastId = options.loading ? notify.loading(options.loading) : undefined
+    if (options.undo) {
+      const { success, undo, onSuccess, onError, refresh } = options
+      deferWrite({
+        message: success,
+        keys: undo.keys,
+        hide: undo.hide,
+        undone: undo.undone,
+        onUndo: undo.onUndo,
+        commit: async () => {
+          let result: ActionResult<TOut>
+          try {
+            result = await action(input)
+          } catch {
+            notify.error(UNEXPECTED)
+            return false
+          }
+          if (!result.ok) {
+            notify.error(result.message)
+            onError?.(result)
+            return false
+          }
+          if (refresh !== false) router.refresh()
+          undo.onCommitted?.()
+          return true
+        },
+      })
+      onSuccess?.()
+      return
+    }
+
+    const immediate = options
+    const toastId = immediate.loading ? notify.loading(immediate.loading) : undefined
 
     startTransition(async () => {
       let result: ActionResult<TOut>
@@ -70,31 +160,30 @@ export function useAction<TInput, TOut>(
         // Not a refused mutation — a crash, a dropped connection, a failed
         // server-action round trip. Say so plainly; the server already logged
         // whatever it was.
-        const message = "Une erreur inattendue est survenue. Réessayez."
-        setError(message)
-        notify.error(message, { id: toastId })
+        setError(UNEXPECTED)
+        notify.error(UNEXPECTED, { id: toastId })
         return
       }
 
       if (!result.ok) {
         setError(result.message)
         notify.error(result.message, { id: toastId })
-        options.onError?.(result)
+        immediate.onError?.(result)
         return
       }
 
-      if (options.success !== false) {
+      if (immediate.success !== false) {
         const message =
-          typeof options.success === "function"
-            ? options.success(result.data, input)
-            : (options.success ?? SAVED)
+          typeof immediate.success === "function"
+            ? immediate.success(result.data, input)
+            : (immediate.success ?? SAVED)
         notify.success(message, { id: toastId })
       } else if (toastId !== undefined) {
         notify.dismiss(toastId)
       }
 
-      options.onSuccess?.(result.data)
-      if (options.refresh !== false) router.refresh()
+      immediate.onSuccess?.(result.data)
+      if (immediate.refresh !== false) router.refresh()
     })
   }
 
@@ -104,4 +193,11 @@ export function useAction<TInput, TOut>(
     error,
     reset: () => setError(null),
   }
+}
+
+type ActionControls<TInput> = {
+  run: (input: TInput) => void
+  pending: boolean
+  error: string | null
+  reset: () => void
 }

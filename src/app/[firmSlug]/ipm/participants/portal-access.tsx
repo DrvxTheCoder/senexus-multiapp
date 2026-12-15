@@ -17,6 +17,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog"
 import { formatDate, formatDateTime, formatNumber } from "@/lib/format"
+import { useUndoState } from "@/lib/undo"
 import {
   MEMBER_PORTAL_LABELS,
   MEMBER_PORTAL_TONES,
@@ -181,7 +182,9 @@ export function PortalAccessPanel({
   })
   const suspend = useAction(suspendPortalAccess, {
     success: "Accès au portail suspendu.",
+    undo: { keys: [`portal:${record.id}`], undone: "L'accès est maintenu." },
   })
+  const suspending = useUndoState().pending.has(`portal:${record.id}`)
   const restore = useAction(restorePortalAccess, {
     success: "Accès au portail rétabli.",
   })
@@ -212,7 +215,7 @@ export function PortalAccessPanel({
         size="sm"
         variant="outline"
         className="text-alert"
-        disabled={suspend.pending}
+        disabled={suspend.pending || suspending}
         onClick={() => suspend.run(scope)}
       >
         Suspendre l&apos;accès

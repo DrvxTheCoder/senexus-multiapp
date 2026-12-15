@@ -278,7 +278,6 @@ export function TerminateContractDialog({
   contract: { id: string; employeeName: string }
   onClose: () => void
 }) {
-  const router = useRouter()
   const form = useForm({
     resolver: zodResolver(terminateContractSchema) as never,
     defaultValues: {
@@ -294,10 +293,8 @@ export function TerminateContractDialog({
     terminateContract as never,
     {
       success: "Contrat rompu.",
-      onSuccess: () => {
-        onClose()
-        router.refresh()
-      },
+      undo: { keys: [`contract:${contract.id}`], undone: "Résiliation annulée." },
+      onSuccess: onClose,
     }
   )
 

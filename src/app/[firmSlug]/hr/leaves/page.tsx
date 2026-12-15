@@ -12,6 +12,7 @@ import {
 } from "@/lib/queries/leave-params"
 import { db } from "@/lib/db"
 import { requireFirmPage } from "@/server/auth/firm-page"
+import { expireOverdueLeaveRequests } from "@/server/leaves/expiry"
 import {
   leaveQuerySchema,
   leaveSummary,
@@ -68,6 +69,8 @@ async function LeavesPanel({
   raw: Awaited<PageProps<"/[firmSlug]/hr/leaves">["searchParams"]>
 }) {
   const ctx = await requireFirmPage(firmSlug, { module: "hr" })
+  // Requests nobody decided in time are refused before anything is counted.
+  await expireOverdueLeaveRequests(db, { firmId: ctx.firmId })
   const parsed = loadLeaveSearchParams(raw)
   const query = leaveQuerySchema.parse(toLeaveQuery(parsed))
   const month = parsed.month ?? currentMonth()

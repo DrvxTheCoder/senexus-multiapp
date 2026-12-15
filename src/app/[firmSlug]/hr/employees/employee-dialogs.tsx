@@ -36,6 +36,7 @@ import {
   GENDERS,
   createEmployeeSchema,
   deleteEmployeeSchema,
+  maritalStatusOptions,
   updateEmployeeSchema,
 } from "@/lib/forms/hr-schemas"
 import {
@@ -275,10 +276,12 @@ export function EmployeeDialog({
                 options={GENDER_OPTIONS}
                 placeholder="Non précisé"
               />
-              <TextControl
+              <SelectControl
                 form={form}
                 name="maritalStatus"
                 label="Situation matrimoniale"
+                options={maritalStatusOptions(employee?.maritalStatus)}
+                placeholder="Non précisée"
               />
               <TextControl form={form} name="nationality" label="Nationalité" />
               <TextControl form={form} name="cni" label="N° CNI" mono />
@@ -404,18 +407,23 @@ export function DeleteEmployeeDialog({
   employee: { id: string; matricule: string; name: string }
   onClose: () => void
 }) {
-  const router = useRouter()
   const form = useForm<{ firmSlug: string; id: string; confirmMatricule: string }>({
-    resolver: zodResolver(deleteEmployeeSchema),
+    // The server checks the matricule too, but by then the dialog has closed
+    // behind the "Annuler" toast: a typo must be caught while it is still open.
+    resolver: zodResolver(
+      deleteEmployeeSchema.refine(
+        (values) =>
+          values.confirmMatricule.toUpperCase() === employee.matricule.toUpperCase(),
+        { path: ["confirmMatricule"], message: "Le matricule saisi ne correspond pas." }
+      )
+    ),
     defaultValues: { firmSlug, id: employee.id, confirmMatricule: "" },
   })
 
   const { submit, pending, message, tone } = useActionForm(form, deleteEmployee, {
-    success: "Employé supprimé.",
-    onSuccess: () => {
-      onClose()
-      router.refresh()
-    },
+    success: `${employee.name} a été supprimé.`,
+    undo: { keys: [`employee:${employee.id}`], hide: true, undone: "Suppression annulée." },
+    onSuccess: onClose,
   })
 
   const error = form.formState.errors.confirmMatricule?.message
