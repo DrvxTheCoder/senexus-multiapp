@@ -2,6 +2,8 @@ import { describe, expect, it } from "vitest"
 
 import {
   MARITAL_STATUSES,
+  createContractSchema,
+  updateContractSchema,
   canonicalMaritalStatus,
   maritalStatusOptions,
 } from "@/lib/forms/hr-schemas"
@@ -39,5 +41,77 @@ describe("maritalStatusOptions", () => {
       value: "Concubinage",
       label: "Concubinage",
     })
+  })
+})
+
+describe("createContractSchema", () => {
+  const contract = {
+    firmSlug: "acme",
+    employeeId: "emp-1",
+    type: "INTERIM",
+    startDate: "2026-12-16",
+    endDate: "2027-06-15",
+    clientId: "client-1",
+    position: "",
+    salary: "",
+    workingHours: "40",
+    trialPeriodEnd: "",
+    alertThreshold: 30,
+    isAutoRenewal: false,
+    isVise: false,
+    notes: "",
+  }
+  const issuePaths = (input: Record<string, unknown>) => {
+    const result = createContractSchema.safeParse(input)
+    return result.success ? [] : result.error.issues.map((issue) => issue.path.join("."))
+  }
+
+  it("asks a fixed-term contract for its end date", () => {
+    for (const type of ["INTERIM", "CDD", "STAGE"]) {
+      expect(issuePaths({ ...contract, type, endDate: "" })).toContain("endDate")
+    }
+    expect(issuePaths({ ...contract, type: "CDI", endDate: "" })).toEqual([])
+    expect(issuePaths({ ...contract, type: "PRESTATION", endDate: "" })).toEqual([])
+  })
+
+  it("asks an interim contract for its client, and no other type", () => {
+    expect(issuePaths({ ...contract, clientId: "" })).toEqual(["clientId"])
+    expect(issuePaths({ ...contract, type: "CDD", clientId: "" })).toEqual([])
+  })
+
+  it("reads a salary typed with thousands separators", () => {
+    const result = createContractSchema.safeParse({ ...contract, salary: "1 250 000" })
+    expect(result.success && result.data.salary).toBe(1_250_000)
+  })
+
+  it("takes a convention and category typed freely, or none at all", () => {
+    expect(issuePaths(contract)).toEqual([])
+    expect(
+      issuePaths({
+        ...contract,
+        conventionName: "Convention d'entreprise 2027",
+        categoryName: "Agent polyvalent",
+        conventionCategoryId: "",
+      })
+    ).toEqual([])
+  })
+})
+
+describe("updateContractSchema", () => {
+  it("leaves an existing contract without end date or client editable", () => {
+    const result = updateContractSchema.safeParse({
+      firmSlug: "acme",
+      id: "contract-1",
+      employeeId: "emp-1",
+      type: "INTERIM",
+      startDate: "2024-01-01",
+      endDate: "",
+      clientId: "",
+      workingHours: "",
+      alertThreshold: 30,
+      isAutoRenewal: false,
+      isVise: false,
+    })
+    expect(result.success).toBe(true)
   })
 })

@@ -45,6 +45,7 @@ import { formatDate, formatDays, formatNumber, initials } from "@/lib/format"
 import { clientDotVar } from "@/lib/client-color"
 import { stampVisa } from "@/server/actions/contract-crud"
 import { removeResourceView, saveResourceView } from "@/server/actions/views"
+import type { EmployeePickerOption } from "@/lib/employee-picker"
 import type { ContractRow, ContractSummary } from "@/server/queries/contracts"
 import type { Paged } from "@/server/queries/types"
 import type { SavedView } from "@/server/queries/saved-views"
@@ -98,7 +99,7 @@ export function ContractsView({
   summary: ContractSummary
   savedViews: SavedView[]
   clients: { id: string; name: string }[]
-  employees: { id: string; name: string; matricule: string }[]
+  employees: EmployeePickerOption[]
   scoped: boolean
   /** MANAGER and above: the same bar that gates every write on this screen. */
   canRenew: boolean
@@ -581,6 +582,9 @@ export function ContractsView({
                             startDate: toInput(contract.startDate),
                             endDate: toInput(contract.endDate),
                             clientId: contract.client?.id ?? "",
+                            conventionName: contract.conventionName ?? "",
+                            categoryName: contract.categoryName ?? "",
+                            conventionCategoryId: contract.conventionCategoryId ?? "",
                             position: contract.position ?? "",
                             salary:
                               contract.salary === null

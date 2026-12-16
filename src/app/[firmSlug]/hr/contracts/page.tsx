@@ -14,6 +14,7 @@ import { db } from "@/lib/db"
 import { requireFirmPage } from "@/server/auth/firm-page"
 import { defaultAlertThresholdFor } from "@/server/domain/hr-settings"
 import { listContracts, contractSummary } from "@/server/queries/contracts"
+import { listEmployeeOptions } from "@/server/queries/employee-options"
 import { listSavedViews } from "@/server/queries/saved-views"
 import { isScoped } from "@/server/queries/scope"
 import { firmHomeHref } from "@/lib/firm-home"
@@ -92,19 +93,9 @@ async function ContractsPanel({
       orderBy: { name: "asc" },
     }),
     // The picker in the contract dialog. Same scope: a responsable may only
-    // write a contract for someone in their own portfolio.
-    db.employee.findMany({
-      where: {
-        firmId: ctx.firmId,
-        status: { in: ["ACTIVE", "ON_LEAVE"] },
-        ...(ctx.assignedClientIds
-          ? { assignedClientId: { in: ctx.assignedClientIds } }
-          : {}),
-      },
-      select: { id: true, firstName: true, lastName: true, matricule: true },
-      orderBy: [{ lastName: "asc" }, { firstName: "asc" }],
-      take: 1000,
-    }),
+    // write a contract for someone in their own portfolio. Interim days come
+    // along so the picker can flag who is near the ceiling before the pick.
+    listEmployeeOptions(ctx, { withInterimDays: true }),
   ])
 
   return (
@@ -114,11 +105,7 @@ async function ContractsPanel({
       summary={summary}
       savedViews={savedViews}
       clients={clients}
-      employees={employees.map((employee) => ({
-        id: employee.id,
-        name: `${employee.firstName} ${employee.lastName}`,
-        matricule: employee.matricule,
-      }))}
+      employees={employees}
       scoped={isScoped(ctx)}
       canRenew={ctx.role === "OWNER" || ctx.role === "ADMIN" || ctx.role === "MANAGER"}
       defaultAlertThreshold={await defaultAlertThresholdFor(ctx.firmId)}

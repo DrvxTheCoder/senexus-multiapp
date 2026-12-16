@@ -191,6 +191,10 @@ export type ContractRow = {
   alertThreshold: number
   isAutoRenewal: boolean
   notes: string | null
+  /** Convention and category as stored, with the catalogue link when there is one. */
+  conventionName: string | null
+  categoryName: string | null
+  conventionCategoryId: string | null
   /** Days until endDate. Negative when overdue, null for an open-ended contract. */
   daysRemaining: number | null
   employee: {
@@ -305,6 +309,9 @@ export async function listContracts(
         },
       },
       client: { select: { id: true, name: true } },
+      conventionName: true,
+      categoryName: true,
+      conventionCategoryId: true,
     },
   })
 
@@ -334,6 +341,9 @@ export async function listContracts(
         alertThreshold: record.alertThreshold,
         isAutoRenewal: record.isAutoRenewal,
         notes: record.notes,
+        conventionName: record.conventionName,
+        categoryName: record.categoryName,
+        conventionCategoryId: record.conventionCategoryId,
         daysRemaining:
           record.endDate === null
             ? null

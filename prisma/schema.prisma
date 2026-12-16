@@ -328,41 +328,100 @@ model Employee {
 }
 
 model Contract {
-  id                 String            @id @default(cuid())
-  firmId             String
-  employeeId         String
-  type               ContractType
-  startDate          DateTime
-  endDate            DateTime?
-  createdAt          DateTime          @default(now())
-  updatedAt          DateTime          @updatedAt
-  alertThreshold     Int               @default(30)
-  clientId           String?
-  isActive           Boolean           @default(true)
-  isAutoRenewal      Boolean           @default(false)
-  notes              String?
-  position           String?
-  renewalDate        DateTime?
-  salary             Decimal?          @db.Decimal(10, 2)
-  terminationDate    DateTime?
-  terminationReason  String?
-  trialPeriodEnd     DateTime?
-  workingHours       Int?
-  clientFirmId       String?
-  renewedFromId      String?
-  status             ContractStatus    @default(ACTIVE)
-  isVise             Boolean           @default(false)
-  contractDocumentId String?
-  clientFirm         Firm?             @relation("ClientFirmContracts", fields: [clientFirmId], references: [id])
-  client             Client?           @relation(fields: [clientId], references: [id])
-  contractDocument   EmployeeDocument? @relation("ContractSignedDocument", fields: [contractDocumentId], references: [id])
-  employee           Employee          @relation(fields: [employeeId], references: [id], onDelete: Cascade)
-  firm               Firm              @relation(fields: [firmId], references: [id], onDelete: Cascade)
-  renewedFrom        Contract?         @relation("ContractRenewal", fields: [renewedFromId], references: [id])
-  renewals           Contract[]        @relation("ContractRenewal")
+  id                   String              @id @default(cuid())
+  firmId               String
+  employeeId           String
+  type                 ContractType
+  startDate            DateTime
+  endDate              DateTime?
+  createdAt            DateTime            @default(now())
+  updatedAt            DateTime            @updatedAt
+  alertThreshold       Int                 @default(30)
+  clientId             String?
+  isActive             Boolean             @default(true)
+  isAutoRenewal        Boolean             @default(false)
+  notes                String?
+  position             String?
+  renewalDate          DateTime?
+  salary               Decimal?            @db.Decimal(10, 2)
+  terminationDate      DateTime?
+  terminationReason    String?
+  trialPeriodEnd       DateTime?
+  workingHours         Int?
+  clientFirmId         String?
+  renewedFromId        String?
+  status               ContractStatus      @default(ACTIVE)
+  isVise               Boolean             @default(false)
+  contractDocumentId   String?
+  /// Convention collective, en clair : copiée du référentiel quand elle y
+  /// figure, saisie librement sinon. Facultative — le référentiel aide à la
+  /// saisie, il ne l'impose pas.
+  conventionName       String?
+  /// Catégorie dans la convention, en clair, sur le même principe.
+  categoryName         String?
+  /// Lien vers la ligne du référentiel quand la catégorie en vient : sert au
+  /// minimum conventionnel. Le texte ci-dessus reste la donnée du contrat, donc
+  /// retirer une ligne du référentiel ne fait que couper ce lien.
+  conventionCategoryId String?
+  conventionCategory   ConventionCategory? @relation(fields: [conventionCategoryId], references: [id], onDelete: SetNull)
+  clientFirm           Firm?               @relation("ClientFirmContracts", fields: [clientFirmId], references: [id])
+  client               Client?             @relation(fields: [clientId], references: [id])
+  contractDocument     EmployeeDocument?   @relation("ContractSignedDocument", fields: [contractDocumentId], references: [id])
+  employee             Employee            @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+  firm                 Firm                @relation(fields: [firmId], references: [id], onDelete: Cascade)
+  renewedFrom          Contract?           @relation("ContractRenewal", fields: [renewedFromId], references: [id])
+  renewals             Contract[]          @relation("ContractRenewal")
 
   @@index([contractDocumentId])
+  @@index([conventionCategoryId])
   @@map("contracts")
+}
+
+// ============================================================================
+// CONVENTIONS COLLECTIVES — RÉFÉRENTIEL NATIONAL
+// ============================================================================
+// Grilles de salaires minimums par convention collective sénégalaise. Données
+// de référence communes à toutes les filiales : ni `firmId`, ni écriture depuis
+// l'application. Chargées par migration depuis
+// `prisma/data/conventions-collectives-senegal.json`.
+//
+// Une révision de grille est une **nouvelle** convention (l'année fait partie
+// de l'identifiant, `commerce-2023`), jamais une mise à jour des montants en
+// place : un contrat signé sous l'ancienne grille doit continuer de la citer.
+
+model Convention {
+  /// Identifiant lisible et stable, année comprise : `commerce-2023`.
+  id         String               @id
+  name       String
+  /// Année de la grille. Nulle quand la source ne la donne pas.
+  year       Int?
+  sector     String
+  createdAt  DateTime             @default(now())
+  categories ConventionCategory[]
+
+  @@map("conventions")
+}
+
+model ConventionCategory {
+  /// `<convention>/<groupe>/<catégorie>`, en slug : stable d'une importation à l'autre.
+  id           String     @id
+  conventionId String
+  /// Collège : « Ouvriers », « Employés », « Cadres »…
+  group        String
+  /// Catégorie ou échelon dans le collège : « 3e O.S.1 », « P2 A »…
+  name         String
+  /// Salaire mensuel brut minimum, en francs CFA.
+  monthlyMin   Int
+  /// Salaire horaire minimum, en francs CFA.
+  hourlyMin    Int
+  /// Ordre d'affichage dans la convention (collège, puis catégorie en ordre naturel).
+  sortOrder    Int
+  convention   Convention @relation(fields: [conventionId], references: [id], onDelete: Cascade)
+  contracts    Contract[]
+
+  @@unique([conventionId, group, name])
+  @@index([conventionId, sortOrder])
+  @@map("convention_categories")
 }
 
 model EmployeeTransfer {

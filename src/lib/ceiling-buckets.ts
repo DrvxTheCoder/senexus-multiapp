@@ -12,8 +12,10 @@
  * dashboard buckets use the round 650 the business reports against.
  */
 
-/** The legal ceiling. Same value as INTERIM_CEILING_DAYS, client-safe. */
-export const CEILING_LIMIT_DAYS = 730
+import { INTERIM_CEILING_DAYS } from "@/lib/interim-ceiling-rule"
+
+/** The legal ceiling, from the one shared definition. */
+export const CEILING_LIMIT_DAYS = INTERIM_CEILING_DAYS
 
 /** Where the dashboard's vigilance zone starts. */
 export const CEILING_VIGILANCE_DAYS = 650

@@ -33,6 +33,7 @@ import {
 } from "@/components/primitives"
 import { formatDate, formatDays, formatNumber, initials } from "@/lib/format"
 import { leaveSearchParams, shiftMonth } from "@/lib/queries/leave-params"
+import type { EmployeePickerOption } from "@/lib/employee-picker"
 import type { LeaveRow, LeaveSummary } from "@/server/queries/leaves"
 import type { Paged } from "@/server/queries/types"
 import { cn } from "@/lib/utils"
@@ -77,7 +78,7 @@ export function LeavesView({
   summary: LeaveSummary
   calendar: LeaveRow[]
   month: string
-  employees: { id: string; name: string; matricule: string }[]
+  employees: EmployeePickerOption[]
   /** STAFF and above may raise a request. */
   canWrite: boolean
   /** MANAGER and above may decide one. */

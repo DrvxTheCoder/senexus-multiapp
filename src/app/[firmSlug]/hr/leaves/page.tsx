@@ -19,6 +19,7 @@ import {
   leavesInMonth,
   listLeaves,
 } from "@/server/queries/leaves"
+import { listEmployeeOptions } from "@/server/queries/employee-options"
 import { isScoped } from "@/server/queries/scope"
 import { roleAtLeast } from "@/types/auth"
 import { firmHomeHref } from "@/lib/firm-home"
@@ -80,18 +81,7 @@ async function LeavesPanel({
     listLeaves(query, ctx),
     leaveSummary(query, ctx),
     parsed.view === "calendrier" ? leavesInMonth(month, ctx) : Promise.resolve(null),
-    db.employee.findMany({
-      where: {
-        firmId: ctx.firmId,
-        status: { in: ["ACTIVE", "ON_LEAVE"] },
-        ...(ctx.assignedClientIds
-          ? { assignedClientId: { in: ctx.assignedClientIds } }
-          : {}),
-      },
-      select: { id: true, firstName: true, lastName: true, matricule: true },
-      orderBy: [{ lastName: "asc" }, { firstName: "asc" }],
-      take: 1000,
-    }),
+    listEmployeeOptions(ctx),
   ])
 
   return (
@@ -101,11 +91,7 @@ async function LeavesPanel({
       summary={summary}
       calendar={calendar?.rows ?? []}
       month={month}
-      employees={employees.map((employee) => ({
-        id: employee.id,
-        name: `${employee.firstName} ${employee.lastName}`,
-        matricule: employee.matricule,
-      }))}
+      employees={employees}
       canWrite={roleAtLeast(ctx.role, "STAFF")}
       canApprove={roleAtLeast(ctx.role, "MANAGER")}
       scoped={isScoped(ctx)}

@@ -3,9 +3,14 @@
 import { InfoTip } from "@/components/info-tip"
 import * as React from "react"
 import { useRouter } from "next/navigation"
-import { useForm } from "react-hook-form"
+import { Controller, useForm, useWatch } from "react-hook-form"
 import { zodResolver } from "@hookform/resolvers/zod"
 
+import { SuffixInput, formatAmount } from "@/components/forms/amount-input"
+import {
+  ClassificationFields,
+  catalogCategory,
+} from "@/components/forms/classification-fields"
 import {
   CheckboxControl,
   DateControl,
@@ -14,6 +19,7 @@ import {
   TextControl,
   TextareaControl,
 } from "@/components/forms/controls"
+import { EntityCombobox, type EntityOption } from "@/components/forms/entity-combobox"
 import {
   Field,
   FormMessage,
@@ -21,7 +27,11 @@ import {
   fieldProps,
   inputClass,
 } from "@/components/forms/form-field"
+import { FormSection } from "@/components/forms/form-section"
+import { PeriodFields } from "@/components/forms/period-fields"
+import { SegmentedField } from "@/components/forms/segmented-field"
 import { useActionForm } from "@/components/forms/use-action-form"
+import { useContractCatalog } from "@/components/forms/use-contract-catalog"
 import {
   Dialog,
   DialogContent,
@@ -30,6 +40,14 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog"
+import {
+  allowsOpenEnd,
+  requiresClient,
+  resolveEnd,
+  type DurationChoice,
+} from "@/lib/contract-period"
+import type { ClassificationValue } from "@/lib/conventions"
+import { formatNumber } from "@/lib/format"
 import {
   CONTRACT_TYPES,
   EMPLOYEE_STATUSES,
@@ -55,9 +73,11 @@ import {
  * scrolling past a page of employment detail.
  *
  * On creation this writes an employee **and their first contract**, in one
- * transaction — see `createEmployee`. The dialog says so, because a form that
- * silently creates a second record is a surprise the first time somebody looks
- * at the contracts list.
+ * transaction — see `createEmployee`. Step two is laid out as that contract:
+ * its type, its start (the hire date) and duration, its client, then the job
+ * and its classification. The dialog says so, because a form that silently
+ * creates a second record is a surprise the first time somebody looks at the
+ * contracts list.
  */
 
 export type EmployeeOption = { id: string; name: string }
@@ -80,12 +100,17 @@ export type EmployeeDefaults = {
   address: string
   hireDate: string
   jobTitle: string
+  /** The record's own category label — legacy free text, kept as it is. */
   category: string
   departmentId: string
   assignedClientId: string
   status: string
   netSalary: string
   contractEndDate: string
+  /** The current contract's classification, offered for editing. */
+  conventionName: string
+  categoryName: string
+  conventionCategoryId: string
 }
 
 const STATUS_OPTIONS = [
@@ -110,7 +135,9 @@ export const CONTRACT_TYPE_OPTIONS = [
   { value: "PRESTATION", label: "Prestation" },
 ] satisfies { value: (typeof CONTRACT_TYPES)[number]; label: string }[]
 
+type ContractType = (typeof CONTRACT_TYPES)[number]
 type CreateValues = ReturnType<typeof createEmployeeDefaults>
+type PeriodState = { choice: DurationChoice; customEnd: string }
 
 function createEmployeeDefaults(firmSlug: string) {
   return {
@@ -138,7 +165,10 @@ function createEmployeeDefaults(firmSlug: string) {
     netSalary: "",
     contractEndDate: "",
     matricule: "",
-    contractType: "INTERIM" as (typeof CONTRACT_TYPES)[number],
+    contractType: "INTERIM" as ContractType,
+    conventionName: "",
+    categoryName: "",
+    conventionCategoryId: "",
   }
 }
 
@@ -175,6 +205,10 @@ export function EmployeeDialog({
   const router = useRouter()
   const isEdit = employee !== null
   const [step, setStep] = React.useState<1 | 2>(1)
+  const { catalog, failed } = useContractCatalog(firmSlug)
+  // The first contract's duration (creation only): the end date is derived
+  // from the hire date and this choice, as in the contract dialog.
+  const [period, setPeriod] = React.useState<PeriodState>({ choice: "", customEnd: "" })
 
   const form = useForm<CreateValues>({
     resolver: zodResolver(
@@ -186,10 +220,13 @@ export function EmployeeDialog({
           ...employee,
           gender: employee.gender as "" | "MALE" | "FEMALE" | "OTHER",
           status: employee.status as (typeof EMPLOYEE_STATUSES)[number],
+          netSalary: formatAmount(employee.netSalary),
           syncActiveContract: true,
         } as never)
       : (createEmployeeDefaults(firmSlug) as never),
   })
+  const values = useWatch({ control: form.control }) as CreateValues
+  const errors = form.formState.errors
 
   const { submit, pending, message, tone } = useActionForm<CreateValues, unknown>(
     form,
@@ -214,19 +251,148 @@ export function EmployeeDialog({
     if (valid) setStep(2)
   }
 
-  const clientOptions = clients.map((client) => ({
+  /* ---- first contract (creation) ----------------------------------------- */
+  const revalidate = () => form.formState.submitCount > 0
+
+  function applyEnd(next: { start?: string; type?: ContractType; period?: PeriodState }) {
+    const start = next.start ?? values.hireDate
+    const type = next.type ?? values.contractType
+    const p = next.period ?? period
+    form.setValue(
+      "contractEndDate",
+      resolveEnd(start, type === "CDI" ? "indef" : p.choice, p.customEnd),
+      { shouldDirty: true, shouldValidate: revalidate() }
+    )
+    if (next.period) setPeriod(next.period)
+  }
+
+  function changeType(type: ContractType) {
+    form.setValue("contractType", type, { shouldDirty: true, shouldValidate: revalidate() })
+    let nextPeriod = period
+    if (type === "CDI") nextPeriod = { ...period, choice: "indef" }
+    else if (period.choice === "indef" && !allowsOpenEnd(type)) {
+      nextPeriod = { ...period, choice: "" }
+    }
+    applyEnd({ type, period: nextPeriod })
+    if (!requiresClient(type)) form.clearErrors("assignedClientId")
+  }
+
+  /* ---- classification ---------------------------------------------------- */
+  const classification: ClassificationValue = {
+    conventionName: values.conventionName ?? "",
+    categoryName: values.categoryName ?? "",
+    categoryId: values.conventionCategoryId ?? "",
+  }
+  const minimum = catalogCategory(catalog, classification)
+
+  function changeClassification(next: ClassificationValue) {
+    const options = { shouldDirty: true }
+    form.setValue("conventionName", next.conventionName, options)
+    form.setValue("categoryName", next.categoryName, options)
+    form.setValue("conventionCategoryId", next.categoryId, options)
+  }
+
+  const clientOptions: EntityOption[] = clients.map((client) => ({
     value: client.id,
     label: client.name,
+    avatar: "square",
   }))
   const departmentOptions = departments.map((department) => ({
     value: department.id,
     label: department.name,
   }))
+  const clientRequired = !isEdit && requiresClient(values.contractType)
+
+  const clientField = (
+    <Controller
+      control={form.control}
+      name="assignedClientId"
+      render={({ field }) => (
+        <Field
+          label="Client affecté"
+          htmlFor="assignedClientId"
+          required={clientRequired}
+          hint="Détermine qui, parmi les responsables, voit cette fiche."
+          error={errors.assignedClientId?.message}
+        >
+          <EntityCombobox
+            id="assignedClientId"
+            triggerRef={field.ref}
+            value={clientOptions.find((option) => option.value === field.value) ?? null}
+            onChange={(option) => field.onChange(option?.value ?? "")}
+            onBlur={field.onBlur}
+            options={clientOptions}
+            noun="clients"
+            limit={6}
+            browseLimit={8}
+            placeholder="Aucun — rechercher un client…"
+            searchPlaceholder="Nom du client…"
+            invalid={Boolean(errors.assignedClientId)}
+            describedBy={errors.assignedClientId ? "assignedClientId-error" : undefined}
+          />
+        </Field>
+      )}
+    />
+  )
+
+  const positionField = (
+    <Field label="Poste" htmlFor="jobTitle" error={errors.jobTitle?.message}>
+      <input
+        {...fieldProps("jobTitle", errors.jobTitle?.message)}
+        {...form.register("jobTitle")}
+        list="employee-positions"
+        autoComplete="off"
+        placeholder="Ex. Opérateur de quai"
+        className={inputClass}
+      />
+      <datalist id="employee-positions">
+        {(catalog?.positions ?? []).map((position) => (
+          <option key={position} value={position} />
+        ))}
+      </datalist>
+    </Field>
+  )
+
+  const salaryField = (
+    <Controller
+      control={form.control}
+      name="netSalary"
+      render={({ field }) => (
+        <Field
+          label="Salaire net mensuel"
+          htmlFor="netSalary"
+          error={errors.netSalary?.message}
+          hint={
+            minimum
+              ? // The grid's minimums are gross amounts: shown for reference,
+                // never compared with the net typed here.
+                `Minimum conventionnel : ${formatNumber(minimum.monthlyMin)} F brut.`
+              : undefined
+          }
+        >
+          <SuffixInput
+            id="netSalary"
+            amount
+            suffix="FCFA"
+            placeholder="0"
+            value={field.value}
+            onChange={field.onChange}
+            onBlur={field.onBlur}
+            inputRef={field.ref}
+            error={errors.netSalary?.message}
+          />
+        </Field>
+      )}
+    />
+  )
+
+  const legacyCategory =
+    isEdit && employee.category && !values.categoryName ? employee.category : null
 
   return (
     <Dialog open onOpenChange={(open) => !open && onClose()}>
-      <DialogContent className="max-h-[92svh] w-[min(760px,calc(100%-2rem))] max-w-none overflow-y-auto sm:max-w-none">
-        <DialogHeader>
+      <DialogContent className="flex max-h-[92svh] w-[min(760px,calc(100%-2rem))] max-w-none flex-col gap-0 overflow-hidden p-0 sm:max-w-none">
+        <DialogHeader className="px-5 pt-5 pb-3">
           <DialogTitle>
             {isEdit ? "Modifier l'employé" : "Nouvel employé"}
           </DialogTitle>
@@ -237,7 +403,7 @@ export function EmployeeDialog({
           </DialogDescription>
         </DialogHeader>
 
-        <ol className="flex items-center gap-2 text-[12px]">
+        <ol className="flex items-center gap-2 px-5 pb-3 text-[12px]">
           {[
             { n: 1 as const, label: "Informations personnelles" },
             { n: 2 as const, label: "Informations professionnelles" },
@@ -256,110 +422,182 @@ export function EmployeeDialog({
           ))}
         </ol>
 
-        <form onSubmit={submit} className="space-y-3">
-          <div className={step === 1 ? "space-y-3" : "hidden"}>
-            <FieldGrid>
-              <TextControl
-                form={form}
-                name="firstName"
-                label="Prénom"
-                required
-                autoFocus
-              />
-              <TextControl form={form} name="lastName" label="Nom" required />
-              <DateControl form={form} name="dateOfBirth" label="Date de naissance" />
-              <TextControl form={form} name="placeOfBirth" label="Lieu de naissance" />
-              <SelectControl
-                form={form}
-                name="gender"
-                label="Sexe"
-                options={GENDER_OPTIONS}
-                placeholder="Non précisé"
-              />
-              <SelectControl
-                form={form}
-                name="maritalStatus"
-                label="Situation matrimoniale"
-                options={maritalStatusOptions(employee?.maritalStatus)}
-                placeholder="Non précisée"
-              />
-              <TextControl form={form} name="nationality" label="Nationalité" />
-              <TextControl form={form} name="cni" label="N° CNI" mono />
-              <TextControl form={form} name="fatherName" label="Nom du père" />
-              <TextControl form={form} name="motherName" label="Nom de la mère" />
-              <TextControl form={form} name="phone" label="Téléphone" type="tel" />
-              <TextControl form={form} name="email" label="Email" type="email" />
-            </FieldGrid>
-            <TextareaControl form={form} name="address" label="Adresse" rows={2} />
+        <form onSubmit={submit} className="flex min-h-0 flex-1 flex-col" noValidate>
+          {/* The fields scroll; the step's buttons stay in view. */}
+          <div className="min-h-0 flex-1 space-y-3 overflow-y-auto px-5 pb-4">
+            <div className={step === 1 ? "space-y-3 pt-1" : "hidden"}>
+              <FieldGrid>
+                <TextControl
+                  form={form}
+                  name="firstName"
+                  label="Prénom"
+                  required
+                  autoFocus
+                />
+                <TextControl form={form} name="lastName" label="Nom" required />
+                <DateControl form={form} name="dateOfBirth" label="Date de naissance" />
+                <TextControl form={form} name="placeOfBirth" label="Lieu de naissance" />
+                <SelectControl
+                  form={form}
+                  name="gender"
+                  label="Sexe"
+                  options={GENDER_OPTIONS}
+                  placeholder="Non précisé"
+                />
+                <SelectControl
+                  form={form}
+                  name="maritalStatus"
+                  label="Situation matrimoniale"
+                  options={maritalStatusOptions(employee?.maritalStatus)}
+                  placeholder="Non précisée"
+                />
+                <TextControl form={form} name="nationality" label="Nationalité" />
+                <TextControl form={form} name="cni" label="N° CNI" mono />
+                <TextControl form={form} name="fatherName" label="Nom du père" />
+                <TextControl form={form} name="motherName" label="Nom de la mère" />
+                <TextControl form={form} name="phone" label="Téléphone" type="tel" />
+                <TextControl form={form} name="email" label="Email" type="email" />
+              </FieldGrid>
+              <TextareaControl form={form} name="address" label="Adresse" rows={2} />
+            </div>
+
+            <div
+              className={
+                step === 2 ? "divide-y divide-dashed divide-line" : "hidden"
+              }
+            >
+              {isEdit ? (
+                <FormSection title="Emploi">
+                  <FieldGrid>
+                    <DateControl
+                      form={form}
+                      name="hireDate"
+                      label="Date d'embauche"
+                      required
+                    />
+                    <SelectControl
+                      form={form}
+                      name="status"
+                      label="Statut"
+                      options={STATUS_OPTIONS}
+                      required
+                    />
+                    {clientField}
+                    <SelectControl
+                      form={form}
+                      name="departmentId"
+                      label="Service"
+                      options={departmentOptions}
+                      placeholder="Aucun"
+                    />
+                    <DateControl
+                      form={form}
+                      name="contractEndDate"
+                      label="Fin de contrat"
+                    />
+                  </FieldGrid>
+                </FormSection>
+              ) : (
+                <FormSection
+                  title="Premier contrat"
+                  aside="Créé avec la fiche, dans la même transaction."
+                >
+                  <SegmentedField
+                    name="contractType"
+                    label="Type"
+                    required
+                    value={values.contractType}
+                    onChange={changeType}
+                    options={CONTRACT_TYPE_OPTIONS}
+                    error={errors.contractType?.message}
+                  />
+                  <PeriodFields
+                    idPrefix="employee"
+                    type={values.contractType}
+                    startLabel="Date d'embauche"
+                    start={values.hireDate}
+                    onStartChange={(start) => {
+                      form.setValue("hireDate", start, {
+                        shouldDirty: true,
+                        shouldValidate: revalidate(),
+                      })
+                      applyEnd({ start })
+                    }}
+                    startError={errors.hireDate?.message}
+                    choice={period.choice}
+                    onChoiceChange={(choice) => applyEnd({ period: { ...period, choice } })}
+                    customEnd={period.customEnd}
+                    onCustomEndChange={(customEnd) =>
+                      applyEnd({ period: { ...period, customEnd } })
+                    }
+                    endError={errors.contractEndDate?.message}
+                    durationRequired={!allowsOpenEnd(values.contractType)}
+                  />
+                  {clientField}
+                </FormSection>
+              )}
+
+              <FormSection title="Poste et rémunération">
+                <FieldGrid>
+                  <ClassificationFields
+                    idPrefix="employee"
+                    catalog={catalog}
+                    failed={failed}
+                    value={classification}
+                    onChange={changeClassification}
+                    conventionError={errors.conventionName?.message}
+                    categoryError={
+                      errors.categoryName?.message ?? errors.conventionCategoryId?.message
+                    }
+                  />
+                </FieldGrid>
+                {legacyCategory ? (
+                  <p className="text-[11.5px] text-ink-3">
+                    Catégorie enregistrée sur la fiche : « {legacyCategory} ». Choisir une
+                    convention et une catégorie la remplace.
+                  </p>
+                ) : null}
+                <FieldGrid>
+                  {positionField}
+                  {salaryField}
+                </FieldGrid>
+              </FormSection>
+
+              {isEdit ? (
+                <FormSection>
+                  <CheckboxControl
+                    form={form}
+                    name={"syncActiveContract" as never}
+                    label="Répercuter poste, catégorie, salaire, client et échéance sur le contrat actif"
+                    hint="Sans cela, la fiche et le contrat divergent — ce que faisait l'ancienne application, en silence."
+                  />
+                </FormSection>
+              ) : (
+                <FormSection title="Affectation">
+                  <FieldGrid>
+                    <SelectControl
+                      form={form}
+                      name="departmentId"
+                      label="Service"
+                      options={departmentOptions}
+                      placeholder="Aucun"
+                    />
+                    <SelectControl
+                      form={form}
+                      name="status"
+                      label="Statut"
+                      options={STATUS_OPTIONS}
+                      required
+                    />
+                  </FieldGrid>
+                </FormSection>
+              )}
+            </div>
+
+            <FormMessage tone={tone}>{message}</FormMessage>
           </div>
 
-          <div className={step === 2 ? "space-y-3" : "hidden"}>
-            <FieldGrid>
-              <DateControl
-                form={form}
-                name="hireDate"
-                label="Date d'embauche"
-                required
-              />
-              <SelectControl
-                form={form}
-                name="status"
-                label="Statut"
-                options={STATUS_OPTIONS}
-                required
-              />
-              <TextControl form={form} name="jobTitle" label="Poste" />
-              <TextControl form={form} name="category" label="Catégorie" />
-              <SelectControl
-                form={form}
-                name="departmentId"
-                label="Service"
-                options={departmentOptions}
-                placeholder="Aucun"
-              />
-              <SelectControl
-                form={form}
-                name="assignedClientId"
-                label="Client affecté"
-                options={clientOptions}
-                placeholder="Aucun"
-                hint="Détermine qui, parmi les responsables, voit cette fiche."
-              />
-              <TextControl
-                form={form}
-                name="netSalary"
-                label="Salaire net (FCFA)"
-                hint="Sans décimales."
-              />
-              <DateControl
-                form={form}
-                name="contractEndDate"
-                label="Fin de contrat"
-              />
-            </FieldGrid>
-
-            {isEdit ? (
-              <CheckboxControl
-                form={form}
-                name={"syncActiveContract" as never}
-                label="Répercuter poste, salaire, client et échéance sur le contrat actif"
-                hint="Sans cela, la fiche et le contrat divergent — ce que faisait l'ancienne application, en silence."
-              />
-            ) : (
-              <SelectControl
-                form={form}
-                name="contractType"
-                label="Type du premier contrat"
-                options={CONTRACT_TYPE_OPTIONS}
-                required
-                hint="Créé dans la même transaction que la fiche."
-              />
-            )}
-          </div>
-
-          <FormMessage tone={tone}>{message}</FormMessage>
-
-          <DialogFooter>
+          <DialogFooter className="mx-0 mb-0 items-center gap-2 border-line bg-sub px-5 py-3 sm:flex-row sm:justify-end">
             {step === 2 ? (
               <button
                 type="button"

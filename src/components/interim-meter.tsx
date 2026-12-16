@@ -2,6 +2,10 @@ import * as React from "react"
 
 import { cn } from "@/lib/utils"
 import { formatNumber } from "@/lib/format"
+import {
+  INTERIM_CEILING_DAYS,
+  INTERIM_WARNING_RATIO,
+} from "@/lib/interim-ceiling-rule"
 
 /**
  * §4.6 — the signature element.
@@ -19,8 +23,8 @@ import { formatNumber } from "@/lib/format"
  * "plenty of room left", which is a different and misleading claim.
  */
 
-export const CEILING_DAYS = 730
-const WARNING_RATIO = 0.85
+export const CEILING_DAYS = INTERIM_CEILING_DAYS
+const WARNING_RATIO = INTERIM_WARNING_RATIO
 
 export type InterimMeterProps = {
   usedDays: number

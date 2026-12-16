@@ -3,7 +3,7 @@
 import { InfoTip } from "@/components/info-tip"
 import * as React from "react"
 import { useRouter } from "next/navigation"
-import { useForm } from "react-hook-form"
+import { Controller, useForm } from "react-hook-form"
 import { zodResolver } from "@hookform/resolvers/zod"
 
 import {
@@ -14,6 +14,7 @@ import {
   TextControl,
   TextareaControl,
 } from "@/components/forms/controls"
+import { EmployeeField } from "@/components/forms/employee-combobox"
 import { FormMessage, SubmitButton } from "@/components/forms/form-field"
 import { Spinner } from "@/components/spinner"
 import { useAction } from "@/components/forms/use-action"
@@ -31,6 +32,7 @@ import {
   requestLeaveSchema,
   rolloverLeaveSchema,
 } from "@/lib/forms/hr-schemas"
+import type { EmployeePickerOption } from "@/lib/employee-picker"
 import { formatNumber } from "@/lib/format"
 import {
   approveLeave,
@@ -66,22 +68,32 @@ export function RequestLeaveDialog({
   onClose,
 }: {
   firmSlug: string
-  employees: { id: string; name: string; matricule: string }[]
+  employees: readonly EmployeePickerOption[]
   onClose: () => void
 }) {
   const router = useRouter()
 
-  const form = useForm({
+  const form = useForm<{
+    firmSlug: string
+    employeeId: string
+    leaveType: string
+    startDate: string
+    endDate: string
+    isPaid: boolean
+    reason: string
+  }>({
     resolver: zodResolver(requestLeaveSchema) as never,
     defaultValues: {
       firmSlug,
-      employeeId: employees[0]?.id ?? "",
+      // Nobody preselected: the first name in the list is not a guess worth
+      // making on someone's leave.
+      employeeId: "",
       leaveType: "ANNUAL",
       startDate: today(),
       endDate: today(),
       isPaid: true,
       reason: "",
-    } as never,
+    },
   })
 
   const { submit, pending, message, tone } = useActionForm(
@@ -108,15 +120,22 @@ export function RequestLeaveDialog({
         </DialogHeader>
 
         <form onSubmit={submit} className="space-y-3">
-          <SelectControl
-            form={form}
-            name={"employeeId" as never}
-            label="Employé"
-            required
-            options={employees.map((employee) => ({
-              value: employee.id,
-              label: `${employee.name} · ${employee.matricule}`,
-            }))}
+          <Controller
+            control={form.control}
+            name="employeeId"
+            render={({ field, fieldState }) => (
+              <EmployeeField
+                firmSlug={firmSlug}
+                id="employeeId"
+                required
+                value={field.value}
+                onChange={field.onChange}
+                onBlur={field.onBlur}
+                triggerRef={field.ref}
+                employees={employees}
+                error={fieldState.error?.message}
+              />
+            )}
           />
 
           <FieldGrid>

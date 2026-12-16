@@ -194,6 +194,10 @@ export async function runBulkRenewal(
           renewedFromId: source.id,
           alertThreshold: source.alertThreshold,
           isAutoRenewal: source.isAutoRenewal,
+          // Same job, same grid: the classification follows the renewal.
+          conventionName: source.conventionName,
+          categoryName: source.categoryName,
+          conventionCategoryId: source.conventionCategoryId,
           position: source.position,
           salary: source.salary,
           workingHours: source.workingHours,

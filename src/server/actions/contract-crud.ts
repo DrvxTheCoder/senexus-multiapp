@@ -16,9 +16,11 @@ import { ActionError, firmAction } from "@/server/actions/define-action"
 import { addDays } from "@/server/domain/dates"
 import {
   INTERIM_CEILING_DAYS,
-  computeCeiling,
+  addedDays,
   renewalWouldBreach,
 } from "@/server/domain/interim-ceiling"
+import { resolveClassification } from "@/server/queries/conventions"
+import { employeeCeiling } from "@/server/queries/employee-ceiling"
 
 /**
  * Contract writes.
@@ -69,31 +71,6 @@ async function assertEmployeeInFirm(
   return employee
 }
 
-/**
- * The ceiling for one employee, from their whole history in this firm.
- *
- * `excludeContractId` leaves the contract being edited out of the count, so
- * changing its dates is judged against everything *else* rather than against
- * itself.
- */
-async function ceilingFor(
-  tx: Prisma.TransactionClient,
-  firmId: string,
-  employeeId: string,
-  type: Prisma.ContractCreateInput["type"],
-  excludeContractId?: string
-) {
-  const history = await tx.contract.findMany({
-    where: {
-      firmId,
-      employeeId,
-      ...(excludeContractId ? { NOT: { id: excludeContractId } } : {}),
-    },
-    select: { startDate: true, endDate: true, type: true },
-  })
-  return computeCeiling(history, type, new Date())
-}
-
 /* ==========================================================================
  * Create / update
  * ========================================================================== */
@@ -115,10 +92,10 @@ export const createContract = firmAction({
     const endDate = toOptionalDate(input.endDate)
 
     // A new interim contract is judged like a renewal: on where it lands.
+    // Days it shares with a contract already signed are not counted twice.
     if (endDate) {
-      const ceiling = await ceilingFor(tx, ctx.firmId, employee.id, input.type)
-      const additional =
-        Math.floor((endDate.getTime() - startDate.getTime()) / 86_400_000) + 1
+      const ceiling = await employeeCeiling(tx, ctx.firmId, employee.id, input.type)
+      const additional = addedDays(ceiling.history, { start: startDate, end: endDate })
       if (renewalWouldBreach(ceiling, additional)) {
         const over = ceiling.projectedDays + additional - INTERIM_CEILING_DAYS
         throw new ActionError(
@@ -128,11 +105,14 @@ export const createContract = firmAction({
       }
     }
 
+    const classification = await resolveClassification(tx, input)
+
     const contract = await tx.contract.create({
       data: {
         firmId: ctx.firmId,
         employeeId: employee.id,
         clientId,
+        ...classification,
         type: input.type,
         status: "ACTIVE",
         startDate,
@@ -189,15 +169,14 @@ export const updateContract = firmAction({
     const endDate = toOptionalDate(input.endDate)
 
     if (endDate) {
-      const ceiling = await ceilingFor(
+      const ceiling = await employeeCeiling(
         tx,
         ctx.firmId,
         employee.id,
         input.type,
         existing.id
       )
-      const additional =
-        Math.floor((endDate.getTime() - startDate.getTime()) / 86_400_000) + 1
+      const additional = addedDays(ceiling.history, { start: startDate, end: endDate })
       if (renewalWouldBreach(ceiling, additional)) {
         const over = ceiling.projectedDays + additional - INTERIM_CEILING_DAYS
         throw new ActionError(
@@ -207,11 +186,14 @@ export const updateContract = firmAction({
       }
     }
 
+    const classification = await resolveClassification(tx, input)
+
     await tx.contract.update({
       where: { id: existing.id },
       data: {
         employeeId: employee.id,
         clientId,
+        ...classification,
         type: input.type,
         startDate,
         endDate,
@@ -260,7 +242,7 @@ export const renewContract = firmAction({
       throw new ActionError("Ce contrat a déjà été renouvelé.")
     }
 
-    const ceiling = await ceilingFor(
+    const ceiling = await employeeCeiling(
       tx,
       ctx.firmId,
       source.employeeId,
@@ -291,6 +273,10 @@ export const renewContract = firmAction({
         renewedFromId: source.id,
         alertThreshold: source.alertThreshold,
         isAutoRenewal: source.isAutoRenewal,
+        // Same job, same grid: the classification follows the renewal.
+        conventionName: source.conventionName,
+        categoryName: source.categoryName,
+        conventionCategoryId: source.conventionCategoryId,
         position: source.position,
         salary: source.salary,
         workingHours: source.workingHours,

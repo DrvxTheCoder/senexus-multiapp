@@ -3,6 +3,7 @@ import "server-only"
 import { db } from "@/lib/db"
 import type { FirmContext } from "@/server/auth/require-firm-access"
 import { computeCeiling, type CeilingResult } from "@/server/domain/interim-ceiling"
+import { CONTRACT_CLASSIFICATION_SELECT } from "@/server/queries/conventions"
 
 /**
  * Everything the employee record shows, in one place.
@@ -83,6 +84,7 @@ export async function getEmployeeRecord(employeeId: string, ctx: FirmContext) {
         notes: true,
         terminationReason: true,
         terminationDate: true,
+        ...CONTRACT_CLASSIFICATION_SELECT,
         client: { select: { id: true, name: true } },
         // The signed original, when one is linked. Selected here so the card
         // can offer a preview without a second round trip.

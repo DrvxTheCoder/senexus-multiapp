@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest"
 
 import {
   INTERIM_CEILING_DAYS,
+  addedDays,
   computeCeiling,
   renewalWouldBreach,
   unionDays,
@@ -219,5 +220,27 @@ describe("a naive sum of spans is not the legal cumulation", () => {
     expect(ceiling.usedDays).toBeGreaterThan(INTERIM_CEILING_DAYS)
     expect(ceiling.tone).toBe("alert")
     expect(ceiling.remainingDays).toBe(0)
+  })
+})
+
+describe("addedDays", () => {
+  const running = [
+    { startDate: d("2026-01-03"), endDate: d("2027-06-22"), type: "INTERIM" as const },
+  ]
+
+  it("counts a contract written inside a running one as adding nothing", () => {
+    expect(addedDays(running, { start: d("2026-12-16"), end: d("2027-03-15") }, NOW)).toBe(0)
+  })
+
+  it("counts only the days past the running contract", () => {
+    expect(addedDays(running, { start: d("2027-06-01"), end: d("2027-07-31") }, NOW)).toBe(39)
+  })
+
+  it("counts the whole span when nothing is shared, and ignores other types", () => {
+    const mixed = [
+      ...running,
+      { startDate: d("2027-07-01"), endDate: d("2027-12-31"), type: "CDD" as const },
+    ]
+    expect(addedDays(mixed, { start: d("2027-07-01"), end: d("2027-07-31") }, NOW)).toBe(31)
   })
 })

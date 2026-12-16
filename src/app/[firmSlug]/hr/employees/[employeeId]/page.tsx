@@ -201,6 +201,9 @@ export default async function EmployeePage({
       ) + 1
     ),
     position: contract.position,
+    conventionName: contract.conventionName,
+    categoryName: contract.categoryName,
+    conventionCategoryId: contract.conventionCategory?.id ?? null,
     salary: contract.salary === null ? null : Number(contract.salary),
     workingHours: contract.workingHours,
     trialPeriodEnd: contract.trialPeriodEnd,
@@ -252,6 +255,11 @@ export default async function EmployeePage({
     netSalary:
       employee.netSalary === null ? "" : String(Math.round(Number(employee.netSalary))),
     contractEndDate: toInput(employee.contractEndDate),
+    // The dialog's "Répercuter sur le contrat actif" writes the classification
+    // to the current contract, so that is where it is read from.
+    conventionName: record.current?.conventionName ?? "",
+    categoryName: record.current?.categoryName ?? "",
+    conventionCategoryId: record.current?.conventionCategory?.id ?? "",
   }
 
   return (

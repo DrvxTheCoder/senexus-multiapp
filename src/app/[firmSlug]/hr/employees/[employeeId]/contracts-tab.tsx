@@ -26,6 +26,7 @@ import { InlineSelect } from "@/components/forms/controls"
 import { useAction } from "@/components/forms/use-action"
 import { Panel } from "@/components/panel"
 import { StatusPill, TagCode } from "@/components/primitives"
+import { classificationSummary } from "@/lib/conventions"
 import { formatCurrency, formatDate, formatDays, formatNumber } from "@/lib/format"
 import { linkContractDocument } from "@/server/actions/contract-crud"
 import { cn } from "@/lib/utils"
@@ -53,6 +54,11 @@ export type ContractCard = {
   endDate: Date | null
   days: number
   position: string | null
+  /** Free text, as entered or as read from the reference grid. */
+  conventionName: string | null
+  categoryName: string | null
+  /** Set when the category was picked from the reference grid. */
+  conventionCategoryId: string | null
   salary: number | null
   workingHours: number | null
   trialPeriodEnd: Date | null
@@ -171,6 +177,9 @@ export function ContractsTab({
                       startDate: toInput(contract.startDate),
                       endDate: toInput(contract.endDate),
                       clientId: contract.client?.id ?? "",
+                      conventionName: contract.conventionName ?? "",
+                      categoryName: contract.categoryName ?? "",
+                      conventionCategoryId: contract.conventionCategoryId ?? "",
                       position: contract.position ?? "",
                       salary:
                         contract.salary === null
@@ -295,6 +304,9 @@ function ContractRowCard({
           <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[12px] text-ink-3">
             {contract.position ? <span>{contract.position}</span> : null}
             {contract.client ? <span>· {contract.client.name}</span> : null}
+            {contract.categoryName || contract.conventionName ? (
+              <span>· {classificationSummary(contract)}</span>
+            ) : null}
             <span className={contract.isVise ? "text-ok" : "text-signal"}>
               ·{" "}
               {contract.isVise

@@ -69,6 +69,21 @@ const optionalText = (max = 200) =>
 
 const firmScoped = { firmSlug: z.string().min(1) }
 
+/**
+ * A contract's convention collective and category.
+ *
+ * Never required, and never limited to the catalogue: the catalogue helps
+ * input, it does not decide what a firm may write. The names are what is
+ * stored; the id, when the category came from the catalogue, only links the
+ * row so its minimum salary can be shown. The server re-reads the names from
+ * the catalogue when an id is sent (see `resolveClassification`).
+ */
+export const classificationFields = {
+  conventionName: optionalText(160),
+  categoryName: optionalText(160),
+  conventionCategoryId: z.string().trim().max(300).or(z.literal("")).optional(),
+}
+
 /* ==========================================================================
  * Employees
  * ========================================================================== */
@@ -147,6 +162,13 @@ export const CONTRACT_TYPES = [
   "PRESTATION",
 ] as const
 
+/** Types that end by nature, and so must be created with an end date. */
+export const FIXED_TERM_TYPES: readonly (typeof CONTRACT_TYPES)[number][] = [
+  "INTERIM",
+  "CDD",
+  "STAGE",
+]
+
 /** Step 1 of the wizard: who the person is. */
 export const employeePersonalSchema = z.object({
   firstName: z.string().trim().min(1, "Le prénom est requis.").max(80),
@@ -201,10 +223,11 @@ export const createEmployeeSchema = z
     ...employeeProfessionalSchema.shape,
     /**
      * Creating an employee creates their first contract in the same
-     * transaction — the legacy rule, kept. This is the only field of that
-     * contract the wizard asks for; everything else is derived.
+     * transaction — the legacy rule, kept. The wizard asks for its type and
+     * its classification; everything else is derived from the record.
      */
     contractType: z.enum(CONTRACT_TYPES),
+    ...classificationFields,
   })
   .refine(
     (values) =>
@@ -212,6 +235,22 @@ export const createEmployeeSchema = z
     {
       message: "La fin de contrat ne peut pas précéder l'embauche.",
       path: ["contractEndDate"],
+    }
+  )
+  // The first contract is a new contract: same two rules as `createContractSchema`.
+  .refine(
+    (values) =>
+      !FIXED_TERM_TYPES.includes(values.contractType) || Boolean(values.contractEndDate),
+    {
+      message: "Choisissez une durée : ce type de contrat a une date de fin.",
+      path: ["contractEndDate"],
+    }
+  )
+  .refine(
+    (values) => values.contractType !== "INTERIM" || Boolean(values.assignedClientId),
+    {
+      message: "Le client est obligatoire pour un intérim.",
+      path: ["assignedClientId"],
     }
   )
 
@@ -225,6 +264,11 @@ export const updateEmployeeSchema = z.object({
    * did it silently. This says explicitly whether the contract follows.
    */
   syncActiveContract: z.boolean().optional(),
+  /**
+   * The classification, written to the record's `category` label and, with
+   * `syncActiveContract`, to the active contract. Empty leaves both alone.
+   */
+  ...classificationFields,
 })
 
 /**
@@ -315,6 +359,7 @@ const contractBaseSchema = z.object({
   startDate: dateField,
   endDate: optionalDateField,
   clientId: z.string().or(z.literal("")).optional(),
+  ...classificationFields,
   position: optionalText(120),
   salary: amountField.optional(),
   workingHours: z
@@ -355,10 +400,34 @@ const orderChecks = <T extends z.ZodType<{
       }
     )
 
+/**
+ * Rules for a **new** contract only.
+ *
+ * A fixed-term type needs its end (the ceiling and the expiry alerts are
+ * computed from it), and an interim contract needs the client it places the
+ * worker with — the « entreprise utilisatrice » that makes it an intérim at
+ * all. Edits are not held to them: contracts written before these rules may
+ * lack either, and changing their notes must not force a data cleanup.
+ */
+const creationChecks = <T extends z.ZodType<{
+  type: (typeof CONTRACT_TYPES)[number]
+  endDate?: string
+  clientId?: string
+}>>(schema: T) =>
+  schema
+    .refine((values) => !FIXED_TERM_TYPES.includes(values.type) || Boolean(values.endDate), {
+      message: "Choisissez une durée : ce type de contrat a une date de fin.",
+      path: ["endDate"],
+    })
+    .refine((values) => values.type !== "INTERIM" || Boolean(values.clientId), {
+      message: "Le client est obligatoire pour un intérim.",
+      path: ["clientId"],
+    })
+
 export const contractFormSchema = orderChecks(contractBaseSchema)
 
-export const createContractSchema = orderChecks(
-  contractBaseSchema.extend(firmScoped)
+export const createContractSchema = creationChecks(
+  orderChecks(contractBaseSchema.extend(firmScoped))
 )
 
 export const updateContractSchema = orderChecks(

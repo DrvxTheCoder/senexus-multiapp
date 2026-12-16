@@ -20,6 +20,7 @@ import {
   type DuplicateCandidate,
 } from "@/server/domain/csv-import"
 import { nextMatriculeWithRetry } from "@/server/domain/matricule"
+import { resolveClassification } from "@/server/queries/conventions"
 
 /**
  * Employee writes.
@@ -102,6 +103,10 @@ export const createEmployee = firmAction({
     const hireDate = toDate(input.hireDate)
     const contractEndDate = toOptionalDate(input.contractEndDate)
 
+    // The first contract's convention and category. The record keeps the
+    // category as its `category` label, which every existing screen shows.
+    const classification = await resolveClassification(tx, input)
+
     // Generated inside this transaction and retried on the unique violation:
     // two people onboarding at the same moment both get a valid number.
     const employee = await nextMatriculeWithRetry(
@@ -128,7 +133,7 @@ export const createEmployee = firmAction({
             photoUrl: orNull(input.photoUrl),
             hireDate,
             jobTitle: orNull(input.jobTitle),
-            category: orNull(input.category),
+            category: classification.categoryName ?? orNull(input.category),
             departmentId,
             assignedClientId: clientId,
             status: input.status,
@@ -145,6 +150,7 @@ export const createEmployee = firmAction({
         firmId: ctx.firmId,
         employeeId: employee.id,
         clientId,
+        ...classification,
         type: input.contractType,
         status: "ACTIVE",
         startDate: hireDate,
@@ -207,6 +213,14 @@ export const updateEmployee = firmAction({
     const hireDate = toDate(input.hireDate)
     const contractEndDate = toOptionalDate(input.contractEndDate)
 
+    // Empty means "not touched": a legacy free-text category stays as it was.
+    const classified = Boolean(
+      input.conventionCategoryId?.trim() ||
+        input.conventionName?.trim() ||
+        input.categoryName?.trim()
+    )
+    const classification = classified ? await resolveClassification(tx, input) : null
+
     await tx.employee.update({
       where: { id: existing.id },
       data: {
@@ -226,7 +240,7 @@ export const updateEmployee = firmAction({
         photoUrl: orNull(input.photoUrl),
         hireDate,
         jobTitle: orNull(input.jobTitle),
-        category: orNull(input.category),
+        category: classification?.categoryName ?? orNull(input.category),
         departmentId,
         assignedClientId: clientId,
         status: input.status,
@@ -256,6 +270,7 @@ export const updateEmployee = firmAction({
             salary: input.netSalary ?? null,
             clientId,
             endDate: contractEndDate,
+            ...(classification ?? {}),
           },
         })
         syncedContractId = active.id

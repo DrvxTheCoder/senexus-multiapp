@@ -15,10 +15,16 @@ import type { ContractType } from "@prisma/client"
  * here, each of which is one edit away from being changed.
  */
 
-export const INTERIM_CEILING_DAYS = 730
+import {
+  INTERIM_CEILING_DAYS,
+  INTERIM_WARNING_DAYS,
+  unionDays,
+} from "@/lib/interim-ceiling-rule"
 
-/** The band at which the meter turns ochre. 85% of the ceiling. */
-export const INTERIM_WARNING_DAYS = Math.round(INTERIM_CEILING_DAYS * 0.85)
+// The figures and the day counting live in one client-safe file, shared with
+// the contract form; re-exported so server callers keep importing the rule
+// from here.
+export { INTERIM_CEILING_DAYS, INTERIM_WARNING_DAYS, unionDays }
 
 /**
  * Only interim employment accumulates against the ceiling (Q3). Everything
@@ -49,55 +55,6 @@ export type CeilingResult = {
   /** Ceiling minus projectedDays. Negative when a renewal would breach. */
   projectedRemainingDays: number
   tone: "brand" | "signal" | "alert"
-}
-
-const DAY = 86_400_000
-
-function toUtcDay(date: Date): number {
-  return Date.UTC(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate())
-}
-
-/**
- * Total distinct days covered by a set of periods.
- *
- * Overlapping contracts are counted **once** (Q2): a naive sum of spans would
- * inflate the total and block renewals that are in fact lawful. Gaps between
- * contracts contribute nothing.
- *
- * Both bounds are inclusive, because a contract running from the 1st to the
- * 1st is one worked day, not zero.
- */
-export function unionDays(
-  periods: { start: Date; end: Date }[]
-): number {
-  if (periods.length === 0) return 0
-
-  const ranges = periods
-    .map(({ start, end }) => ({ start: toUtcDay(start), end: toUtcDay(end) }))
-    .filter((range) => range.end >= range.start)
-    .sort((a, b) => a.start - b.start)
-
-  if (ranges.length === 0) return 0
-
-  let total = 0
-  let currentStart = ranges[0].start
-  let currentEnd = ranges[0].end
-
-  for (let i = 1; i < ranges.length; i += 1) {
-    const range = ranges[i]
-    // Adjacent days (end + 1 === next start) merge into one run rather than
-    // being double counted at the boundary.
-    if (range.start <= currentEnd + DAY) {
-      currentEnd = Math.max(currentEnd, range.end)
-    } else {
-      total += (currentEnd - currentStart) / DAY + 1
-      currentStart = range.start
-      currentEnd = range.end
-    }
-  }
-
-  total += (currentEnd - currentStart) / DAY + 1
-  return total
 }
 
 /**
@@ -154,6 +111,37 @@ export function computeCeiling(
     projectedRemainingDays: INTERIM_CEILING_DAYS - projectedDays,
     tone: toneFor(usedDays),
   }
+}
+
+/**
+ * The interim periods that count, as `computeCeiling` counts them: interim
+ * contracts only, a missing end read as "still running" (today).
+ */
+export function contractedPeriods(
+  periods: CeilingPeriod[],
+  now: Date = new Date()
+): { start: Date; end: Date }[] {
+  return periods
+    .filter((period) => countsTowardCeiling(period.type))
+    .map((period) => ({ start: period.startDate, end: period.endDate ?? now }))
+}
+
+/**
+ * Days a proposed interim period adds to what is already contracted.
+ *
+ * Days it shares with contracts already signed are not added again (Q2): a
+ * contract written inside one that is still running adds nothing, and one that
+ * overlaps the tail of another adds only the days past it. This, not the
+ * proposal's length, is what `renewalWouldBreach` must be asked about —
+ * otherwise an overlap is counted twice and a lawful contract is refused.
+ */
+export function addedDays(
+  periods: CeilingPeriod[],
+  proposed: { start: Date; end: Date },
+  now: Date = new Date()
+): number {
+  const contracted = contractedPeriods(periods, now)
+  return unionDays([...contracted, proposed]) - unionDays(contracted)
 }
 
 export function toneFor(usedDays: number): "brand" | "signal" | "alert" {

@@ -1,0 +1,4840 @@
+[
+ {
+  "id": "banques-et-etablissements-financiers-2023",
+  "name": "Banques et établissements financiers",
+  "year": 2023,
+  "sector": "Activités financières, banque, assurance",
+  "cats": [
+   [
+    "Cadres",
+    "Classe 5",
+    158465,
+    914
+   ],
+   [
+    "Cadres",
+    "Classe 6",
+    177856,
+    1026
+   ],
+   [
+    "Cadres",
+    "Classe 7",
+    198885,
+    1147
+   ],
+   [
+    "Cadres",
+    "Classe 8",
+    214957,
+    1240
+   ],
+   [
+    "Employés",
+    "1",
+    78852,
+    455
+   ],
+   [
+    "Employés",
+    "2",
+    90076,
+    520
+   ],
+   [
+    "Employés",
+    "3",
+    100293,
+    579
+   ],
+   [
+    "Employés",
+    "4",
+    104185,
+    601
+   ],
+   [
+    "Employés",
+    "5",
+    106113,
+    612
+   ],
+   [
+    "Employés",
+    "6",
+    113789,
+    656
+   ],
+   [
+    "Employés",
+    "7",
+    127430,
+    735
+   ],
+   [
+    "Employés supérieurs",
+    "Classe I",
+    127625,
+    736
+   ],
+   [
+    "Employés supérieurs",
+    "Classe II",
+    129606,
+    748
+   ],
+   [
+    "Employés supérieurs",
+    "Classe III",
+    131166,
+    757
+   ],
+   [
+    "Employés supérieurs",
+    "Classe IV",
+    142960,
+    825
+   ]
+  ]
+ },
+ {
+  "id": "societes-d-assurances-2023",
+  "name": "Sociétés d'assurances",
+  "year": 2023,
+  "sector": "Activités financières, banque, assurance",
+  "cats": [
+   [
+    "Cadres",
+    "Classe V",
+    158466,
+    914
+   ],
+   [
+    "Cadres",
+    "Classe VI",
+    178926,
+    1032
+   ],
+   [
+    "Cadres",
+    "Classe VII",
+    200132,
+    1155
+   ],
+   [
+    "Cadres",
+    "Classe VIII",
+    217240,
+    1253
+   ],
+   [
+    "Employés",
+    "1",
+    81215,
+    469
+   ],
+   [
+    "Employés",
+    "2",
+    85525,
+    493
+   ],
+   [
+    "Employés",
+    "3",
+    94492,
+    545
+   ],
+   [
+    "Employés",
+    "4",
+    98159,
+    566
+   ],
+   [
+    "Employés",
+    "5",
+    99975,
+    577
+   ],
+   [
+    "Employés",
+    "6",
+    107289,
+    619
+   ],
+   [
+    "Employés",
+    "7",
+    121119,
+    699
+   ],
+   [
+    "Employés supérieurs",
+    "Classe I",
+    128641,
+    742
+   ],
+   [
+    "Employés supérieurs",
+    "Classe II",
+    133274,
+    769
+   ],
+   [
+    "Employés supérieurs",
+    "Classe III",
+    133872,
+    772
+   ],
+   [
+    "Employés supérieurs",
+    "Classe IV",
+    144458,
+    833
+   ]
+  ]
+ },
+ {
+  "id": "systemes-financiers-decentralises-2023",
+  "name": "Systèmes financiers décentralisés",
+  "year": 2023,
+  "sector": "Activités financières, banque, assurance",
+  "cats": [
+   [
+    "Travailleurs",
+    "Classe I Cat 1",
+    68736,
+    397
+   ],
+   [
+    "Travailleurs",
+    "Classe I Cat 2",
+    72543,
+    419
+   ],
+   [
+    "Travailleurs",
+    "Classe II Cat 1",
+    73012,
+    421
+   ],
+   [
+    "Travailleurs",
+    "Classe III Cat 1",
+    91600,
+    528
+   ],
+   [
+    "Travailleurs",
+    "Classe III Cat 2",
+    102534,
+    592
+   ],
+   [
+    "Travailleurs",
+    "Classe III Cat 3",
+    107578,
+    621
+   ],
+   [
+    "Travailleurs",
+    "Classe IV Cat 1",
+    110160,
+    636
+   ],
+   [
+    "Travailleurs",
+    "Classe IV Cat 2",
+    117370,
+    677
+   ],
+   [
+    "Travailleurs",
+    "Classe V Cat 1",
+    120714,
+    696
+   ],
+   [
+    "Travailleurs",
+    "Classe V Cat 2",
+    127403,
+    735
+   ],
+   [
+    "Travailleurs",
+    "Classe VI Cat 1",
+    135600,
+    782
+   ],
+   [
+    "Travailleurs",
+    "Classe VI Cat 2",
+    151056,
+    871
+   ],
+   [
+    "Travailleurs",
+    "Classe VII Cat 1",
+    167357,
+    966
+   ],
+   [
+    "Travailleurs",
+    "Classe VII Cat 2",
+    187615,
+    1082
+   ],
+   [
+    "Travailleurs",
+    "Classe VII Cat 3",
+    199644,
+    1152
+   ]
+  ]
+ },
+ {
+  "id": "marins-pecheurs-industriels-2023",
+  "name": "Marins pêcheurs industriels",
+  "year": 2023,
+  "sector": "Agriculture, sylviculture, pêche, aquaculture",
+  "cats": [
+   [
+    "Marin pêcheur",
+    "1",
+    71698,
+    414
+   ],
+   [
+    "Marin pêcheur",
+    "2",
+    74875,
+    432
+   ],
+   [
+    "Marin pêcheur",
+    "3",
+    75700,
+    437
+   ],
+   [
+    "Marin pêcheur",
+    "4",
+    81659,
+    471
+   ],
+   [
+    "Marin pêcheur",
+    "5",
+    86024,
+    496
+   ],
+   [
+    "Marin pêcheur",
+    "6",
+    94130,
+    543
+   ],
+   [
+    "Marin pêcheur",
+    "7",
+    96507,
+    557
+   ],
+   [
+    "Marin pêcheur",
+    "C1",
+    140867,
+    813
+   ],
+   [
+    "Marin pêcheur",
+    "C2",
+    156713,
+    904
+   ],
+   [
+    "Marin pêcheur",
+    "M1",
+    97507,
+    563
+   ],
+   [
+    "Marin pêcheur",
+    "M2",
+    113404,
+    654
+   ],
+   [
+    "Marin pêcheur",
+    "M3",
+    125481,
+    724
+   ]
+  ]
+ },
+ {
+  "id": "professions-agricoles-et-assimilees",
+  "name": "Professions agricoles et assimilées",
+  "year": null,
+  "sector": "Agriculture, sylviculture, pêche, aquaculture",
+  "cats": [
+   [
+    "Chauffeurs",
+    "A",
+    80479,
+    464
+   ],
+   [
+    "D. cadres, ingénieurs, agents de maîtrise, technicien et assimilés",
+    "AM 1",
+    95053,
+    548
+   ],
+   [
+    "D. cadres, ingénieurs, agents de maîtrise, technicien et assimilés",
+    "AM 2",
+    106415,
+    614
+   ],
+   [
+    "D. cadres, ingénieurs, agents de maîtrise, technicien et assimilés",
+    "AM 3",
+    124263,
+    717
+   ],
+   [
+    "D. cadres, ingénieurs, agents de maîtrise, technicien et assimilés",
+    "AM 4",
+    130826,
+    755
+   ],
+   [
+    "D. cadres, ingénieurs, agents de maîtrise, technicien et assimilés",
+    "C 1",
+    148164,
+    855
+   ],
+   [
+    "Employés",
+    "1ème Catégorie",
+    62078,
+    358
+   ],
+   [
+    "Employés",
+    "2ème Catégorie",
+    68285,
+    394
+   ],
+   [
+    "Employés",
+    "3ème Catégorie",
+    75114,
+    433
+   ],
+   [
+    "Employés",
+    "4ème Catégorie",
+    82625,
+    477
+   ],
+   [
+    "Employés",
+    "5ème Catégorie",
+    89235,
+    515
+   ],
+   [
+    "Employés",
+    "6ème Catégorie",
+    96374,
+    556
+   ],
+   [
+    "Employés",
+    "7ème Catégorie",
+    104084,
+    600
+   ],
+   [
+    "Ouvriers",
+    "1ere Catégorie",
+    61585,
+    355
+   ],
+   [
+    "Ouvriers",
+    "2ème Catégorie",
+    67744,
+    391
+   ],
+   [
+    "Ouvriers",
+    "3ème Catégorie",
+    74518,
+    430
+   ],
+   [
+    "Ouvriers",
+    "4ème Catégorie",
+    81970,
+    473
+   ],
+   [
+    "Ouvriers",
+    "5ème Catégorie",
+    88527,
+    511
+   ],
+   [
+    "Ouvriers",
+    "6ème Catégorie",
+    95609,
+    552
+   ],
+   [
+    "Ouvriers",
+    "7ème Catégorie",
+    118804,
+    685
+   ]
+  ]
+ },
+ {
+  "id": "commerce-2023",
+  "name": "Commerce",
+  "year": 2023,
+  "sector": "Commerce de détail, Commerce de gros",
+  "cats": [
+   [
+    "Agents de direction",
+    "10 A",
+    141024,
+    814
+   ],
+   [
+    "Agents de direction",
+    "10 B",
+    157097,
+    906
+   ],
+   [
+    "Agents de direction",
+    "10 C",
+    174049,
+    1004
+   ],
+   [
+    "Chefs de service",
+    "9 A",
+    125543,
+    724
+   ],
+   [
+    "Chefs de service",
+    "9 B",
+    132498,
+    764
+   ],
+   [
+    "Directeurs généraux",
+    "11",
+    195119,
+    1126
+   ],
+   [
+    "Employés",
+    "1A",
+    70706,
+    408
+   ],
+   [
+    "Employés",
+    "1B",
+    74870,
+    432
+   ],
+   [
+    "Employés",
+    "2",
+    75361,
+    435
+   ],
+   [
+    "Employés",
+    "3",
+    77940,
+    450
+   ],
+   [
+    "Employés",
+    "4",
+    82272,
+    475
+   ],
+   [
+    "Employés",
+    "5",
+    89244,
+    515
+   ],
+   [
+    "Employés",
+    "6",
+    93790,
+    541
+   ],
+   [
+    "Employés supérieurs, techniciens assimilés",
+    "7 A",
+    105342,
+    608
+   ],
+   [
+    "Employés supérieurs, techniciens assimilés",
+    "7 B",
+    113984,
+    658
+   ],
+   [
+    "Employés supérieurs, techniciens assimilés",
+    "8 A",
+    115718,
+    668
+   ],
+   [
+    "Employés supérieurs, techniciens assimilés",
+    "8 B",
+    123484,
+    712
+   ],
+   [
+    "Employés supérieurs, techniciens assimilés",
+    "8 C",
+    124255,
+    717
+   ]
+  ]
+ },
+ {
+  "id": "batiments-et-travaux-publics-2023",
+  "name": "Bâtiments et travaux publics",
+  "year": 2023,
+  "sector": "Construction, bureaux-conseil d'études",
+  "cats": [
+   [
+    "Agents de maîtrise - techniciens et assimilés",
+    "AM 1",
+    97615,
+    563
+   ],
+   [
+    "Agents de maîtrise - techniciens et assimilés",
+    "AM 3",
+    125290,
+    723
+   ],
+   [
+    "Agents de maîtrise - techniciens et assimilés",
+    "AM 4",
+    138614,
+    800
+   ],
+   [
+    "Agents de maîtrise - techniciens et assimilés",
+    "AM 5",
+    139645,
+    806
+   ],
+   [
+    "Employés",
+    "1",
+    70697,
+    408
+   ],
+   [
+    "Employés",
+    "2",
+    73989,
+    427
+   ],
+   [
+    "Employés",
+    "3",
+    80642,
+    465
+   ],
+   [
+    "Employés",
+    "4",
+    82096,
+    474
+   ],
+   [
+    "Employés",
+    "5",
+    87564,
+    505
+   ],
+   [
+    "Employés",
+    "6",
+    90926,
+    525
+   ],
+   [
+    "Employés",
+    "7",
+    92861,
+    536
+   ],
+   [
+    "Employés",
+    "AM 2",
+    114034,
+    658
+   ],
+   [
+    "Ingénieurs - assimilés et cadres",
+    "P 4",
+    308589,
+    1780
+   ],
+   [
+    "Ingénieurs - assimilés et cadres",
+    "P 5",
+    348720,
+    2012
+   ],
+   [
+    "Ingénieurs - assimilés et cadres",
+    "P1 A",
+    142258,
+    821
+   ],
+   [
+    "Ingénieurs - assimilés et cadres",
+    "P1 B",
+    144873,
+    836
+   ],
+   [
+    "Ingénieurs - assimilés et cadres",
+    "P2 A",
+    158139,
+    912
+   ],
+   [
+    "Ingénieurs - assimilés et cadres",
+    "P2 B",
+    178013,
+    1027
+   ],
+   [
+    "Ingénieurs - assimilés et cadres",
+    "P3 A",
+    189340,
+    1092
+   ],
+   [
+    "Ingénieurs - assimilés et cadres",
+    "P3 B",
+    268840,
+    1551
+   ],
+   [
+    "Ouvriers",
+    "1",
+    72085,
+    416
+   ],
+   [
+    "Ouvriers",
+    "2",
+    72425,
+    418
+   ],
+   [
+    "Ouvriers",
+    "3",
+    77873,
+    449
+   ],
+   [
+    "Ouvriers",
+    "4 A",
+    80022,
+    462
+   ],
+   [
+    "Ouvriers",
+    "4 B",
+    82171,
+    474
+   ],
+   [
+    "Ouvriers",
+    "5 A",
+    83171,
+    480
+   ],
+   [
+    "Ouvriers",
+    "5 B",
+    86557,
+    499
+   ],
+   [
+    "Ouvriers",
+    "6 A",
+    86814,
+    501
+   ],
+   [
+    "Ouvriers",
+    "6 B",
+    96511,
+    557
+   ],
+   [
+    "Ouvriers",
+    "7 A",
+    112649,
+    650
+   ],
+   [
+    "Ouvriers",
+    "7 B",
+    123157,
+    711
+   ]
+  ]
+ },
+ {
+  "id": "nettoiement-2023",
+  "name": "Nettoiement",
+  "year": 2023,
+  "sector": "Enquêtes et sécurité, activités de nettoyage, travaux ménagers",
+  "cats": [
+   [
+    "Agents de maîtrise-techniciens et assimilés",
+    "M1",
+    105570,
+    609
+   ],
+   [
+    "Agents de maîtrise-techniciens et assimilés",
+    "M2",
+    116100,
+    670
+   ],
+   [
+    "Agents de maîtrise-techniciens et assimilés",
+    "M3",
+    122834,
+    709
+   ],
+   [
+    "Agents de maîtrise-techniciens et assimilés",
+    "M4",
+    131717,
+    760
+   ],
+   [
+    "Cadres, ingénieurs et assimilés",
+    "C 1",
+    135272,
+    780
+   ],
+   [
+    "Cadres, ingénieurs et assimilés",
+    "C 2",
+    138827,
+    801
+   ],
+   [
+    "Cadres, ingénieurs et assimilés",
+    "C 3",
+    146398,
+    845
+   ],
+   [
+    "Cadres, ingénieurs et assimilés",
+    "C 4",
+    155425,
+    897
+   ],
+   [
+    "Employés",
+    "1ère E1",
+    70707,
+    408
+   ],
+   [
+    "Employés",
+    "2e E2",
+    75697,
+    437
+   ],
+   [
+    "Employés",
+    "3e E3",
+    83810,
+    484
+   ],
+   [
+    "Employés",
+    "4e E4",
+    89615,
+    517
+   ],
+   [
+    "Employés",
+    "5e E5",
+    96170,
+    555
+   ],
+   [
+    "Employés",
+    "6e E6",
+    101412,
+    585
+   ],
+   [
+    "Ouvriers",
+    "1ère MO",
+    70235,
+    405
+   ],
+   [
+    "Ouvriers",
+    "2e MS",
+    75623,
+    436
+   ],
+   [
+    "Ouvriers",
+    "3e OS1",
+    82819,
+    478
+   ],
+   [
+    "Ouvriers",
+    "4e OS2",
+    87657,
+    506
+   ],
+   [
+    "Ouvriers",
+    "6e OHQ",
+    87657,
+    506
+   ]
+  ]
+ },
+ {
+  "id": "securite-privee-2023",
+  "name": "Sécurité privée",
+  "year": 2023,
+  "sector": "Enquêtes et sécurité, activités de nettoyage, travaux ménagers",
+  "cats": [
+   [
+    "Travailleurs",
+    "Classe I Cat. 1",
+    74870,
+    432
+   ],
+   [
+    "Travailleurs",
+    "Classe I Cat. 2 éch. A",
+    75361,
+    435
+   ],
+   [
+    "Travailleurs",
+    "Classe I Cat. 2 éch. B",
+    76461,
+    441
+   ],
+   [
+    "Travailleurs",
+    "Classe I Cat. 2 éch. C",
+    77561,
+    447
+   ],
+   [
+    "Travailleurs",
+    "Classe I Cat. 3 éch. A",
+    77840,
+    449
+   ],
+   [
+    "Travailleurs",
+    "Classe I Cat. 3 éch. B",
+    78940,
+    455
+   ],
+   [
+    "Travailleurs",
+    "Classe I Cat. 3 éch. C",
+    80040,
+    462
+   ],
+   [
+    "Travailleurs",
+    "Classe II Cat. 4 éch. A",
+    82272,
+    475
+   ],
+   [
+    "Travailleurs",
+    "Classe II Cat. 4 éch. B",
+    83050,
+    479
+   ],
+   [
+    "Travailleurs",
+    "Classe II Cat. 4 éch. C",
+    84150,
+    485
+   ],
+   [
+    "Travailleurs",
+    "Classe II Cat. 5 éch. A",
+    89244,
+    515
+   ],
+   [
+    "Travailleurs",
+    "Classe II Cat. 5 éch. B",
+    90324,
+    521
+   ],
+   [
+    "Travailleurs",
+    "Classe II Cat. 5 éch. C",
+    91404,
+    527
+   ],
+   [
+    "Travailleurs",
+    "Classe II Cat. 6 éch. A",
+    93790,
+    541
+   ],
+   [
+    "Travailleurs",
+    "Classe II Cat. 6 éch. B",
+    95494,
+    551
+   ],
+   [
+    "Travailleurs",
+    "Classe II Cat. 6 éch. C",
+    97200,
+    561
+   ],
+   [
+    "Travailleurs",
+    "Classe III Cat. 7 éch. A",
+    110160,
+    636
+   ],
+   [
+    "Travailleurs",
+    "Classe III Cat. 7 éch. B",
+    113984,
+    658
+   ],
+   [
+    "Travailleurs",
+    "Classe III Cat. 7 éch. C",
+    117342,
+    677
+   ],
+   [
+    "Travailleurs",
+    "Classe III Cat. 8 éch. A",
+    120960,
+    698
+   ],
+   [
+    "Travailleurs",
+    "Classe III Cat. 8 éch. B",
+    123660,
+    713
+   ],
+   [
+    "Travailleurs",
+    "Classe III Cat. 8 éch. C",
+    127440,
+    735
+   ],
+   [
+    "Travailleurs",
+    "Classe III Cat. 9 éch. A",
+    127050,
+    733
+   ],
+   [
+    "Travailleurs",
+    "Classe III Cat. 9 éch. B",
+    139650,
+    806
+   ],
+   [
+    "Travailleurs",
+    "Classe III Cat. 9 éch. C",
+    153300,
+    884
+   ],
+   [
+    "Travailleurs",
+    "Classe IV Cat. 10 éch. A",
+    168000,
+    969
+   ],
+   [
+    "Travailleurs",
+    "Classe IV Cat. 10 éch. B",
+    173250,
+    1000
+   ],
+   [
+    "Travailleurs",
+    "Classe IV Cat. 10 éch. C",
+    180600,
+    1042
+   ],
+   [
+    "Travailleurs",
+    "Classe IV Cat. 11 éch. A",
+    195119,
+    1126
+   ],
+   [
+    "Travailleurs",
+    "Classe IV Cat. 11 éch. B",
+    198450,
+    1145
+   ],
+   [
+    "Travailleurs",
+    "Classe IV Cat. 11 éch. C",
+    204750,
+    1181
+   ]
+  ]
+ },
+ {
+  "id": "industries-hotelieres-2023",
+  "name": "Industries hôtelières",
+  "year": 2023,
+  "sector": "Hospitalité, traiteurs, industrie du tourisme",
+  "cats": [
+   [
+    "Travailleurs",
+    "1",
+    70710,
+    408
+   ],
+   [
+    "Travailleurs",
+    "10 A",
+    131450,
+    758
+   ],
+   [
+    "Travailleurs",
+    "10 B",
+    144428,
+    833
+   ],
+   [
+    "Travailleurs",
+    "11 A",
+    158151,
+    912
+   ],
+   [
+    "Travailleurs",
+    "11 B",
+    176799,
+    1020
+   ],
+   [
+    "Travailleurs",
+    "2",
+    71729,
+    414
+   ],
+   [
+    "Travailleurs",
+    "3",
+    73008,
+    421
+   ],
+   [
+    "Travailleurs",
+    "4",
+    78210,
+    451
+   ],
+   [
+    "Travailleurs",
+    "5",
+    78890,
+    455
+   ],
+   [
+    "Travailleurs",
+    "6 A",
+    83646,
+    483
+   ],
+   [
+    "Travailleurs",
+    "6 B",
+    93503,
+    539
+   ],
+   [
+    "Travailleurs",
+    "7",
+    101204,
+    584
+   ],
+   [
+    "Travailleurs",
+    "8 A",
+    107477,
+    620
+   ],
+   [
+    "Travailleurs",
+    "8 B",
+    114015,
+    658
+   ],
+   [
+    "Travailleurs",
+    "9 A",
+    116089,
+    670
+   ],
+   [
+    "Travailleurs",
+    "9 B",
+    123769,
+    714
+   ]
+  ]
+ },
+ {
+  "id": "industrie-des-corps-gras-2023",
+  "name": "Industrie des corps gras",
+  "year": 2023,
+  "sector": "Industrie manufacturière",
+  "cats": [
+   [
+    "Agents de maîtrise - techniciens et assimilés",
+    "AM 1ER ECH.",
+    110496,
+    637
+   ],
+   [
+    "Agents de maîtrise - techniciens et assimilés",
+    "AM 2E ECH.",
+    114027,
+    658
+   ],
+   [
+    "Agents de maîtrise - techniciens et assimilés",
+    "AM 3E ECH.",
+    125270,
+    723
+   ],
+   [
+    "Agents de maîtrise - techniciens et assimilés",
+    "AM 4E ECH.",
+    138599,
+    800
+   ],
+   [
+    "Agents de maîtrise - techniciens et assimilés",
+    "AM 5E ECH.",
+    139751,
+    806
+   ],
+   [
+    "Agents de maîtrise - techniciens et assimilés",
+    "AM O.",
+    106899,
+    617
+   ],
+   [
+    "Employés",
+    "1",
+    70687,
+    408
+   ],
+   [
+    "Employés",
+    "2",
+    73995,
+    427
+   ],
+   [
+    "Employés",
+    "4",
+    84654,
+    488
+   ],
+   [
+    "Employés",
+    "5",
+    88495,
+    511
+   ],
+   [
+    "Employés",
+    "6",
+    93331,
+    538
+   ],
+   [
+    "Employés",
+    "7",
+    103335,
+    596
+   ],
+   [
+    "Ouvriers",
+    "1E M.O",
+    70709,
+    408
+   ],
+   [
+    "Ouvriers",
+    "2E M.S",
+    72424,
+    418
+   ],
+   [
+    "Ouvriers",
+    "3E O.S.1",
+    75911,
+    438
+   ],
+   [
+    "Ouvriers",
+    "4E O.S.2",
+    80148,
+    462
+   ],
+   [
+    "Ouvriers",
+    "5E O.P.1",
+    80164,
+    462
+   ],
+   [
+    "Ouvriers",
+    "6E O.P.2",
+    86446,
+    499
+   ],
+   [
+    "Ouvriers",
+    "7E O.P.3",
+    91929,
+    530
+   ]
+  ]
+ },
+ {
+  "id": "industries-alimentaires-2023",
+  "name": "Industries alimentaires",
+  "year": 2023,
+  "sector": "Industrie manufacturière",
+  "cats": [
+   [
+    "Agents de maîtrise - techniciens et assimilés",
+    "AM 0",
+    106899,
+    617
+   ],
+   [
+    "Agents de maîtrise - techniciens et assimilés",
+    "AM 1ER ECHELON",
+    110466,
+    637
+   ],
+   [
+    "Agents de maîtrise - techniciens et assimilés",
+    "AM 2E ECHELON",
+    114032,
+    658
+   ],
+   [
+    "Agents de maîtrise - techniciens et assimilés",
+    "AM 3E ECHELON",
+    125272,
+    723
+   ],
+   [
+    "Agents de maîtrise - techniciens et assimilés",
+    "AM 4E ECHELON",
+    138599,
+    800
+   ],
+   [
+    "Agents de maîtrise - techniciens et assimilés",
+    "AM 5E ECHELON",
+    139751,
+    806
+   ],
+   [
+    "Employés",
+    "1",
+    70684,
+    408
+   ],
+   [
+    "Employés",
+    "2",
+    73999,
+    427
+   ],
+   [
+    "Employés",
+    "3",
+    77469,
+    447
+   ],
+   [
+    "Employés",
+    "4",
+    84393,
+    487
+   ],
+   [
+    "Employés",
+    "5",
+    88491,
+    511
+   ],
+   [
+    "Employés",
+    "6",
+    93351,
+    539
+   ],
+   [
+    "Employés",
+    "7",
+    103333,
+    596
+   ],
+   [
+    "Ouvriers",
+    "1",
+    70709,
+    408
+   ],
+   [
+    "Ouvriers",
+    "2",
+    72425,
+    418
+   ],
+   [
+    "Ouvriers",
+    "3",
+    75910,
+    438
+   ],
+   [
+    "Ouvriers",
+    "4",
+    80148,
+    462
+   ],
+   [
+    "Ouvriers",
+    "5",
+    81148,
+    468
+   ],
+   [
+    "Ouvriers",
+    "6",
+    86260,
+    498
+   ],
+   [
+    "Ouvriers",
+    "7",
+    91928,
+    530
+   ]
+  ]
+ },
+ {
+  "id": "industries-de-la-confection-2023",
+  "name": "Industries de la confection",
+  "year": 2023,
+  "sector": "Industrie manufacturière",
+  "cats": [
+   [
+    "Agents de maîtrise - techniciens et assimilés",
+    "M.1",
+    110469,
+    637
+   ],
+   [
+    "Agents de maîtrise - techniciens et assimilés",
+    "M.2",
+    114030,
+    658
+   ],
+   [
+    "Agents de maîtrise - techniciens et assimilés",
+    "M.3",
+    125303,
+    723
+   ],
+   [
+    "Agents de maîtrise - techniciens et assimilés",
+    "M.4",
+    138612,
+    800
+   ],
+   [
+    "Agents de maîtrise - techniciens et assimilés",
+    "M.5",
+    139749,
+    806
+   ],
+   [
+    "Agents de maîtrise - techniciens et assimilés",
+    "M.O",
+    106909,
+    617
+   ],
+   [
+    "Cadres",
+    "P1.A",
+    140757,
+    812
+   ],
+   [
+    "Cadres",
+    "P1.B",
+    141765,
+    818
+   ],
+   [
+    "Cadres",
+    "P2.A",
+    142773,
+    824
+   ],
+   [
+    "Cadres",
+    "P2.B",
+    143781,
+    830
+   ],
+   [
+    "Cadres",
+    "P3.A",
+    152863,
+    882
+   ],
+   [
+    "Cadres",
+    "P3.B",
+    216091,
+    1247
+   ],
+   [
+    "Employés",
+    "1",
+    70686,
+    408
+   ],
+   [
+    "Employés",
+    "2",
+    73988,
+    427
+   ],
+   [
+    "Employés",
+    "3",
+    77469,
+    447
+   ],
+   [
+    "Employés",
+    "4",
+    84332,
+    487
+   ],
+   [
+    "Employés",
+    "5",
+    88511,
+    511
+   ],
+   [
+    "Employés",
+    "6",
+    93329,
+    538
+   ],
+   [
+    "Employés",
+    "7",
+    103348,
+    596
+   ],
+   [
+    "Ouvriers",
+    "1E M.O",
+    70709,
+    408
+   ],
+   [
+    "Ouvriers",
+    "2E M.S",
+    72425,
+    418
+   ],
+   [
+    "Ouvriers",
+    "3E O.S.1",
+    75888,
+    438
+   ],
+   [
+    "Ouvriers",
+    "4E O.S.2",
+    80159,
+    462
+   ],
+   [
+    "Ouvriers",
+    "5E O.P.1",
+    81159,
+    468
+   ],
+   [
+    "Ouvriers",
+    "6E O.P.2",
+    86444,
+    499
+   ],
+   [
+    "Ouvriers",
+    "7E O.P.3",
+    91928,
+    530
+   ]
+  ]
+ },
+ {
+  "id": "industries-de-la-mecanique-generale-2023",
+  "name": "Industries de la mécanique générale",
+  "year": 2023,
+  "sector": "Industrie manufacturière",
+  "cats": [
+   [
+    "Agents de maîtrise - techniciens et assimilés",
+    "M.0",
+    106949,
+    617
+   ],
+   [
+    "Agents de maîtrise - techniciens et assimilés",
+    "M.1",
+    110549,
+    638
+   ],
+   [
+    "Agents de maîtrise - techniciens et assimilés",
+    "M.2",
+    114150,
+    659
+   ],
+   [
+    "Agents de maîtrise - techniciens et assimilés",
+    "M.3",
+    125304,
+    723
+   ],
+   [
+    "Agents de maîtrise - techniciens et assimilés",
+    "M.4",
+    138614,
+    800
+   ],
+   [
+    "Agents de maîtrise - techniciens et assimilés",
+    "M.5",
+    139749,
+    806
+   ],
+   [
+    "Cadres - ingénieurs et assimilés",
+    "P1.A",
+    141774,
+    818
+   ],
+   [
+    "Cadres - ingénieurs et assimilés",
+    "P1.B",
+    143800,
+    830
+   ],
+   [
+    "Cadres - ingénieurs et assimilés",
+    "P2.A",
+    145825,
+    841
+   ],
+   [
+    "Cadres - ingénieurs et assimilés",
+    "P2.B",
+    147854,
+    853
+   ],
+   [
+    "Cadres - ingénieurs et assimilés",
+    "P3.A",
+    157214,
+    907
+   ],
+   [
+    "Cadres - ingénieurs et assimilés",
+    "P3.B",
+    222335,
+    1283
+   ],
+   [
+    "Employés",
+    "1",
+    70688,
+    408
+   ],
+   [
+    "Employés",
+    "2",
+    74001,
+    427
+   ],
+   [
+    "Employés",
+    "3",
+    77469,
+    447
+   ],
+   [
+    "Employés",
+    "4",
+    84335,
+    487
+   ],
+   [
+    "Employés",
+    "5",
+    88512,
+    511
+   ],
+   [
+    "Employés",
+    "6",
+    93333,
+    538
+   ],
+   [
+    "Employés",
+    "7",
+    103350,
+    596
+   ],
+   [
+    "Ouvriers",
+    "1ERE M.O",
+    70709,
+    408
+   ],
+   [
+    "Ouvriers",
+    "2E M.S",
+    72410,
+    418
+   ],
+   [
+    "Ouvriers",
+    "3E O.S1",
+    75910,
+    438
+   ],
+   [
+    "Ouvriers",
+    "4E O.S2",
+    80153,
+    462
+   ],
+   [
+    "Ouvriers",
+    "5E O.P1",
+    81153,
+    468
+   ],
+   [
+    "Ouvriers",
+    "6E O.P2",
+    86444,
+    499
+   ],
+   [
+    "Ouvriers",
+    "7E O.P3",
+    91928,
+    530
+   ]
+  ]
+ },
+ {
+  "id": "industries-textiles-2023",
+  "name": "Industries textiles",
+  "year": 2023,
+  "sector": "Industrie manufacturière",
+  "cats": [
+   [
+    "Agents de maîtrise",
+    "Chef d'atelier d'entretien",
+    116930,
+    675
+   ],
+   [
+    "Agents de maîtrise",
+    "Chef d'équipe",
+    107580,
+    621
+   ],
+   [
+    "Agents de maîtrise",
+    "Contremaître 1er Ech.",
+    111810,
+    645
+   ],
+   [
+    "Agents de maîtrise",
+    "Contremaître 2e Ech.",
+    112817,
+    651
+   ],
+   [
+    "Agents de maîtrise",
+    "Contremaître chef",
+    133602,
+    771
+   ],
+   [
+    "Cadres - ingénieurs et assimilés",
+    "P1 A",
+    137758,
+    795
+   ],
+   [
+    "Cadres - ingénieurs et assimilés",
+    "P1 B",
+    141914,
+    819
+   ],
+   [
+    "Cadres - ingénieurs et assimilés",
+    "P2 A",
+    146070,
+    843
+   ],
+   [
+    "Cadres - ingénieurs et assimilés",
+    "P2 B",
+    150227,
+    867
+   ],
+   [
+    "Cadres - ingénieurs et assimilés",
+    "P3",
+    228211,
+    1317
+   ],
+   [
+    "Employés",
+    "1",
+    70688,
+    408
+   ],
+   [
+    "Employés",
+    "2",
+    73987,
+    427
+   ],
+   [
+    "Employés",
+    "3",
+    77469,
+    447
+   ],
+   [
+    "Employés",
+    "4",
+    84335,
+    487
+   ],
+   [
+    "Employés",
+    "5",
+    88514,
+    511
+   ],
+   [
+    "Employés",
+    "6",
+    93333,
+    538
+   ],
+   [
+    "Employés",
+    "7",
+    103350,
+    596
+   ],
+   [
+    "Employés supérieurs",
+    "Chef d'atelier d'entretien Cat. 2",
+    118526,
+    684
+   ],
+   [
+    "Employés supérieurs",
+    "Contremaître 1er Ech.",
+    112631,
+    650
+   ],
+   [
+    "Ouvriers",
+    "1 A",
+    70709,
+    408
+   ],
+   [
+    "Ouvriers",
+    "1 B",
+    71042,
+    410
+   ],
+   [
+    "Ouvriers",
+    "2",
+    71042,
+    410
+   ],
+   [
+    "Ouvriers",
+    "3",
+    73226,
+    422
+   ],
+   [
+    "Ouvriers",
+    "4",
+    79421,
+    458
+   ],
+   [
+    "Ouvriers",
+    "5",
+    80421,
+    464
+   ],
+   [
+    "Ouvriers",
+    "6",
+    86439,
+    499
+   ]
+  ]
+ },
+ {
+  "id": "secteur-de-la-boulangerie-2023",
+  "name": "Secteur de la boulangerie",
+  "year": 2023,
+  "sector": "Industrie manufacturière",
+  "cats": [
+   [
+    "Agents de maîtrise, techniciens et assimilés",
+    "AM 1",
+    145800,
+    841
+   ],
+   [
+    "Agents de maîtrise, techniciens et assimilés",
+    "AM 2",
+    151200,
+    872
+   ],
+   [
+    "Cadres",
+    "P1",
+    157500,
+    909
+   ],
+   [
+    "Cadres",
+    "P2",
+    162750,
+    939
+   ],
+   [
+    "Cadres",
+    "P3",
+    168000,
+    969
+   ],
+   [
+    "Employés",
+    "3",
+    82500,
+    476
+   ],
+   [
+    "Employés",
+    "4",
+    99950,
+    577
+   ],
+   [
+    "Employés",
+    "5",
+    118800,
+    685
+   ],
+   [
+    "Employés",
+    "6",
+    129600,
+    748
+   ],
+   [
+    "Employés",
+    "7",
+    135000,
+    779
+   ],
+   [
+    "Ouvriers",
+    "3",
+    82473,
+    476
+   ],
+   [
+    "Ouvriers",
+    "4",
+    99550,
+    574
+   ],
+   [
+    "Ouvriers",
+    "5",
+    118800,
+    685
+   ],
+   [
+    "Ouvriers",
+    "6",
+    129600,
+    748
+   ],
+   [
+    "Ouvriers",
+    "7",
+    135000,
+    779
+   ]
+  ]
+ },
+ {
+  "id": "industries-chimiques-extractives-et-de-la-prospection-miniere-2023",
+  "name": "Industries chimiques, extractives et de la prospection minière",
+  "year": 2023,
+  "sector": "Industries extractives",
+  "cats": [
+   [
+    "Agents de maîtrise - techniciens et assimilés",
+    "A.M.1",
+    109739,
+    633
+   ],
+   [
+    "Agents de maîtrise - techniciens et assimilés",
+    "A.M.2",
+    115863,
+    668
+   ],
+   [
+    "Agents de maîtrise - techniciens et assimilés",
+    "A.M.3",
+    125315,
+    723
+   ],
+   [
+    "Agents de maîtrise - techniciens et assimilés",
+    "A.M.4",
+    137387,
+    793
+   ],
+   [
+    "Agents de maîtrise - techniciens et assimilés",
+    "A.M.5",
+    139750,
+    806
+   ],
+   [
+    "Employés",
+    "1",
+    70688,
+    408
+   ],
+   [
+    "Employés",
+    "2",
+    73695,
+    425
+   ],
+   [
+    "Employés",
+    "3",
+    77355,
+    446
+   ],
+   [
+    "Employés",
+    "4",
+    84148,
+    485
+   ],
+   [
+    "Employés",
+    "5",
+    87746,
+    506
+   ],
+   [
+    "Employés",
+    "6",
+    92733,
+    535
+   ],
+   [
+    "Employés",
+    "7",
+    103614,
+    598
+   ],
+   [
+    "Ouvriers",
+    "1ère M.O",
+    70709,
+    408
+   ],
+   [
+    "Ouvriers",
+    "2e M.S",
+    72433,
+    418
+   ],
+   [
+    "Ouvriers",
+    "3e O.S.1",
+    76015,
+    439
+   ],
+   [
+    "Ouvriers",
+    "4e O.S.2",
+    79871,
+    461
+   ],
+   [
+    "Ouvriers",
+    "5e O.P.1",
+    88871,
+    513
+   ],
+   [
+    "Ouvriers",
+    "6e O.P.2",
+    87040,
+    502
+   ],
+   [
+    "Ouvriers",
+    "7e O.P.3",
+    96051,
+    554
+   ]
+  ]
+ },
+ {
+  "id": "petrole-et-gaz-2023",
+  "name": "Pétrole et gaz",
+  "year": 2023,
+  "sector": "Industries extractives",
+  "cats": [
+   [
+    "Agents de maîtrise",
+    "AM1",
+    259982,
+    1500
+   ],
+   [
+    "Agents de maîtrise",
+    "AM2",
+    284532,
+    1642
+   ],
+   [
+    "Agents de maîtrise",
+    "AM3",
+    291835,
+    1684
+   ],
+   [
+    "Agents de maîtrise",
+    "AM4",
+    309761,
+    1787
+   ],
+   [
+    "Agents de maîtrise",
+    "AM5",
+    314598,
+    1815
+   ],
+   [
+    "Directeurs généraux",
+    "P5",
+    487849,
+    2815
+   ],
+   [
+    "Employés",
+    "1",
+    136113,
+    785
+   ],
+   [
+    "Employés",
+    "2 A",
+    157186,
+    907
+   ],
+   [
+    "Employés",
+    "2 B",
+    159261,
+    919
+   ],
+   [
+    "Employés",
+    "3",
+    163386,
+    943
+   ],
+   [
+    "Employés",
+    "4 A",
+    163863,
+    945
+   ],
+   [
+    "Employés",
+    "4 B",
+    164329,
+    948
+   ],
+   [
+    "Employés",
+    "4 C",
+    165668,
+    956
+   ],
+   [
+    "Employés",
+    "5",
+    167002,
+    963
+   ],
+   [
+    "Employés",
+    "6",
+    189698,
+    1094
+   ],
+   [
+    "Employés",
+    "7 A",
+    198496,
+    1145
+   ],
+   [
+    "Employés",
+    "7 B",
+    239832,
+    1384
+   ],
+   [
+    "Employés",
+    "7 C",
+    255040,
+    1471
+   ],
+   [
+    "Ingénieurs et cadres",
+    "P1A",
+    316424,
+    1826
+   ],
+   [
+    "Ingénieurs et cadres",
+    "P1B",
+    322618,
+    1861
+   ],
+   [
+    "Ingénieurs et cadres",
+    "P2A",
+    334836,
+    1932
+   ],
+   [
+    "Ingénieurs et cadres",
+    "P2B",
+    346692,
+    2000
+   ],
+   [
+    "Ingénieurs et cadres",
+    "P3A",
+    358545,
+    2069
+   ],
+   [
+    "Ingénieurs et cadres",
+    "P3B",
+    387360,
+    2235
+   ],
+   [
+    "Ingénieurs et cadres",
+    "P4A",
+    417999,
+    2412
+   ],
+   [
+    "Ingénieurs et cadres",
+    "P4B",
+    451556,
+    2605
+   ],
+   [
+    "Ouvriers",
+    "O1",
+    142299,
+    821
+   ],
+   [
+    "Ouvriers",
+    "O2",
+    164330,
+    948
+   ],
+   [
+    "Ouvriers",
+    "OP1",
+    174594,
+    1007
+   ],
+   [
+    "Ouvriers",
+    "OP2",
+    198321,
+    1144
+   ],
+   [
+    "Ouvriers",
+    "OP3A",
+    207520,
+    1197
+   ],
+   [
+    "Ouvriers",
+    "OP3B",
+    250734,
+    1447
+   ],
+   [
+    "Ouvriers",
+    "OP3C",
+    266632,
+    1538
+   ],
+   [
+    "Ouvriers",
+    "OS1A",
+    166501,
+    961
+   ],
+   [
+    "Ouvriers",
+    "OS1B",
+    170813,
+    985
+   ],
+   [
+    "Ouvriers",
+    "OS2A",
+    171306,
+    988
+   ],
+   [
+    "Ouvriers",
+    "OS2B",
+    171798,
+    991
+   ],
+   [
+    "Ouvriers",
+    "OS2C",
+    173197,
+    999
+   ]
+  ]
+ },
+ {
+  "id": "auxiliaires-de-transport-2023",
+  "name": "Auxiliaires de transport",
+  "year": 2023,
+  "sector": "Transports, logistique, communications",
+  "cats": [
+   [
+    "Agents de maîtrise - techniciens assimilés",
+    "AM1-A",
+    112203,
+    647
+   ],
+   [
+    "Agents de maîtrise - techniciens assimilés",
+    "AM1-B",
+    113118,
+    653
+   ],
+   [
+    "Agents de maîtrise - techniciens assimilés",
+    "AM2",
+    114034,
+    658
+   ],
+   [
+    "Agents de maîtrise - techniciens assimilés",
+    "AM3",
+    125303,
+    723
+   ],
+   [
+    "Agents de maîtrise - techniciens assimilés",
+    "AM4",
+    138614,
+    800
+   ],
+   [
+    "Agents de maîtrise - techniciens assimilés",
+    "AM5",
+    139752,
+    806
+   ],
+   [
+    "Employés",
+    "1",
+    70707,
+    408
+   ],
+   [
+    "Employés",
+    "2",
+    72469,
+    418
+   ],
+   [
+    "Employés",
+    "3",
+    77387,
+    446
+   ],
+   [
+    "Employés",
+    "4",
+    84341,
+    487
+   ],
+   [
+    "Employés",
+    "5",
+    88482,
+    510
+   ],
+   [
+    "Employés",
+    "6",
+    92719,
+    535
+   ],
+   [
+    "Employés",
+    "7 A",
+    102394,
+    591
+   ],
+   [
+    "Employés",
+    "7 B",
+    111289,
+    642
+   ],
+   [
+    "Ingénieurs - assimilés et cadres",
+    "C1 A",
+    145047,
+    837
+   ],
+   [
+    "Ingénieurs - assimilés et cadres",
+    "C1 B",
+    158469,
+    914
+   ],
+   [
+    "Ingénieurs - assimilés et cadres",
+    "C2 A",
+    171886,
+    992
+   ],
+   [
+    "Ingénieurs - assimilés et cadres",
+    "C2 B",
+    185301,
+    1069
+   ],
+   [
+    "Ingénieurs - assimilés et cadres",
+    "C2 C",
+    202564,
+    1169
+   ],
+   [
+    "Ingénieurs - assimilés et cadres",
+    "C3",
+    237712,
+    1371
+   ],
+   [
+    "Travailleurs des services extérieurs",
+    "1",
+    70709,
+    408
+   ],
+   [
+    "Travailleurs des services extérieurs",
+    "2",
+    72425,
+    418
+   ],
+   [
+    "Travailleurs des services extérieurs",
+    "3",
+    77385,
+    446
+   ],
+   [
+    "Travailleurs des services extérieurs",
+    "4",
+    84294,
+    486
+   ],
+   [
+    "Travailleurs des services extérieurs",
+    "5",
+    88485,
+    511
+   ],
+   [
+    "Travailleurs des services extérieurs",
+    "6",
+    92572,
+    534
+   ],
+   [
+    "Travailleurs des services extérieurs",
+    "7",
+    102541,
+    592
+   ]
+  ]
+ },
+ {
+  "id": "transport-routier-d-hydrocarbures-2023",
+  "name": "Transport routier d'hydrocarbures",
+  "year": 2023,
+  "sector": "Transports, logistique, communications",
+  "cats": [
+   [
+    "Agents de maîtrise, techniciens assimilés",
+    "AM 1",
+    120075,
+    693
+   ],
+   [
+    "Agents de maîtrise, techniciens assimilés",
+    "AM 2",
+    120545,
+    695
+   ],
+   [
+    "Agents de maîtrise, techniciens assimilés",
+    "AM 3",
+    143465,
+    828
+   ],
+   [
+    "Agents de maîtrise, techniciens assimilés",
+    "AM 4",
+    158300,
+    913
+   ],
+   [
+    "Agents de maîtrise, techniciens assimilés",
+    "AM 5",
+    159716,
+    921
+   ],
+   [
+    "Cadres, ingénieurs assimilés",
+    "P1",
+    165366,
+    954
+   ],
+   [
+    "Cadres, ingénieurs assimilés",
+    "P2",
+    168977,
+    975
+   ],
+   [
+    "Cadres, ingénieurs assimilés",
+    "P3 A",
+    179674,
+    1037
+   ],
+   [
+    "Cadres, ingénieurs assimilés",
+    "P3 B",
+    254098,
+    1466
+   ],
+   [
+    "Chauffeurs",
+    "C1",
+    97325,
+    562
+   ],
+   [
+    "Chauffeurs",
+    "C2 A",
+    97761,
+    564
+   ],
+   [
+    "Chauffeurs",
+    "C2 B",
+    101345,
+    585
+   ],
+   [
+    "Chauffeurs",
+    "C2 C",
+    104596,
+    603
+   ],
+   [
+    "Employés",
+    "4",
+    96382,
+    556
+   ],
+   [
+    "Employés",
+    "5",
+    101155,
+    584
+   ],
+   [
+    "Employés",
+    "6",
+    106662,
+    615
+   ],
+   [
+    "Employés",
+    "7",
+    118113,
+    681
+   ],
+   [
+    "Ouvriers",
+    "1",
+    78554,
+    453
+   ],
+   [
+    "Ouvriers",
+    "2",
+    80620,
+    465
+   ],
+   [
+    "Ouvriers",
+    "3",
+    84335,
+    487
+   ],
+   [
+    "Ouvriers",
+    "4",
+    91593,
+    528
+   ],
+   [
+    "Ouvriers",
+    "5",
+    92593,
+    534
+   ],
+   [
+    "Ouvriers",
+    "6",
+    98555,
+    569
+   ],
+   [
+    "Ouvriers",
+    "7",
+    105060,
+    606
+   ]
+  ]
+ },
+ {
+  "id": "transports-aeriens-2023",
+  "name": "Transports aériens",
+  "year": 2023,
+  "sector": "Transports, logistique, communications",
+  "cats": [
+   [
+    "Travailleurs",
+    "AI éch. 1",
+    252269,
+    1455
+   ],
+   [
+    "Travailleurs",
+    "AI éch. 10",
+    335423,
+    1935
+   ],
+   [
+    "Travailleurs",
+    "AI éch. 2",
+    261509,
+    1509
+   ],
+   [
+    "Travailleurs",
+    "AI éch. 3",
+    270748,
+    1562
+   ],
+   [
+    "Travailleurs",
+    "AI éch. 4",
+    279987,
+    1615
+   ],
+   [
+    "Travailleurs",
+    "AI éch. 5",
+    289226,
+    1669
+   ],
+   [
+    "Travailleurs",
+    "AI éch. 6",
+    298466,
+    1722
+   ],
+   [
+    "Travailleurs",
+    "AI éch. 7",
+    307705,
+    1775
+   ],
+   [
+    "Travailleurs",
+    "AI éch. 8",
+    316944,
+    1829
+   ],
+   [
+    "Travailleurs",
+    "AI éch. 9",
+    326184,
+    1882
+   ],
+   [
+    "Travailleurs",
+    "AII éch. 1",
+    319557,
+    1844
+   ],
+   [
+    "Travailleurs",
+    "AII éch. 10",
+    402711,
+    2323
+   ],
+   [
+    "Travailleurs",
+    "AII éch. 2",
+    328797,
+    1897
+   ],
+   [
+    "Travailleurs",
+    "AII éch. 3",
+    338036,
+    1950
+   ],
+   [
+    "Travailleurs",
+    "AII éch. 4",
+    347275,
+    2004
+   ],
+   [
+    "Travailleurs",
+    "AII éch. 5",
+    356515,
+    2057
+   ],
+   [
+    "Travailleurs",
+    "AII éch. 6",
+    365754,
+    2110
+   ],
+   [
+    "Travailleurs",
+    "AII éch. 7",
+    374993,
+    2163
+   ],
+   [
+    "Travailleurs",
+    "AII éch. 8",
+    384233,
+    2217
+   ],
+   [
+    "Travailleurs",
+    "AII éch. 9",
+    389472,
+    2247
+   ],
+   [
+    "Travailleurs",
+    "BI éch. 1",
+    168784,
+    974
+   ],
+   [
+    "Travailleurs",
+    "BI éch. 10",
+    211125,
+    1218
+   ],
+   [
+    "Travailleurs",
+    "BI éch. 2",
+    173489,
+    1001
+   ],
+   [
+    "Travailleurs",
+    "BI éch. 3",
+    178193,
+    1028
+   ],
+   [
+    "Travailleurs",
+    "BI éch. 4",
+    182898,
+    1055
+   ],
+   [
+    "Travailleurs",
+    "BI éch. 5",
+    187602,
+    1082
+   ],
+   [
+    "Travailleurs",
+    "BI éch. 6",
+    192307,
+    1109
+   ],
+   [
+    "Travailleurs",
+    "BI éch. 7",
+    197011,
+    1137
+   ],
+   [
+    "Travailleurs",
+    "BI éch. 8",
+    201716,
+    1164
+   ],
+   [
+    "Travailleurs",
+    "BI éch. 9",
+    206420,
+    1191
+   ],
+   [
+    "Travailleurs",
+    "BII éch. 1",
+    201928,
+    1165
+   ],
+   [
+    "Travailleurs",
+    "BII éch. 10",
+    244268,
+    1409
+   ],
+   [
+    "Travailleurs",
+    "BII éch. 2",
+    206632,
+    1192
+   ],
+   [
+    "Travailleurs",
+    "BII éch. 3",
+    211337,
+    1219
+   ],
+   [
+    "Travailleurs",
+    "BII éch. 4",
+    216041,
+    1246
+   ],
+   [
+    "Travailleurs",
+    "BII éch. 5",
+    220746,
+    1274
+   ],
+   [
+    "Travailleurs",
+    "BII éch. 6",
+    225450,
+    1301
+   ],
+   [
+    "Travailleurs",
+    "BII éch. 7",
+    230155,
+    1328
+   ],
+   [
+    "Travailleurs",
+    "BII éch. 8",
+    234859,
+    1355
+   ],
+   [
+    "Travailleurs",
+    "BII éch. 9",
+    239564,
+    1382
+   ],
+   [
+    "Travailleurs",
+    "BIII éch. 1",
+    240945,
+    1390
+   ],
+   [
+    "Travailleurs",
+    "BIII éch. 10",
+    283286,
+    1634
+   ],
+   [
+    "Travailleurs",
+    "BIII éch. 2",
+    245605,
+    1417
+   ],
+   [
+    "Travailleurs",
+    "BIII éch. 3",
+    250354,
+    1444
+   ],
+   [
+    "Travailleurs",
+    "BIII éch. 4",
+    255059,
+    1472
+   ],
+   [
+    "Travailleurs",
+    "BIII éch. 5",
+    259763,
+    1499
+   ],
+   [
+    "Travailleurs",
+    "BIII éch. 6",
+    264468,
+    1526
+   ],
+   [
+    "Travailleurs",
+    "BIII éch. 7",
+    269172,
+    1553
+   ],
+   [
+    "Travailleurs",
+    "BIII éch. 8",
+    273877,
+    1580
+   ],
+   [
+    "Travailleurs",
+    "BIII éch. 9",
+    278581,
+    1607
+   ],
+   [
+    "Travailleurs",
+    "CI éch. 1",
+    140772,
+    812
+   ],
+   [
+    "Travailleurs",
+    "CI éch. 10",
+    170627,
+    984
+   ],
+   [
+    "Travailleurs",
+    "CI éch. 2",
+    144089,
+    831
+   ],
+   [
+    "Travailleurs",
+    "CI éch. 3",
+    147406,
+    850
+   ],
+   [
+    "Travailleurs",
+    "CI éch. 4",
+    150724,
+    870
+   ],
+   [
+    "Travailleurs",
+    "CI éch. 5",
+    154041,
+    889
+   ],
+   [
+    "Travailleurs",
+    "CI éch. 6",
+    157358,
+    908
+   ],
+   [
+    "Travailleurs",
+    "CI éch. 7",
+    160675,
+    927
+   ],
+   [
+    "Travailleurs",
+    "CI éch. 8",
+    163993,
+    946
+   ],
+   [
+    "Travailleurs",
+    "CI éch. 9",
+    167310,
+    965
+   ],
+   [
+    "Travailleurs",
+    "CII éch. 1",
+    157814,
+    910
+   ],
+   [
+    "Travailleurs",
+    "CII éch. 10",
+    187670,
+    1083
+   ],
+   [
+    "Travailleurs",
+    "CII éch. 2",
+    161131,
+    930
+   ],
+   [
+    "Travailleurs",
+    "CII éch. 3",
+    164449,
+    949
+   ],
+   [
+    "Travailleurs",
+    "CII éch. 4",
+    167766,
+    968
+   ],
+   [
+    "Travailleurs",
+    "CII éch. 5",
+    171083,
+    987
+   ],
+   [
+    "Travailleurs",
+    "CII éch. 6",
+    174401,
+    1006
+   ],
+   [
+    "Travailleurs",
+    "CII éch. 7",
+    177718,
+    1025
+   ],
+   [
+    "Travailleurs",
+    "CII éch. 8",
+    181035,
+    1044
+   ],
+   [
+    "Travailleurs",
+    "CII éch. 9",
+    184353,
+    1064
+   ],
+   [
+    "Travailleurs",
+    "DI éch. 1",
+    102894,
+    594
+   ],
+   [
+    "Travailleurs",
+    "DI éch. 10",
+    132589,
+    765
+   ],
+   [
+    "Travailleurs",
+    "DI éch. 2",
+    106194,
+    613
+   ],
+   [
+    "Travailleurs",
+    "DI éch. 3",
+    109493,
+    632
+   ],
+   [
+    "Travailleurs",
+    "DI éch. 4",
+    112793,
+    651
+   ],
+   [
+    "Travailleurs",
+    "DI éch. 5",
+    116092,
+    670
+   ],
+   [
+    "Travailleurs",
+    "DI éch. 6",
+    119391,
+    689
+   ],
+   [
+    "Travailleurs",
+    "DI éch. 7",
+    122691,
+    708
+   ],
+   [
+    "Travailleurs",
+    "DI éch. 8",
+    125990,
+    727
+   ],
+   [
+    "Travailleurs",
+    "DI éch. 9",
+    129290,
+    746
+   ],
+   [
+    "Travailleurs",
+    "DII éch. 1",
+    118735,
+    685
+   ],
+   [
+    "Travailleurs",
+    "DII éch. 10",
+    148430,
+    856
+   ],
+   [
+    "Travailleurs",
+    "DII éch. 2",
+    122035,
+    704
+   ],
+   [
+    "Travailleurs",
+    "DII éch. 3",
+    125334,
+    723
+   ],
+   [
+    "Travailleurs",
+    "DII éch. 4",
+    128634,
+    742
+   ],
+   [
+    "Travailleurs",
+    "DII éch. 5",
+    131933,
+    761
+   ],
+   [
+    "Travailleurs",
+    "DII éch. 6",
+    135233,
+    780
+   ],
+   [
+    "Travailleurs",
+    "DII éch. 7",
+    138532,
+    799
+   ],
+   [
+    "Travailleurs",
+    "DII éch. 8",
+    141831,
+    818
+   ],
+   [
+    "Travailleurs",
+    "DII éch. 9",
+    145131,
+    837
+   ],
+   [
+    "Travailleurs",
+    "EI éch. 1",
+    68754,
+    397
+   ],
+   [
+    "Travailleurs",
+    "EI éch. 2",
+    70690,
+    408
+   ],
+   [
+    "Travailleurs",
+    "EI éch. 3",
+    72626,
+    419
+   ],
+   [
+    "Travailleurs",
+    "EI éch. 4",
+    74563,
+    430
+   ],
+   [
+    "Travailleurs",
+    "EI éch. 5",
+    76499,
+    441
+   ],
+   [
+    "Travailleurs",
+    "EI éch. 6",
+    78435,
+    453
+   ],
+   [
+    "Travailleurs",
+    "EI éch. 7",
+    80371,
+    464
+   ],
+   [
+    "Travailleurs",
+    "EI éch. 8",
+    82307,
+    475
+   ],
+   [
+    "Travailleurs",
+    "EII éch. 1",
+    68754,
+    397
+   ],
+   [
+    "Travailleurs",
+    "EII éch. 2",
+    74205,
+    428
+   ],
+   [
+    "Travailleurs",
+    "EII éch. 3",
+    76141,
+    439
+   ],
+   [
+    "Travailleurs",
+    "EII éch. 4",
+    78077,
+    450
+   ],
+   [
+    "Travailleurs",
+    "EII éch. 5",
+    80013,
+    462
+   ],
+   [
+    "Travailleurs",
+    "EII éch. 6",
+    81949,
+    473
+   ],
+   [
+    "Travailleurs",
+    "EII éch. 7",
+    83885,
+    484
+   ],
+   [
+    "Travailleurs",
+    "EII éch. 8",
+    85821,
+    495
+   ],
+   [
+    "Travailleurs",
+    "EIII éch. 1",
+    77494,
+    447
+   ],
+   [
+    "Travailleurs",
+    "EIII éch. 2",
+    80327,
+    463
+   ],
+   [
+    "Travailleurs",
+    "EIII éch. 3",
+    83160,
+    480
+   ],
+   [
+    "Travailleurs",
+    "EIII éch. 4",
+    85993,
+    496
+   ],
+   [
+    "Travailleurs",
+    "EIII éch. 5",
+    88826,
+    512
+   ],
+   [
+    "Travailleurs",
+    "EIII éch. 6",
+    91659,
+    529
+   ],
+   [
+    "Travailleurs",
+    "EIII éch. 7",
+    94492,
+    545
+   ],
+   [
+    "Travailleurs",
+    "EIII éch. 8",
+    97325,
+    562
+   ],
+   [
+    "Travailleurs",
+    "EIV éch. 1",
+    83002,
+    479
+   ],
+   [
+    "Travailleurs",
+    "EIV éch. 10",
+    107561,
+    621
+   ],
+   [
+    "Travailleurs",
+    "EIV éch. 2",
+    85731,
+    495
+   ],
+   [
+    "Travailleurs",
+    "EIV éch. 3",
+    88460,
+    510
+   ],
+   [
+    "Travailleurs",
+    "EIV éch. 4",
+    91188,
+    526
+   ],
+   [
+    "Travailleurs",
+    "EIV éch. 5",
+    93917,
+    542
+   ],
+   [
+    "Travailleurs",
+    "EIV éch. 6",
+    96646,
+    558
+   ],
+   [
+    "Travailleurs",
+    "EIV éch. 7",
+    99375,
+    573
+   ],
+   [
+    "Travailleurs",
+    "EIV éch. 8",
+    102103,
+    589
+   ],
+   [
+    "Travailleurs",
+    "EIV éch. 9",
+    104832,
+    605
+   ],
+   [
+    "Travailleurs",
+    "EV éch. 1",
+    96046,
+    554
+   ],
+   [
+    "Travailleurs",
+    "EV éch. 10",
+    120159,
+    693
+   ],
+   [
+    "Travailleurs",
+    "EV éch. 2",
+    98725,
+    570
+   ],
+   [
+    "Travailleurs",
+    "EV éch. 3",
+    101405,
+    585
+   ],
+   [
+    "Travailleurs",
+    "EV éch. 4",
+    104084,
+    600
+   ],
+   [
+    "Travailleurs",
+    "EV éch. 5",
+    106763,
+    616
+   ],
+   [
+    "Travailleurs",
+    "EV éch. 6",
+    109442,
+    631
+   ],
+   [
+    "Travailleurs",
+    "EV éch. 7",
+    112121,
+    647
+   ],
+   [
+    "Travailleurs",
+    "EV éch. 8",
+    114800,
+    662
+   ],
+   [
+    "Travailleurs",
+    "EV éch. 9",
+    117479,
+    678
+   ]
+  ]
+ },
+ {
+  "id": "transports-publics-routiers-2023",
+  "name": "Transports publics routiers",
+  "year": 2023,
+  "sector": "Transports, logistique, communications",
+  "cats": [
+   [
+    "Agents de maîtrise-techniciens et assimilés",
+    "M1",
+    104413,
+    602
+   ],
+   [
+    "Agents de maîtrise-techniciens et assimilés",
+    "M2",
+    105477,
+    609
+   ],
+   [
+    "Agents de maîtrise-techniciens et assimilés",
+    "M3",
+    125532,
+    724
+   ],
+   [
+    "Agents de maîtrise-techniciens et assimilés",
+    "M4",
+    138513,
+    799
+   ],
+   [
+    "Agents de maîtrise-techniciens et assimilés",
+    "M5",
+    139751,
+    806
+   ],
+   [
+    "Employés",
+    "1",
+    70686,
+    408
+   ],
+   [
+    "Employés",
+    "2",
+    71676,
+    414
+   ],
+   [
+    "Employés",
+    "3",
+    77468,
+    447
+   ],
+   [
+    "Employés",
+    "4",
+    84335,
+    487
+   ],
+   [
+    "Employés",
+    "5",
+    88511,
+    511
+   ],
+   [
+    "Employés",
+    "6",
+    93329,
+    538
+   ],
+   [
+    "Employés",
+    "7",
+    103350,
+    596
+   ],
+   [
+    "Ouvriers",
+    "1",
+    70709,
+    408
+   ],
+   [
+    "Ouvriers",
+    "2",
+    72559,
+    419
+   ],
+   [
+    "Ouvriers",
+    "3",
+    75901,
+    438
+   ],
+   [
+    "Ouvriers",
+    "4",
+    80143,
+    462
+   ],
+   [
+    "Ouvriers",
+    "6",
+    86236,
+    498
+   ],
+   [
+    "Ouvriers",
+    "7",
+    91928,
+    530
+   ],
+   [
+    "Personnel roulant",
+    "A1",
+    83477,
+    482
+   ],
+   [
+    "Personnel roulant",
+    "A2",
+    83634,
+    483
+   ],
+   [
+    "Personnel roulant",
+    "B1",
+    85040,
+    491
+   ],
+   [
+    "Personnel roulant",
+    "B2",
+    85110,
+    491
+   ],
+   [
+    "Personnel roulant",
+    "C1",
+    85159,
+    491
+   ],
+   [
+    "Personnel roulant",
+    "C2",
+    85542,
+    494
+   ],
+   [
+    "Personnel roulant",
+    "D1",
+    88677,
+    512
+   ],
+   [
+    "Personnel roulant",
+    "D2",
+    91522,
+    528
+   ],
+   [
+    "Personnel roulant",
+    "Manœuvre véhicule",
+    77612,
+    448
+   ]
+  ]
+ },
+ {
+  "id": "industries-polygraphiques-2023",
+  "name": "Industries polygraphiques",
+  "year": 2023,
+  "sector": "Édition, imprimerie, média",
+  "cats": [
+   [
+    "Agents de maîtrise - techniciens et assimilés",
+    "C.A.1",
+    138614,
+    800
+   ],
+   [
+    "Agents de maîtrise - techniciens et assimilés",
+    "C.A.2",
+    139798,
+    807
+   ],
+   [
+    "Agents de maîtrise - techniciens et assimilés",
+    "C.M.1",
+    106540,
+    615
+   ],
+   [
+    "Agents de maîtrise - techniciens et assimilés",
+    "C.M.2",
+    109732,
+    633
+   ],
+   [
+    "Agents de maîtrise - techniciens et assimilés",
+    "C.M.3",
+    109789,
+    633
+   ],
+   [
+    "Agents de maîtrise - techniciens et assimilés",
+    "C.M.4",
+    125304,
+    723
+   ],
+   [
+    "Employés",
+    "1",
+    70687,
+    408
+   ],
+   [
+    "Employés",
+    "2",
+    74000,
+    427
+   ],
+   [
+    "Employés",
+    "3",
+    77469,
+    447
+   ],
+   [
+    "Employés",
+    "4",
+    84334,
+    487
+   ],
+   [
+    "Employés",
+    "5",
+    88512,
+    511
+   ],
+   [
+    "Employés",
+    "6",
+    93331,
+    538
+   ],
+   [
+    "Employés",
+    "7",
+    103347,
+    596
+   ],
+   [
+    "Ouvriers",
+    "1ER M.O",
+    70709,
+    408
+   ],
+   [
+    "Ouvriers",
+    "2E M.S",
+    73962,
+    427
+   ],
+   [
+    "Ouvriers",
+    "3E O.S.1",
+    74891,
+    432
+   ],
+   [
+    "Ouvriers",
+    "4E O.S.2",
+    84294,
+    486
+   ],
+   [
+    "Ouvriers",
+    "5E O.P.1",
+    85294,
+    492
+   ],
+   [
+    "Ouvriers",
+    "6E O.P.2",
+    86619,
+    500
+   ],
+   [
+    "Ouvriers",
+    "H.C.A O.P.3",
+    93887,
+    542
+   ],
+   [
+    "Ouvriers",
+    "H.C.B.E",
+    100613,
+    580
+   ],
+   [
+    "Ouvriers",
+    "H.C.E",
+    114825,
+    662
+   ]
+  ]
+ },
+ {
+  "id": "journalistes-et-techniciens-de-la-communication-2018",
+  "name": "Journalistes et techniciens de la communication",
+  "year": 2018,
+  "sector": "Édition, imprimerie, média",
+  "cats": [
+   [
+    "Agents de Maîtrise",
+    "V1",
+    188489,
+    1087
+   ],
+   [
+    "Agents de Maîtrise",
+    "V2",
+    192007,
+    1108
+   ],
+   [
+    "Agents de Maîtrise",
+    "V3",
+    195590,
+    1128
+   ],
+   [
+    "Agents de Maîtrise",
+    "V4",
+    199240,
+    1149
+   ],
+   [
+    "Agents de Maîtrise",
+    "V5",
+    202958,
+    1171
+   ],
+   [
+    "Agents de Maîtrise",
+    "V6",
+    206746,
+    1193
+   ],
+   [
+    "Agents de Maîtrise",
+    "V7",
+    210605,
+    1215
+   ],
+   [
+    "Agents de Maîtrise",
+    "V8",
+    216626,
+    1250
+   ],
+   [
+    "Cadres",
+    "VI1",
+    220940,
+    1275
+   ],
+   [
+    "Cadres",
+    "VI2",
+    224064,
+    1293
+   ],
+   [
+    "Cadres",
+    "VI3",
+    227233,
+    1311
+   ],
+   [
+    "Cadres",
+    "VI4",
+    230446,
+    1330
+   ],
+   [
+    "Cadres",
+    "VI5",
+    233704,
+    1348
+   ],
+   [
+    "Cadres",
+    "VI6",
+    237009,
+    1367
+   ],
+   [
+    "Cadres",
+    "VI7",
+    242943,
+    1402
+   ],
+   [
+    "Cadres Supérieurs",
+    "IX1",
+    314926,
+    1817
+   ],
+   [
+    "Cadres Supérieurs",
+    "IX2",
+    322768,
+    1862
+   ],
+   [
+    "Cadres Supérieurs",
+    "IX3",
+    330807,
+    1909
+   ],
+   [
+    "Cadres Supérieurs",
+    "IX4",
+    339048,
+    1956
+   ],
+   [
+    "Cadres Supérieurs",
+    "IX5",
+    348775,
+    2012
+   ],
+   [
+    "Cadres Supérieurs",
+    "VII1",
+    247784,
+    1430
+   ],
+   [
+    "Cadres Supérieurs",
+    "VII2",
+    253954,
+    1465
+   ],
+   [
+    "Cadres Supérieurs",
+    "VII3",
+    260280,
+    1502
+   ],
+   [
+    "Cadres Supérieurs",
+    "VII4",
+    266763,
+    1539
+   ],
+   [
+    "Cadres Supérieurs",
+    "VII5",
+    274416,
+    1583
+   ],
+   [
+    "Cadres Supérieurs",
+    "VIII1",
+    279345,
+    1612
+   ],
+   [
+    "Cadres Supérieurs",
+    "VIII2",
+    286301,
+    1652
+   ],
+   [
+    "Cadres Supérieurs",
+    "VIII3",
+    293432,
+    1693
+   ],
+   [
+    "Cadres Supérieurs",
+    "VIII4",
+    300742,
+    1735
+   ],
+   [
+    "Cadres Supérieurs",
+    "VIII5",
+    309369,
+    1785
+   ],
+   [
+    "Employés Ordinaires",
+    "III1",
+    118725,
+    685
+   ],
+   [
+    "Employés Ordinaires",
+    "III2",
+    122647,
+    708
+   ],
+   [
+    "Employés Ordinaires",
+    "III3",
+    126701,
+    731
+   ],
+   [
+    "Employés Ordinaires",
+    "III4",
+    130888,
+    755
+   ],
+   [
+    "Employés Ordinaires",
+    "III5",
+    135216,
+    780
+   ],
+   [
+    "Employés Ordinaires",
+    "III6",
+    139687,
+    806
+   ],
+   [
+    "Employés Ordinaires",
+    "III7",
+    144307,
+    833
+   ],
+   [
+    "Employés Ordinaires",
+    "III8",
+    149081,
+    860
+   ],
+   [
+    "Employés Ordinaires",
+    "III9",
+    154064,
+    889
+   ],
+   [
+    "Exécutants Qualifiés",
+    "II1",
+    80598,
+    465
+   ],
+   [
+    "Exécutants Qualifiés",
+    "II2",
+    84585,
+    488
+   ],
+   [
+    "Exécutants Qualifiés",
+    "II3",
+    88745,
+    512
+   ],
+   [
+    "Exécutants Qualifiés",
+    "II4",
+    93078,
+    537
+   ],
+   [
+    "Exécutants Qualifiés",
+    "II5",
+    97738,
+    564
+   ],
+   [
+    "Exécutants Qualifiés",
+    "II6",
+    102578,
+    592
+   ],
+   [
+    "Exécutants Qualifiés",
+    "II7",
+    107660,
+    621
+   ],
+   [
+    "Exécutants Qualifiés",
+    "II8",
+    112997,
+    652
+   ],
+   [
+    "Exécutants Qualifiés",
+    "II9",
+    116416,
+    672
+   ],
+   [
+    "Exécutants ordinaires",
+    "I1",
+    59519,
+    343
+   ],
+   [
+    "Exécutants ordinaires",
+    "I2",
+    61185,
+    353
+   ],
+   [
+    "Exécutants ordinaires",
+    "I3",
+    63265,
+    365
+   ],
+   [
+    "Exécutants ordinaires",
+    "I4",
+    65519,
+    378
+   ],
+   [
+    "Exécutants ordinaires",
+    "I5",
+    67772,
+    391
+   ],
+   [
+    "Exécutants ordinaires",
+    "I6",
+    69852,
+    403
+   ],
+   [
+    "Exécutants ordinaires",
+    "I7",
+    71932,
+    415
+   ],
+   [
+    "Exécutants ordinaires",
+    "I8",
+    74532,
+    430
+   ],
+   [
+    "Exécutants ordinaires",
+    "I9",
+    78692,
+    454
+   ],
+   [
+    "Hors classe",
+    "X1",
+    355039,
+    2048
+   ],
+   [
+    "Hors classe",
+    "X2",
+    363881,
+    2099
+   ],
+   [
+    "Hors classe",
+    "X3",
+    372944,
+    2152
+   ],
+   [
+    "Hors classe",
+    "X4",
+    382234,
+    2205
+   ],
+   [
+    "Hors classe",
+    "X5",
+    393200,
+    2269
+   ],
+   [
+    "Techniciens Qualifiés",
+    "IV1",
+    157127,
+    907
+   ],
+   [
+    "Techniciens Qualifiés",
+    "IV2",
+    160594,
+    927
+   ],
+   [
+    "Techniciens Qualifiés",
+    "IV3",
+    163878,
+    945
+   ],
+   [
+    "Techniciens Qualifiés",
+    "IV4",
+    167760,
+    968
+   ],
+   [
+    "Techniciens Qualifiés",
+    "IV5",
+    171464,
+    989
+   ],
+   [
+    "Techniciens Qualifiés",
+    "IV6",
+    175249,
+    1011
+   ],
+   [
+    "Techniciens Qualifiés",
+    "IV7",
+    179118,
+    1033
+   ],
+   [
+    "Techniciens Qualifiés",
+    "IV8",
+    183074,
+    1056
+   ],
+   [
+    "Techniciens Qualifiés",
+    "IV9",
+    186572,
+    1076
+   ]
+  ]
+ },
+ {
+  "id": "enseignement-prive-du-senegal-2023",
+  "name": "Enseignement privé du Sénégal",
+  "year": 2023,
+  "sector": "Éducation, recherche",
+  "cats": [
+   [
+    "Adjoints d'enseignement (CAEM)",
+    "1ère Classe 1er éch. 2 ans",
+    192267,
+    1109
+   ],
+   [
+    "Adjoints d'enseignement (CAEM)",
+    "1ère Classe 2e éch. 4 ans",
+    210667,
+    1215
+   ],
+   [
+    "Adjoints d'enseignement (CAEM)",
+    "2e Classe 1er éch. 2 ans",
+    168568,
+    973
+   ],
+   [
+    "Adjoints d'enseignement (CAEM)",
+    "2e Classe 2e éch. 4 ans",
+    179320,
+    1035
+   ],
+   [
+    "Adjoints d'enseignement (CAEM)",
+    "Classe Exceptionnelle",
+    298946,
+    1725
+   ],
+   [
+    "Adjoints d'enseignement (CAEM)",
+    "Principal 1ère Classe 1er éch. 3 ans",
+    261011,
+    1506
+   ],
+   [
+    "Adjoints d'enseignement (CAEM)",
+    "Principal 1ère Classe 2e éch. 4 ans",
+    282147,
+    1628
+   ],
+   [
+    "Adjoints d'enseignement (CAEM)",
+    "Principal 2e Classe 1er éch. 3 ans",
+    222974,
+    1286
+   ],
+   [
+    "Adjoints d'enseignement (CAEM)",
+    "Principal 2e Classe 2e éch. 4 ans",
+    242887,
+    1401
+   ],
+   [
+    "Adjoints d'enseignement (CAEM)",
+    "Stagiaire",
+    168568,
+    973
+   ],
+   [
+    "Chargés d'enseignement (CAECEM)",
+    "1ère Classe 1er éch. 2 ans",
+    174857,
+    1009
+   ],
+   [
+    "Chargés d'enseignement (CAECEM)",
+    "1ère Classe 2e éch. 4 ans",
+    184041,
+    1062
+   ],
+   [
+    "Chargés d'enseignement (CAECEM)",
+    "2e Classe 1er éch. 2 ans",
+    150747,
+    870
+   ],
+   [
+    "Chargés d'enseignement (CAECEM)",
+    "2e Classe 2e éch. 4 ans",
+    169778,
+    980
+   ],
+   [
+    "Chargés d'enseignement (CAECEM)",
+    "Classe Exceptionnelle",
+    271080,
+    1564
+   ],
+   [
+    "Chargés d'enseignement (CAECEM)",
+    "Principal 1ère Classe 1er éch. 3 ans",
+    229386,
+    1323
+   ],
+   [
+    "Chargés d'enseignement (CAECEM)",
+    "Principal 1ère Classe 2e éch. 4 ans",
+    250659,
+    1446
+   ],
+   [
+    "Chargés d'enseignement (CAECEM)",
+    "Principal 2e Classe 1er éch. 3 ans",
+    195106,
+    1126
+   ],
+   [
+    "Chargés d'enseignement (CAECEM)",
+    "Principal 2e Classe 2e éch. 4 ans",
+    207331,
+    1196
+   ],
+   [
+    "Chargés d'enseignement (CAECEM)",
+    "Stagiaire",
+    150747,
+    870
+   ],
+   [
+    "Instituteurs (CAP)",
+    "1ère Classe 1er éch. 1 an",
+    159392,
+    920
+   ],
+   [
+    "Instituteurs (CAP)",
+    "1ère Classe 2e éch. 2 ans",
+    172732,
+    997
+   ],
+   [
+    "Instituteurs (CAP)",
+    "1ère Classe 3e éch. 4 ans",
+    182602,
+    1053
+   ],
+   [
+    "Instituteurs (CAP)",
+    "2e Classe 1er éch. 1 an",
+    127646,
+    736
+   ],
+   [
+    "Instituteurs (CAP)",
+    "2e Classe 2e éch. 2 ans",
+    140481,
+    810
+   ],
+   [
+    "Instituteurs (CAP)",
+    "2e Classe 3e éch. 2 ans",
+    150495,
+    868
+   ],
+   [
+    "Instituteurs (CAP)",
+    "2e Classe 4e éch. 4 ans",
+    154034,
+    889
+   ],
+   [
+    "Instituteurs (CAP)",
+    "Classe Exceptionnelle",
+    209437,
+    1208
+   ],
+   [
+    "Instituteurs (CAP)",
+    "Principal 1er éch. 1 an",
+    187455,
+    1081
+   ],
+   [
+    "Instituteurs (CAP)",
+    "Principal 2e éch. 2 ans",
+    195993,
+    1131
+   ],
+   [
+    "Instituteurs (CAP)",
+    "Principal 3e éch. 4 ans",
+    205276,
+    1184
+   ],
+   [
+    "Instituteurs (CAP)",
+    "Stagiaire",
+    125421,
+    724
+   ],
+   [
+    "Instituteurs adjoints (CEAP)",
+    "1ère Classe 1er éch. 1 an",
+    126096,
+    727
+   ],
+   [
+    "Instituteurs adjoints (CEAP)",
+    "1ère Classe 2e éch. 2 ans",
+    132834,
+    766
+   ],
+   [
+    "Instituteurs adjoints (CEAP)",
+    "1ère Classe 3e éch. 4 ans",
+    138433,
+    799
+   ],
+   [
+    "Instituteurs adjoints (CEAP)",
+    "2e Classe 1er éch. 1 an",
+    113359,
+    654
+   ],
+   [
+    "Instituteurs adjoints (CEAP)",
+    "2e Classe 2e éch. 2 ans",
+    118658,
+    685
+   ],
+   [
+    "Instituteurs adjoints (CEAP)",
+    "2e Classe 3e éch. 2 ans",
+    119415,
+    689
+   ],
+   [
+    "Instituteurs adjoints (CEAP)",
+    "2e Classe 4e éch. 4 ans",
+    121675,
+    702
+   ],
+   [
+    "Instituteurs adjoints (CEAP)",
+    "Classe exceptionnelle",
+    146998,
+    848
+   ],
+   [
+    "Instituteurs adjoints (CEAP)",
+    "Principal 1er éch. 1 an",
+    139130,
+    803
+   ],
+   [
+    "Instituteurs adjoints (CEAP)",
+    "Principal 2e éch. 2 ans",
+    139779,
+    806
+   ],
+   [
+    "Instituteurs adjoints (CEAP)",
+    "Principal 3e éch. 4 ans",
+    142977,
+    825
+   ],
+   [
+    "Instituteurs adjoints (CEAP)",
+    "Stagiaire",
+    111432,
+    643
+   ],
+   [
+    "Instructeurs d'eps (BAC + INSPECTION)",
+    "1ère Classe 1er éch. 1 an",
+    172201,
+    993
+   ],
+   [
+    "Instructeurs d'eps (BAC + INSPECTION)",
+    "1ère Classe 2e éch. 2 ans",
+    177506,
+    1024
+   ],
+   [
+    "Instructeurs d'eps (BAC + INSPECTION)",
+    "1ère Classe 3e éch. 4 ans",
+    187496,
+    1082
+   ],
+   [
+    "Instructeurs d'eps (BAC + INSPECTION)",
+    "2e Classe 1er éch. 1 an",
+    145910,
+    842
+   ],
+   [
+    "Instructeurs d'eps (BAC + INSPECTION)",
+    "2e Classe 2e éch. 2 ans",
+    153215,
+    884
+   ],
+   [
+    "Instructeurs d'eps (BAC + INSPECTION)",
+    "2e Classe 3e éch. 2 ans",
+    162248,
+    936
+   ],
+   [
+    "Instructeurs d'eps (BAC + INSPECTION)",
+    "2e Classe 4e éch. 4 ans",
+    166939,
+    963
+   ],
+   [
+    "Instructeurs d'eps (BAC + INSPECTION)",
+    "Classe Exceptionnelle",
+    217557,
+    1255
+   ],
+   [
+    "Instructeurs d'eps (BAC + INSPECTION)",
+    "Principal 1er éch. 1 an",
+    199408,
+    1150
+   ],
+   [
+    "Instructeurs d'eps (BAC + INSPECTION)",
+    "Principal 2e éch. 2 ans",
+    202306,
+    1167
+   ],
+   [
+    "Instructeurs d'eps (BAC + INSPECTION)",
+    "Principal 3e éch. 4 ans",
+    208951,
+    1206
+   ],
+   [
+    "Maître d'eps",
+    "1ère Classe 1er éch. 1 an",
+    149511,
+    863
+   ],
+   [
+    "Maître d'eps",
+    "1ère Classe 2e éch. 2 ans",
+    157468,
+    908
+   ],
+   [
+    "Maître d'eps",
+    "1ère Classe 3e éch. 4 ans",
+    160627,
+    927
+   ],
+   [
+    "Maître d'eps",
+    "2e Classe 1er éch. 1 an",
+    128761,
+    743
+   ],
+   [
+    "Maître d'eps",
+    "2e Classe 2e éch. 2 ans",
+    134450,
+    776
+   ],
+   [
+    "Maître d'eps",
+    "2e Classe 3e éch. 2 ans",
+    142514,
+    822
+   ],
+   [
+    "Maître d'eps",
+    "2e Classe 4e éch. 4 ans",
+    145910,
+    842
+   ],
+   [
+    "Maître d'eps",
+    "Classe Exceptionnelle",
+    171267,
+    988
+   ],
+   [
+    "Maître d'eps",
+    "Principal 1er éch. 1 an",
+    161252,
+    930
+   ],
+   [
+    "Maître d'eps",
+    "Principal 2e éch. 2 ans",
+    161291,
+    931
+   ],
+   [
+    "Maître d'eps",
+    "Principal 3e éch. 4 ans",
+    168739,
+    974
+   ],
+   [
+    "Maîtres-adjoints d'eps (BEPC + INSPECTION)",
+    "1ère Classe 1er éch. 1 an",
+    132837,
+    766
+   ],
+   [
+    "Maîtres-adjoints d'eps (BEPC + INSPECTION)",
+    "1ère Classe 2e éch. 2 ans",
+    143025,
+    825
+   ],
+   [
+    "Maîtres-adjoints d'eps (BEPC + INSPECTION)",
+    "1ère Classe 3e éch. 4 ans",
+    144002,
+    831
+   ],
+   [
+    "Maîtres-adjoints d'eps (BEPC + INSPECTION)",
+    "2e Classe 1er éch. 1 an",
+    118632,
+    684
+   ],
+   [
+    "Maîtres-adjoints d'eps (BEPC + INSPECTION)",
+    "2e Classe 2e éch. 2 ans",
+    119435,
+    689
+   ],
+   [
+    "Maîtres-adjoints d'eps (BEPC + INSPECTION)",
+    "2e Classe 3e éch. 2 ans",
+    124507,
+    718
+   ],
+   [
+    "Maîtres-adjoints d'eps (BEPC + INSPECTION)",
+    "2e Classe 4e éch. ans",
+    129180,
+    745
+   ],
+   [
+    "Maîtres-adjoints d'eps (BEPC + INSPECTION)",
+    "Classe Exceptionnelle",
+    161480,
+    932
+   ],
+   [
+    "Maîtres-adjoints d'eps (BEPC + INSPECTION)",
+    "Principal 1er éch. 1 an",
+    146524,
+    845
+   ],
+   [
+    "Maîtres-adjoints d'eps (BEPC + INSPECTION)",
+    "Principal 2e éch. 2 ans",
+    146839,
+    847
+   ],
+   [
+    "Maîtres-adjoints d'eps (BEPC + INSPECTION)",
+    "Principal 3e éch. 4 ans",
+    155542,
+    897
+   ],
+   [
+    "Professeurs d'enseignement secondaire (CAES, CAPES)",
+    "1ère Classe 1er éch. 2 ans",
+    239641,
+    1383
+   ],
+   [
+    "Professeurs d'enseignement secondaire (CAES, CAPES)",
+    "1ère Classe 2e éch. 4 ans",
+    256233,
+    1478
+   ],
+   [
+    "Professeurs d'enseignement secondaire (CAES, CAPES)",
+    "2e Classe 1er éch. 2 ans",
+    168568,
+    973
+   ],
+   [
+    "Professeurs d'enseignement secondaire (CAES, CAPES)",
+    "2e Classe 2e éch. 4 ans",
+    202530,
+    1168
+   ],
+   [
+    "Professeurs d'enseignement secondaire (CAES, CAPES)",
+    "Classe Exceptionnelle",
+    333748,
+    1926
+   ],
+   [
+    "Professeurs d'enseignement secondaire (CAES, CAPES)",
+    "Principal 1ère Classe 1er éch. 2 ans",
+    303350,
+    1750
+   ],
+   [
+    "Professeurs d'enseignement secondaire (CAES, CAPES)",
+    "Principal 1ère Classe 2e éch. 4 ans",
+    322850,
+    1863
+   ],
+   [
+    "Professeurs d'enseignement secondaire (CAES, CAPES)",
+    "Principal 2e Classe 1er éch. 2 ans",
+    265332,
+    1531
+   ],
+   [
+    "Professeurs d'enseignement secondaire (CAES, CAPES)",
+    "Principal 2e Classe 2e éch. 4 ans",
+    285655,
+    1648
+   ],
+   [
+    "Professeurs d'enseignement secondaire (CAES, CAPES)",
+    "Stagiaire",
+    168568,
+    973
+   ]
+  ]
+ }
+]
