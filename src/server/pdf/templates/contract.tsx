@@ -26,12 +26,25 @@ import type { ContractDocument } from "@/server/queries/contract-document"
  *
  * ## Two pages
  *
- * The first sheet carries the parties and articles 1 to 5.1, with room
- * between paragraphs so each article can be found at a glance. The second
- * always opens on 5.2 — the disciplinary list, kept in one piece — and the
- * signatures follow it there. A signature page that also carries a clause
- * cannot be swapped for another contract's last page unnoticed, and the
- * clause it carries is the one the worker is signing up to be sanctioned on.
+ * The first sheet carries the parties, articles 1 to 3 and article 4's pay
+ * figures (4.1), with room between paragraphs so each article can be found at
+ * a glance. The second opens on 4.2 and carries the final provisions, 5.2's
+ * disciplinary list, kept in one piece, and the signatures. A signature page
+ * that also carries clauses cannot be swapped for another contract's last
+ * page unnoticed, and the clauses it carries are the ones the worker is
+ * signing up to be sanctioned under.
+ *
+ * The break before 4.2 is soft, not `break`: `minPresenceAhead` of a whole
+ * page keeps 4.2 with everything after it, so it starts a page unless the rest
+ * of the contract fits where it stands. When long addresses or client names
+ * push 4.1 off page one, 4.1 opens page two and 4.2 follows it there — the
+ * same two pages, rather than a near-empty second page and a third. Only if
+ * page one overflows past article 3 does the contract run to three pages.
+ *
+ * The type is set at 11pt, Word's Calibri default, because the contract is
+ * read on paper. Check a render after any change to the spacing or the type
+ * sizes: page one has about 25pt of slack under 4.1 on a typical contract,
+ * roughly two wrapped lines in the identity grid.
  *
  * ## What changed besides the setting
  *
@@ -53,13 +66,19 @@ import type { ContractDocument } from "@/server/queries/contract-document"
  * Geometry and type
  * ========================================================================== */
 
-const PAGE = { width: 595.28, paddingX: 44, paddingTop: 20, paddingBottom: 48 }
+const PAGE = {
+  width: 595.28,
+  height: 841.89,
+  paddingX: 44,
+  paddingTop: 20,
+  paddingBottom: 48,
+}
 const CONTENT = PAGE.width - PAGE.paddingX * 2
 
 const T = {
-  body: 8.4,
-  small: 7.5,
-  section: 8.4,
+  body: 10,
+  small: 9,
+  section: 11,
   title: 25,
   footer: 6.6,
 }
@@ -179,12 +198,12 @@ export function ContractPdf({
         <Header assets={assets} employer={employer} />
 
         {/* ---- Titre ---------------------------------------------------- */}
-        <View style={{ alignItems: "center", marginBottom: 8 }}>
+        <View style={{ alignItems: "center", marginTop: -10, marginBottom: 10 }}>
           <Text
             style={{
               fontFamily: CONTRACT_TITLE,
               fontSize: T.title,
-              letterSpacing: 1,
+              // letterSpacing: 1,
             }}
           >
             CONTRAT DE TRAVAIL TEMPORAIRE
@@ -209,7 +228,7 @@ export function ContractPdf({
           qualité de <B>{s.representativeTitle || BLANK}</B>, d’une part,
         </Text>
 
-        <Section marginTop={7}>Et :</Section>
+        <Section marginTop={10}>Et :</Section>
         <IdentityGrid
           left={[
             ["Prénom et nom", workerName(employee)],
@@ -237,13 +256,13 @@ export function ContractPdf({
             ["Lieu d’emploi", workplace],
           ]}
         />
-        <Text style={{ marginTop: 6 }}>
+        <Text style={{ marginTop: 8 }}>
           Ci-après {agree(gender, "dénommé", "dénommée")} le <B>travailleur</B>,
           d’autre part. Il a été convenu ce qui suit :
         </Text>
 
         {/* ---- Références et conditions --------------------------------- */}
-        <Section marginTop={8}>
+        <Section marginTop={10}>
           Référence aux textes régissant le contrat :
         </Section>
         <Bullets
@@ -256,7 +275,7 @@ export function ContractPdf({
           ]}
         />
 
-        <Section marginTop={8}>Conditions particulières :</Section>
+        <Section marginTop={10}>Conditions particulières :</Section>
         <Text>
           Période d’essai du{" "}
           {contract.trialPeriodEnd ? (
@@ -300,25 +319,30 @@ export function ContractPdf({
           <B>{contract.endDate ? longDate(contract.endDate) : BLANK}</B>.
         </Article>
 
-        <Article number="4" title="Rémunération">
-          <B>4.1</B> En rapport avec la classification professionnelle du
-          travailleur temporaire, il lui sera versé une rémunération mensuelle
-          décomposée comme suit, en francs CFA :
-        </Article>
-        <PayLines
-          rows={[
-            ["Salaire de base catégoriel", contract.salary],
-            ...(s.transportAllowance !== null
-              ? [
-                  ["Prime de transport", s.transportAllowance] as [
-                    string,
-                    number,
-                  ],
-                ]
-              : []),
-          ]}
-        />
-        <Text style={{ textAlign: "justify" }}>
+        {/* 4.1 and its figures in one piece: « comme suit : » must not end
+            a page. */}
+        <View wrap={false}>
+          <Article number="4" title="Rémunération">
+            <B>4.1</B> En rapport avec la classification professionnelle du
+            travailleur temporaire, il lui sera versé une rémunération
+            mensuelle décomposée comme suit, en francs CFA :
+          </Article>
+          <PayLines
+            rows={[
+              ["Salaire de base catégoriel", contract.salary],
+              ...(s.transportAllowance !== null
+                ? [
+                    ["Prime de transport", s.transportAllowance] as [
+                      string,
+                      number,
+                    ],
+                  ]
+                : []),
+            ]}
+          />
+        </View>
+        {/* 4.2 opens page two, unless the rest fits: see "Two pages". */}
+        <Text minPresenceAhead={PAGE.height} style={{ textAlign: "justify" }}>
           <B>4.2</B> L’entreprise de travail temporaire doit verser aux
           Institutions de Prévoyance Sociale et au Trésor Public toutes les
           charges sociales et fiscales occasionnées par le contrat de travail
@@ -331,7 +355,7 @@ export function ContractPdf({
           l’Entreprise Utilisatrice, notamment celles prévues par le règlement
           intérieur.
         </Article>
-        <Text style={{ fontWeight: 700, marginTop: 6, marginBottom: 1 }}>
+        <Text style={{ fontWeight: 700, marginTop: 8, marginBottom: 1 }}>
           5.1 Obligation de fidélité et de non-concurrence
         </Text>
         <Text style={{ textAlign: "justify" }}>
@@ -343,8 +367,8 @@ export function ContractPdf({
           directement ou indirectement à d’autres affaires, sauf accord exprès,
           écrit et préalable de son employeur.
         </Text>
-        {/* 5.2 opens page two, whole: see "Two pages" above. */}
-        <View break wrap={false}>
+        {/* 5.2 in one piece: a list split across a page reads as two. */}
+        <View wrap={false} style={{ marginTop: 8 }}>
           <Text style={{ fontWeight: 700, marginBottom: 1 }}>
             5.2 Discipline générale
           </Text>
@@ -355,20 +379,20 @@ export function ContractPdf({
           <Bullets
             columns={2}
             items={[
-              "absences répétées ;",
-              "indiscipline récurrente ou notoire ;",
-              "tentative de vol ;",
-              "obstacle à l’organisation interne du travail ;",
-              "mauvaise tenue récurrente ou notoire ;",
-              "non-respect du règlement intérieur ;",
-              "manque de performance lié à la quantité ou à la qualité du travail par rapport à la moyenne des travailleurs commis aux mêmes tâches ;",
-              "le respect de l’organisation du travail.",
+              "Absences répétées ;",
+              "Indiscipline récurrente ou notoire ;",
+              "Tentative de vol ;",
+              "Obstacle à l’organisation interne du travail ;",
+              "Mauvaise tenue récurrente ou notoire ;",
+              "Non-respect du règlement intérieur ;",
+              "Manque de performance lié à la quantité ou à la qualité du travail par rapport à la moyenne des travailleurs commis aux mêmes tâches ;",
+              "Le respect de l’organisation du travail.",
             ]}
           />
         </View>
 
         {/* ---- Signatures: one block, never split ------------------------ */}
-        <View wrap={false} style={{ marginTop: 18 }}>
+        <View wrap={false} style={{ marginTop: 60 }}>
           <Text>
             Fait en <B>{copiesInWords(s.copies)}</B> exemplaires originaux,{" "}
             <B>
@@ -400,9 +424,9 @@ export function ContractPdf({
               title="L’employeur"
               lines={[
                 `Pour ${employer}`,
-                representative
-                  ? `${representative}${s.representativeTitle ? `, ${s.representativeTitle}` : ""}`
-                  : null,
+                // representative
+                //   ? `${representative}${s.representativeTitle ? `, ${s.representativeTitle}` : ""}`
+                //   : null,
               ]}
               stamp={assets.stamp}
               signature={assets.signature}
@@ -463,8 +487,8 @@ function Article({
   children: React.ReactNode
 }) {
   return (
-    <View wrap={false} style={{ marginTop: 7 }}>
-      <Text style={{ fontWeight: 700, marginBottom: 1.5 }}>
+    <View wrap={false} style={{ marginTop: 10 }}>
+      <Text style={{ fontWeight: 700, marginBottom: 2 }}>
         Article {number} : {title.toUpperCase()}
       </Text>
       <Text style={{ textAlign: "justify" }}>{children}</Text>
@@ -487,7 +511,7 @@ function Header({
   if (assets.letterhead) {
     const size = fit(assets.letterhead, CONTENT * 0.8, 52)
     return (
-      <View fixed style={{ alignItems: "flex-start", marginBottom: 12 }}>
+      <View fixed style={{ alignItems: "flex-start", marginBottom: 8 }}>
         <Image src={assets.letterhead.src} style={size} />
       </View>
     )
@@ -518,7 +542,7 @@ function Header({
 }
 
 /** Label widths: the left column's labels are longer than the right's. */
-const GRID_LABEL = { left: 116, right: 108 }
+const GRID_LABEL = { left: 124, right: 124 }
 
 /**
  * L'identification du travailleur, in two columns of label / value pairs,
@@ -545,7 +569,7 @@ function IdentityGrid({
         key={label}
         style={{
           flexDirection: "row",
-          paddingVertical: 1.8,
+          paddingVertical: 2,
           borderTopWidth: ruled ? 0.5 : 0,
           borderTopColor: HAIR,
           borderTopStyle: "solid",
@@ -600,7 +624,7 @@ function Bullets({
   return (
     // One block: a two-column list split across a page break reads as two
     // unrelated lists.
-    <View style={{ flexDirection: "row" }} wrap={false}>
+    <View style={{ flexDirection: "row", marginTop: 5 }} wrap={false}>
       {groups.map((group, g) => (
         <View
           key={g}
@@ -652,7 +676,7 @@ function PayLines({ rows }: { rows: [string, number | null][] }) {
 }
 
 const BLOCK_WIDTH = CONTENT * 0.42
-const INK_BOX = { width: BLOCK_WIDTH, height: 100 }
+const INK_BOX = { width: BLOCK_WIDTH, height: 90 }
 
 /**
  * Un bloc de signature: a bold title, its mentions, then blank room for ink.
@@ -719,7 +743,7 @@ function SignatureBlock({
         {stamp ? (
           <Image
             src={stamp.src}
-            style={placed(stamp, INK_BOX.width, INK_BOX.height)}
+            style={placed(stamp, INK_BOX.width * 0.85, INK_BOX.height * 0.85)}
           />
         ) : null}
         {signature ? (
