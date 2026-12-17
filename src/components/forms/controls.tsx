@@ -338,7 +338,7 @@ export function InlineSelect({
         aria-label={ariaLabel}
         className={cn(
           selectTriggerClass,
-          "w-auto min-w-0",
+          "w-fit min-w-0",
           size === "sm" && "data-[size=default]:h-7 text-[12px]",
           className
         )}
@@ -352,6 +352,7 @@ export function InlineSelect({
               key={option.value}
               value={option.value}
               disabled={option.disabled}
+              className={`text-xs`}
             >
               {option.label}
             </SelectItem>

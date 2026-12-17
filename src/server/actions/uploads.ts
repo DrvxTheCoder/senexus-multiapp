@@ -55,6 +55,8 @@ const KINDS = {
   "firm-logo": { scope: "holding", folder: "identity/firms" },
   "firm-letterhead": { scope: "holding", folder: "identity/letterheads" },
   "firm-stamp": { scope: "holding", folder: "identity/stamps" },
+  /** The legal representative's signature, printed on exported contracts. */
+  "firm-signature": { scope: "holding", folder: "identity/signatures" },
   "own-avatar": { scope: "self", folder: "identity/users" },
   "own-signature": { scope: "self", folder: "identity/signatures" },
 } as const

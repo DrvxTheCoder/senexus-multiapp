@@ -45,6 +45,8 @@ const PRINTED_PUNCTUATION = [
   "…",
   "°", // "n° 0042"
   "«»", // the guarantee clause quotes a prestation
+  "’", // the contract's apostrophes: « l’employeur », « d’Agent »
+  "•", // the contract's lists
   "€$", // never printed, but a stray currency must not print as a bar either
 ].join("")
 

@@ -50,6 +50,8 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..")
 
 const MONTSERRAT = "node_modules/@fontsource/montserrat/files"
 const PLEX = "node_modules/@fontsource/ibm-plex-sans/files"
+const CARLITO = "node_modules/@fontsource/carlito/files"
+const BEBAS = "node_modules/@fontsource/bebas-neue/files"
 
 const SOURCES = [
   // The card.
@@ -66,6 +68,17 @@ const SOURCES = [
   [`${PLEX}/ibm-plex-sans-latin-400-italic.woff`, "public/fonts/pdf/DocSans-Italic.ttf"],
   // The title band only.
   [`${MONTSERRAT}/montserrat-latin-700-normal.woff`, "public/fonts/pdf/DocDisplay-Bold.ttf"],
+  // …and its regular weight, for the contract's footer band.
+  [`${MONTSERRAT}/montserrat-latin-400-normal.woff`, "public/fonts/pdf/DocDisplay-Regular.ttf"],
+
+  // The contrat de travail, set in Calibri — which is neither redistributable
+  // nor on the container. Carlito is metric-compatible with it (same advance
+  // widths), so a line breaks exactly where Calibri's would.
+  [`${CARLITO}/carlito-latin-400-normal.woff`, "public/fonts/pdf/ContractSans-Regular.ttf"],
+  [`${CARLITO}/carlito-latin-700-normal.woff`, "public/fonts/pdf/ContractSans-Bold.ttf"],
+  [`${CARLITO}/carlito-latin-400-italic.woff`, "public/fonts/pdf/ContractSans-Italic.ttf"],
+  // The contract's title, and nothing else.
+  [`${BEBAS}/bebas-neue-latin-400-normal.woff`, "public/fonts/pdf/ContractTitle-Regular.ttf"],
 ]
 
 function woffToSfnt(woff) {

@@ -8,6 +8,7 @@ import {
   File01Icon,
   UnlinkIcon,
   PlusSignIcon,
+  PrinterIcon,
   RefreshIcon,
   StopIcon,
 } from "@hugeicons/core-free-icons"
@@ -26,6 +27,7 @@ import { InlineSelect } from "@/components/forms/controls"
 import { useAction } from "@/components/forms/use-action"
 import { Panel } from "@/components/panel"
 import { StatusPill, TagCode } from "@/components/primitives"
+import { isPrintableContractType } from "@/lib/contract-document-settings"
 import { classificationSummary } from "@/lib/conventions"
 import { formatCurrency, formatDate, formatDays, formatNumber } from "@/lib/format"
 import { linkContractDocument } from "@/server/actions/contract-crud"
@@ -347,6 +349,22 @@ function ContractRowCard({
 
         {canWrite ? (
           <div className="ml-auto flex items-center gap-1.5">
+            {isPrintableContractType(contract.type) ? (
+              // A plain link: the route renders the PDF inline, and a new tab
+              // keeps the record open behind it. Signature and cachet come
+              // from the firm's settings, never from this link.
+              <a
+                href={`/${firmSlug}/api/hr/contrats/${contract.id}/pdf`}
+                target="_blank"
+                rel="noopener"
+                title="Contrat prêt à imprimer, avec l'en-tête de l'entreprise"
+                aria-label={`Exporter le contrat de ${employeeName} en PDF`}
+                className="inline-flex h-7 items-center gap-1.5 rounded-[7px] border border-line bg-surface px-2 text-[12px] transition-colors hover:bg-sub"
+              >
+                <HugeiconsIcon icon={PrinterIcon} size={13} strokeWidth={1.8} />
+                Contrat PDF
+              </a>
+            ) : null}
             <Action
               label="Modifier"
               icon={Edit02Icon}

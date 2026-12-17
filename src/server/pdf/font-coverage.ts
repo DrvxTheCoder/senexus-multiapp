@@ -111,4 +111,9 @@ export const DOCUMENT_FACES = [
   "DocSans-Bold",
   "DocSans-Italic",
   "DocDisplay-Bold",
+  "DocDisplay-Regular",
+  "ContractSans-Regular",
+  "ContractSans-Bold",
+  "ContractSans-Italic",
+  "ContractTitle-Regular",
 ] as const

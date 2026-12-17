@@ -8,7 +8,6 @@ import { zodResolver } from "@hookform/resolvers/zod"
 import { HugeiconsIcon } from "@hugeicons/react"
 import {
   Alert02Icon,
-  CloudUploadIcon,
   Copy01Icon,
   LockIcon,
   Tick02Icon,
@@ -55,11 +54,18 @@ import { notify } from "@/lib/toast"
 import { cn } from "@/lib/utils"
 import { saveFirmSettings } from "@/server/actions/firm-settings"
 
+import {
+  ContractDocumentTab,
+  toDraft,
+  type ContractDocumentDraft,
+} from "./contract-document-tab"
 import { DeadlinesTab } from "./deadlines-tab"
+import { ImageTile } from "./image-tile"
 import { MembersTab } from "./members-tab"
 import { ModulesTab } from "./modules-tab"
 import {
   GROUP_DEFAULT_COLOR,
+  HR_ONLY_TABS,
   SETTINGS_TABS,
   type FirmFacts,
   type MemberRow,
@@ -69,9 +75,35 @@ import {
 } from "./types"
 
 const FULL_HEX = /^#([0-9a-f]{3}|[0-9a-f]{6})$/i
-const MB = 1024 * 1024
-const IMAGE_TYPES = ["image/jpeg", "image/png", "image/webp"]
-const IMAGE_MAX = 5 * MB
+
+/** The draft's two numeric inputs back to what the action stores. */
+function contractPayload(draft: ContractDocumentDraft, signature: string | null) {
+  const copies = Number.parseInt(draft.copies, 10)
+  const transport = draft.transportAllowance.trim()
+  return {
+    ...draft,
+    copies: Number.isFinite(copies) ? copies : 0,
+    transportAllowance: transport === "" ? null : Number(transport),
+    signature,
+  }
+}
+
+/** True when the draft reads differently from what is stored. */
+function contractDraftChanged(draft: ContractDocumentDraft, saved: SavedSettings["contractDocument"]) {
+  const now = contractPayload(draft, saved.signature)
+  return (Object.keys(now) as (keyof typeof now)[]).some((key) => {
+    const a = now[key]
+    const b = saved[key]
+    return typeof a === "string" && typeof b === "string" ? a.trim() !== b : a !== b
+  })
+}
+
+/** Trims every free-text field of the contract block. */
+function trimContract<T extends ReturnType<typeof contractPayload>>(value: T): T {
+  return Object.fromEntries(
+    Object.entries(value).map(([key, v]) => [key, typeof v === "string" ? v.trim() : v])
+  ) as T
+}
 
 /* -------------------------------------------------------------------------- */
 /*  Colour helpers                                                            */
@@ -177,6 +209,14 @@ export function SettingsWorkspace({
   const logo = useLocalAsset(savedProps.logo)
   const letterhead = useLocalAsset(savedProps.letterhead)
   const stamp = useLocalAsset(savedProps.stamp)
+  const signature = useLocalAsset(savedProps.contractDocument.signature)
+  const [contractDraft, setContractDraft] = React.useState<ContractDocumentDraft>(() =>
+    toDraft(savedProps.contractDocument)
+  )
+  const patchContractDraft = React.useCallback(
+    (patch: Partial<ContractDocumentDraft>) => setContractDraft((prev) => ({ ...prev, ...patch })),
+    []
+  )
   const [stagedModules, setStagedModules] = React.useState<Record<string, boolean>>({})
   const [stagedRoles, setStagedRoles] = React.useState<Record<string, FirmManagedRole>>({})
   const [threshold, setThreshold] = React.useState(savedProps.alertThreshold)
@@ -216,6 +256,10 @@ export function SettingsWorkspace({
     modules: moduleChanges.length,
     members: roleChanges.length,
     deadlines: Number(firm.hasHr && threshold !== saved.alertThreshold),
+    contracts: firm.hasHr
+      ? Number(contractDraftChanged(contractDraft, saved.contractDocument)) +
+        Number(assetChanged(signature, saved.contractDocument.signature))
+      : 0,
   }
   const changes = Object.values(dirty).reduce((sum, n) => sum + n, 0)
 
@@ -235,10 +279,17 @@ export function SettingsWorkspace({
           logo: { value: logo.value, kind: "firm-logo" },
           letterhead: { value: letterhead.value, kind: "firm-letterhead" },
           stamp: { value: stamp.value, kind: "firm-stamp" },
+          signature: { value: signature.value, kind: "firm-signature" },
         },
         firmId
       )
       if (!images.ok) return { ok: false as const, message: images.message }
+
+      // Sent only when the tab holds a change: an untouched block is left
+      // exactly as stored.
+      const contractDocument = dirty.contracts
+        ? trimContract(contractPayload(contractDraft, images.urls.signature))
+        : undefined
 
       committing.current = {
         saved: {
@@ -249,6 +300,7 @@ export function SettingsWorkspace({
           letterhead: images.urls.letterhead,
           stamp: images.urls.stamp,
           alertThreshold: threshold,
+          contractDocument: contractDocument ?? saved.contractDocument,
         },
         modules: Object.fromEntries(moduleChanges.map((c) => [c.moduleId, c.isEnabled])),
         roles: Object.fromEntries(roleChanges.map((c) => [c.userId, c.role])),
@@ -264,6 +316,9 @@ export function SettingsWorkspace({
         modules: moduleChanges,
         roles: roleChanges,
         alertThreshold: dirty.deadlines ? threshold : undefined,
+        contractDocument: contractDocument
+          ? { ...contractDocument, signature: contractDocument.signature ?? "" }
+          : undefined,
       })
     },
     {
@@ -284,6 +339,8 @@ export function SettingsWorkspace({
           logo.set({ url: next.saved.logo, file: null })
           letterhead.set({ url: next.saved.letterhead, file: null })
           stamp.set({ url: next.saved.stamp, file: null })
+          signature.set({ url: next.saved.contractDocument.signature, file: null })
+          setContractDraft(toDraft(next.saved.contractDocument))
         }
         // Theme colour and modules are applied by the firm layout.
         router.refresh()
@@ -308,13 +365,15 @@ export function SettingsWorkspace({
     logo.set({ url: saved.logo, file: null })
     letterhead.set({ url: saved.letterhead, file: null })
     stamp.set({ url: saved.stamp, file: null })
+    signature.set({ url: saved.contractDocument.signature, file: null })
+    setContractDraft(toDraft(saved.contractDocument))
     setStagedModules({})
     setStagedRoles({})
     setThreshold(saved.alertThreshold)
     action.reset()
   }
 
-  const tabs = SETTINGS_TABS.filter((entry) => entry.id !== "deadlines" || firm.hasHr)
+  const tabs = SETTINGS_TABS.filter((entry) => firm.hasHr || !HR_ONLY_TABS.includes(entry.id))
   const activeModules = modules.filter((row) => currentModules[row.id]).length
   const counts: Partial<Record<SettingsTab, string>> = {
     modules: `${activeModules}/${modules.length}`,
@@ -447,6 +506,18 @@ export function SettingsWorkspace({
                 value={threshold}
                 saved={saved.alertThreshold}
                 onChange={setThreshold}
+              />
+            </TabsContent>
+          ) : null}
+
+          {firm.hasHr ? (
+            <TabsContent value="contracts" keepMounted className="flex flex-col gap-4 data-hidden:hidden">
+              <ContractDocumentTab
+                value={contractDraft}
+                onChange={patchContractDraft}
+                signature={signature}
+                stampPreview={stamp.preview}
+                firmName={name.trim() || saved.name}
               />
             </TabsContent>
           ) : null}
@@ -775,144 +846,3 @@ function BrandColorCard({
   )
 }
 
-/* -------------------------------------------------------------------------- */
-/*  Apparence — image tiles                                                   */
-/* -------------------------------------------------------------------------- */
-
-const CHECKERBOARD: React.CSSProperties = {
-  backgroundColor: "#fff",
-  backgroundImage:
-    "linear-gradient(45deg,#ecebe6 25%,transparent 25%),linear-gradient(-45deg,#ecebe6 25%,transparent 25%),linear-gradient(45deg,transparent 75%,#ecebe6 75%),linear-gradient(-45deg,transparent 75%,#ecebe6 75%)",
-  backgroundSize: "14px 14px",
-  backgroundPosition: "0 0,0 7px,7px -7px,-7px 0",
-}
-
-/** One uploader, three uses: equal tiles, the same states, the same captions. */
-function ImageTile({
-  id,
-  title,
-  usage,
-  spec,
-  asset,
-}: {
-  id: string
-  title: string
-  usage: string
-  spec: string
-  asset: ReturnType<typeof useLocalAsset>
-}) {
-  const inputRef = React.useRef<HTMLInputElement>(null)
-  const [error, setError] = React.useState<string | null>(null)
-  const [dragging, setDragging] = React.useState(false)
-
-  function accept(file: File | undefined) {
-    if (!file) return
-    if (!IMAGE_TYPES.includes(file.type)) {
-      setError("Format non pris en charge. Utilisez PNG, JPEG ou WebP.")
-      return
-    }
-    if (file.size > IMAGE_MAX) {
-      setError(`Fichier trop lourd (${(file.size / MB).toFixed(1).replace(".", ",")} Mo). Maximum 5 Mo.`)
-      return
-    }
-    setError(null)
-    asset.pick(file)
-  }
-
-  const open = () => inputRef.current?.click()
-  const preview = asset.preview
-
-  return (
-    <div className="flex min-w-0 flex-col gap-2">
-      <span className="text-sm font-medium" id={`${id}-title`}>
-        {title}
-      </span>
-      <input
-        ref={inputRef}
-        type="file"
-        accept={IMAGE_TYPES.join(",")}
-        className="sr-only"
-        tabIndex={-1}
-        aria-hidden
-        onChange={(event) => {
-          accept(event.target.files?.[0])
-          event.target.value = ""
-        }}
-      />
-
-      {preview ? (
-        <div
-          className="flex h-32 items-center justify-center rounded-lg border p-2.5"
-          style={CHECKERBOARD}
-        >
-          {/* eslint-disable-next-line @next/next/no-img-element -- object URL or Zipline host from env */}
-          <img src={preview} alt={`Aperçu : ${title}`} className="max-h-full max-w-full object-contain" />
-        </div>
-      ) : (
-        <button
-          type="button"
-          onClick={open}
-          onDragEnter={(event) => {
-            event.preventDefault()
-            setDragging(true)
-          }}
-          onDragOver={(event) => {
-            event.preventDefault()
-            setDragging(true)
-          }}
-          onDragLeave={(event) => {
-            event.preventDefault()
-            setDragging(false)
-          }}
-          onDrop={(event) => {
-            event.preventDefault()
-            setDragging(false)
-            accept(event.dataTransfer.files?.[0])
-          }}
-          aria-labelledby={`${id}-title`}
-          aria-describedby={`${id}-hint`}
-          className={cn(
-            "flex h-32 flex-col items-center justify-center gap-1 rounded-lg border-[1.5px] border-dashed bg-muted/40 p-3 text-center transition-colors hover:border-primary hover:bg-primary/5 focus-visible:border-ring focus-visible:outline-none",
-            dragging && "border-primary bg-primary/5"
-          )}
-        >
-          <HugeiconsIcon icon={CloudUploadIcon} className="size-5 text-primary" />
-          <span className="text-sm font-medium">Glissez une image</span>
-          <span className="text-xs text-muted-foreground">ou parcourez vos fichiers</span>
-        </button>
-      )}
-
-      {preview ? (
-        <div className="flex gap-1">
-          <Button type="button" variant="ghost" size="sm" onClick={open}>
-            Remplacer
-          </Button>
-          <Button
-            type="button"
-            variant="ghost"
-            size="sm"
-            className="text-destructive hover:bg-destructive/10 hover:text-destructive"
-            onClick={() => {
-              asset.set({ url: null, file: null })
-              setError(null)
-            }}
-          >
-            Supprimer
-          </Button>
-        </div>
-      ) : null}
-
-      <p id={`${id}-hint`} className="text-xs text-muted-foreground">
-        {usage}
-        <br />
-        {spec}
-      </p>
-      {error ? (
-        <p role="alert" className="flex items-center gap-1.5 text-xs text-destructive">
-          <HugeiconsIcon icon={Alert02Icon} className="size-3.5" />
-          {error}
-        </p>
-      ) : null}
-    </div>
-  )
-}

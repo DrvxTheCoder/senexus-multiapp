@@ -1,5 +1,6 @@
 import { z } from "zod"
 
+import { REPRESENTATIVE_CIVILITIES } from "@/lib/contract-document-settings"
 import { HEX_COLOR } from "@/lib/forms/admin-schemas"
 
 /**
@@ -58,6 +59,41 @@ export const firmIdentityFormSchema = z.object({
 
 export type FirmIdentityFormInput = z.infer<typeof firmIdentityFormSchema>
 
+const legalText = (max: number) =>
+  z.string().trim().max(max, `${max} caractères au plus.`)
+
+/**
+ * What the contract export prints about the employer — the Contrats tab.
+ * Stored as one block in the HR module's settings; see
+ * `contract-document-settings.ts` for why signature and cachet are opt-in.
+ */
+export const contractDocumentSchema = z.object({
+  legalName: legalText(160),
+  capital: legalText(60),
+  address: legalText(200),
+  rccm: legalText(60),
+  ninea: legalText(60),
+  phone: legalText(120),
+  city: legalText(60),
+  representativeCivility: z.enum(REPRESENTATIVE_CIVILITIES).or(z.literal("")),
+  representativeName: legalText(120),
+  representativeTitle: legalText(80),
+  copies: z
+    .number()
+    .int()
+    .min(1, "Au moins un exemplaire.")
+    .max(9, "9 exemplaires au plus."),
+  transportAllowance: z
+    .number()
+    .int("Montant entier attendu.")
+    .min(0, "Montant positif attendu.")
+    .max(10_000_000)
+    .nullable(),
+  signature: imageField("Signature"),
+  applySignature: z.boolean(),
+  applyStamp: z.boolean(),
+})
+
 /**
  * Everything the page's one save bar commits, in one transaction: a staged
  * module switch, a staged role and a renamed firm either all land or none do.
@@ -76,6 +112,8 @@ export const saveFirmSettingsSchema = firmIdentityFormSchema.extend({
     .default([]),
   /** Default for new contracts. Absent leaves it alone. */
   alertThreshold: z.number().int().min(1).max(365).optional(),
+  /** The contract export's employer block. Absent leaves it alone. */
+  contractDocument: contractDocumentSchema.optional(),
 })
 
 export type SaveFirmSettingsInput = z.input<typeof saveFirmSettingsSchema>

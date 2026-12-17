@@ -3,6 +3,10 @@ import "server-only"
 import { cache } from "react"
 import type { Prisma } from "@prisma/client"
 
+import {
+  readContractDocumentSettings,
+  type ContractDocumentSettings,
+} from "@/lib/contract-document-settings"
 import { db } from "@/lib/db"
 import { HR_MODULE_SLUG } from "@/server/domain/matricule"
 
@@ -71,4 +75,37 @@ export async function writeDefaultAlertThreshold(
     },
   })
   return true
+}
+
+/**
+ * Replaces the contract export's employer block on the HR row. Same contract
+ * as `writeDefaultAlertThreshold`: `stored: false` when the firm has no HR row.
+ *
+ * Returns the previous signature URL so the caller can delete the blob once
+ * the transaction has committed.
+ */
+export async function writeContractDocumentSettings(
+  tx: Prisma.TransactionClient,
+  firmId: string,
+  value: ContractDocumentSettings
+): Promise<
+  { stored: false } | { stored: true; previousSignature: string | null }
+> {
+  const row = await tx.firmModule.findFirst({
+    where: { firmId, module: { slug: HR_MODULE_SLUG } },
+    select: { id: true, settings: true },
+  })
+  if (!row) return { stored: false }
+
+  const previous = readContractDocumentSettings(row.settings)
+  await tx.firmModule.update({
+    where: { id: row.id },
+    data: {
+      settings: {
+        ...((row.settings as Record<string, unknown> | null) ?? {}),
+        contractDocument: value,
+      } as Prisma.InputJsonObject,
+    },
+  })
+  return { stored: true, previousSignature: previous.signature }
 }

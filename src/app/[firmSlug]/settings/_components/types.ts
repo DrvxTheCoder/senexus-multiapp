@@ -1,3 +1,5 @@
+import type { ContractDocumentSettings } from "@/lib/contract-document-settings"
+
 /** The settings page's tabs, in order. Also the `?tab=` values. */
 export const SETTINGS_TABS = [
   { id: "general", label: "Général" },
@@ -5,7 +7,11 @@ export const SETTINGS_TABS = [
   { id: "modules", label: "Modules" },
   { id: "members", label: "Membres" },
   { id: "deadlines", label: "Échéances" },
+  { id: "contracts", label: "Contrats" },
 ] as const
+
+/** Tabs that only exist when the firm has the HR module. */
+export const HR_ONLY_TABS: readonly SettingsTab[] = ["deadlines", "contracts"]
 
 export type SettingsTab = (typeof SETTINGS_TABS)[number]["id"]
 
@@ -49,6 +55,8 @@ export type SavedSettings = {
   letterhead: string | null
   stamp: string | null
   alertThreshold: number
+  /** The contract export's employer block, signature and cachet switches. */
+  contractDocument: ContractDocumentSettings
 }
 
 export type FirmFacts = {

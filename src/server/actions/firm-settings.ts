@@ -12,6 +12,7 @@ import { ActionError, firmAction } from "@/server/actions/define-action"
 import type { FirmContext } from "@/server/auth/require-firm-access"
 import {
   readHrSettings,
+  writeContractDocumentSettings,
   writeDefaultAlertThreshold,
 } from "@/server/domain/hr-settings"
 import { HR_MODULE_SLUG, writeMatriculePrefix } from "@/server/domain/matricule"
@@ -218,6 +219,57 @@ export const saveFirmSettings = firmAction({
         entityId: ctx.firmId,
         metadata: { via: "settings", alertThresholdDefault: input.alertThreshold },
       })
+    }
+
+    /* ---- Contract export: employer block, signature, cachet ------------ */
+
+    if (input.contractDocument !== undefined) {
+      const block = input.contractDocument
+      const signature = block.signature || null
+      // The cachet the export would use is the one this same save leaves on
+      // the firm, so a cachet removed in Apparence cannot stay "applied".
+      const stamp = images.stamp === undefined ? before.stamp : images.stamp
+
+      if (block.applySignature && !signature) {
+        throw new ActionError(
+          "Ajoutez la signature du représentant avant de l'apposer sur les contrats."
+        )
+      }
+      if (block.applyStamp && !stamp) {
+        throw new ActionError(
+          "Ajoutez le cachet dans Apparence avant de l'apposer sur les contrats."
+        )
+      }
+
+      const written = await writeContractDocumentSettings(tx, ctx.firmId, {
+        ...block,
+        signature,
+      })
+      if (!written.stored) {
+        throw new ActionError(
+          "Le modèle de contrat nécessite le module Ressources humaines."
+        )
+      }
+
+      await audit({
+        action: "UPDATE",
+        entity: "FIRM_MODULE",
+        entityId: ctx.firmId,
+        metadata: {
+          via: "settings",
+          contractDocument: true,
+          // What changes the legal weight of a printed contract, named
+          // explicitly in the trail.
+          applySignature: block.applySignature,
+          applyStamp: block.applyStamp,
+          signatureReplaced: written.previousSignature !== signature,
+        },
+      })
+
+      const previousSignature = written.previousSignature
+      if (previousSignature && previousSignature !== signature) {
+        afterCommit(() => safeDeleteFile(previousSignature))
+      }
     }
 
     // Only once the write has committed, and unable to fail it — an orphaned

@@ -35,6 +35,10 @@ import { Font } from "@react-pdf/renderer"
 
 export const DOC_SANS = "DocSans"
 export const DOC_DISPLAY = "DocDisplay"
+/** The contrat de travail's body: Carlito, metric-compatible with Calibri. */
+export const CONTRACT_SANS = "ContractSans"
+/** The contrat de travail's title: Bebas Neue. */
+export const CONTRACT_TITLE = "ContractTitle"
 
 const FACES = [
   { file: "DocSans-Regular.ttf", family: DOC_SANS, fontWeight: 400 as const },
@@ -48,6 +52,16 @@ const FACES = [
     fontStyle: "italic" as const,
   },
   { file: "DocDisplay-Bold.ttf", family: DOC_DISPLAY, fontWeight: 700 as const },
+  { file: "DocDisplay-Regular.ttf", family: DOC_DISPLAY, fontWeight: 400 as const },
+  { file: "ContractSans-Regular.ttf", family: CONTRACT_SANS, fontWeight: 400 as const },
+  { file: "ContractSans-Bold.ttf", family: CONTRACT_SANS, fontWeight: 700 as const },
+  {
+    file: "ContractSans-Italic.ttf",
+    family: CONTRACT_SANS,
+    fontWeight: 400 as const,
+    fontStyle: "italic" as const,
+  },
+  { file: "ContractTitle-Regular.ttf", family: CONTRACT_TITLE, fontWeight: 400 as const },
 ]
 
 let registered = false

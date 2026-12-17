@@ -4,7 +4,8 @@ import { HugeiconsIcon } from "@hugeicons/react"
 import { LockIcon, Settings02Icon, SquareLock02Icon } from "@hugeicons/core-free-icons"
 
 import { SettingsWorkspace } from "@/app/[firmSlug]/settings/_components/settings-workspace"
-import { isSettingsTab } from "@/app/[firmSlug]/settings/_components/types"
+import { HR_ONLY_TABS, isSettingsTab } from "@/app/[firmSlug]/settings/_components/types"
+import { readContractDocumentSettings } from "@/lib/contract-document-settings"
 import { StatusPill } from "@/components/primitives"
 import { TopBar } from "@/components/shell/top-bar"
 import { db } from "@/lib/db"
@@ -173,7 +174,7 @@ export default async function SettingsPage({
             }
             firmSlug={firmSlug}
             firmId={ctx.firmId}
-            initialTab={isSettingsTab(tab) && (tab !== "deadlines" || hasHr) ? tab : "general"}
+            initialTab={isSettingsTab(tab) && (hasHr || !HR_ONLY_TABS.includes(tab)) ? tab : "general"}
             firm={{
               slug: firm.slug,
               holdingName: firm.holding.name,
@@ -192,6 +193,7 @@ export default async function SettingsPage({
               letterhead: firm.letterhead || null,
               stamp: firm.stamp || null,
               alertThreshold: hr.alertThreshold,
+              contractDocument: readContractDocumentSettings(firm.firmModules[0]?.settings),
             }}
             modules={modules.map((row) => ({
               id: row.id,
